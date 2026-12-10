@@ -163,7 +163,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="dynamic_color">Cores dinâmicas</string>
-    <string name="dynamic_color_desc">Combinar com o papel de parede</string>
+    <string name="dynamic_color_desc">Cores do seu papel de parede no lugar do destaque</string>
     <string name="font">Fonte</string>
     <string name="general">Geral</string>
     <string name="week_starts_on">A semana começa em</string>
@@ -194,7 +194,7 @@
     <string name="drive_last_date">Último backup em %1$s</string>
     <string name="drive_frequency">Frequência do backup</string>
     <string name="drive_daily">Diário</string>
-    <string name="drive_daily_desc">Toda noite enquanto carrega</string>
+    <string name="drive_daily_desc">Toda noite carregando; um backup perdido roda no dia seguinte</string>
     <string name="drive_weekly">Semanal</string>
     <string name="drive_weekly_desc">Domingo à noite</string>
     <string name="drive_monthly">Mensal</string>
@@ -580,9 +580,9 @@
     <string name="suggest_use">usar</string>
     <string name="suggest_ghost_a11y">Sugestão: %1$s, toque duas vezes em \"Terminar com\" para aceitar</string>
     <string name="writing_suggestions">Sugestões ao escrever</string>
-    <string name="writing_suggestions_desc">Começos e finais de frases das suas próprias notas, feitos neste aparelho.</string>
+    <string name="writing_suggestions_desc">Sugere palavras enquanto você escreve, a partir das suas notas. Nada sai deste celular.</string>
     <string name="clear_suggestion_history">Limpar histórico de sugestões</string>
-    <string name="clear_suggestion_history_desc">Suas notas continuam.</string>
+    <string name="clear_suggestion_history_desc">Comece do zero. Suas notas não são apagadas.</string>
     <string name="suggestion_history_cleared">Histórico de sugestões limpo</string>
     <string-array name="suggest_phrases_skipped">
         <item>Cansaço</item>
@@ -606,7 +606,7 @@
     </string-array>
     <!-- Backup & restore screen (1.5.0, FEATURE-BACKUP-SCREEN.md) -->
     <string name="backups">Backups</string>
-    <string name="backups_drive_off">Google Drive não conectado</string>
+    <string name="backups_drive_off">Drive não conectado</string>
     <string name="backups_last_failed">O último backup falhou</string>
     <string name="backed_up_today">Backup feito hoje, %1$s</string>
     <string name="backed_up_yesterday">Backup feito ontem, %1$s</string>
@@ -753,4 +753,12 @@
     <string name="drive_disconnect_title">Desconectar o Google Drive?</string>
     <string name="drive_disconnect_text">Os backups automáticos param. Seus backups ficam no Drive.</string>
     <string name="about_open_source_line">Sem anúncios · sem rastreio · GPL v3</string>
+    <string name="line_pair">%1$s · %2$s</string>
+    <string name="skipped_at">Pulado às %1$s</string>
+    <string name="amount_done">%1$s feito</string>
+    <string name="backups_export_hint">Ainda sem backup · exporte uma cópia</string>
+    <string name="backups_connect_hint">Ainda sem backup · conecte o Google Drive</string>
+    <string name="amount_to_go">faltam %1$s</string>
+    <string name="done_yesterday">Feito ontem</string>
+    <string name="last_done_on">Última vez: %1$s</string>
 </resources>

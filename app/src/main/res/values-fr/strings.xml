@@ -163,7 +163,7 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="dynamic_color">Couleurs dynamiques</string>
-    <string name="dynamic_color_desc">Assorties à votre fond d\'écran</string>
+    <string name="dynamic_color_desc">Les couleurs de votre fond d\'écran au lieu de l\'accent</string>
     <string name="font">Police</string>
     <string name="general">Général</string>
     <string name="week_starts_on">La semaine commence le</string>
@@ -194,7 +194,7 @@
     <string name="drive_last_date">Dernière sauvegarde le %1$s</string>
     <string name="drive_frequency">Fréquence de sauvegarde</string>
     <string name="drive_daily">Quotidienne</string>
-    <string name="drive_daily_desc">Chaque nuit pendant la charge</string>
+    <string name="drive_daily_desc">Chaque nuit en charge ; une sauvegarde manquée se fait le lendemain</string>
     <string name="drive_weekly">Hebdomadaire</string>
     <string name="drive_weekly_desc">Dimanche soir</string>
     <string name="drive_monthly">Mensuelle</string>
@@ -580,9 +580,9 @@
     <string name="suggest_use">utiliser</string>
     <string name="suggest_ghost_a11y">Suggestion : %1$s, appuyez deux fois sur « Terminer par » pour l\'accepter</string>
     <string name="writing_suggestions">Suggestions d\'écriture</string>
-    <string name="writing_suggestions_desc">Débuts et fins de phrases tirés de vos propres notes, calculés sur cet appareil.</string>
+    <string name="writing_suggestions_desc">Propose des mots pendant que vous écrivez, à partir de vos notes. Rien ne quitte ce téléphone.</string>
     <string name="clear_suggestion_history">Effacer l\'historique des suggestions</string>
-    <string name="clear_suggestion_history_desc">Vos notes restent.</string>
+    <string name="clear_suggestion_history_desc">Repartir de zéro. Vos notes ne sont pas supprimées.</string>
     <string name="suggestion_history_cleared">Historique des suggestions effacé</string>
     <string-array name="suggest_phrases_skipped">
         <item>Fatigué</item>
@@ -606,7 +606,7 @@
     </string-array>
     <!-- Backup & restore screen (1.5.0, FEATURE-BACKUP-SCREEN.md) -->
     <string name="backups">Sauvegardes</string>
-    <string name="backups_drive_off">Google Drive non connecté</string>
+    <string name="backups_drive_off">Drive non connecté</string>
     <string name="backups_last_failed">La dernière sauvegarde a échoué</string>
     <string name="backed_up_today">Sauvegardé aujourd\'hui, %1$s</string>
     <string name="backed_up_yesterday">Sauvegardé hier, %1$s</string>
@@ -753,4 +753,12 @@
     <string name="drive_disconnect_title">Déconnecter Google Drive ?</string>
     <string name="drive_disconnect_text">Les sauvegardes automatiques s’arrêtent. Vos sauvegardes restent dans Drive.</string>
     <string name="about_open_source_line">Sans pub · sans pistage · GPL v3</string>
+    <string name="line_pair">%1$s · %2$s</string>
+    <string name="skipped_at">Passé à %1$s</string>
+    <string name="amount_done">%1$s faits</string>
+    <string name="backups_export_hint">Pas encore sauvegardé · exportez une copie</string>
+    <string name="backups_connect_hint">Pas encore sauvegardé · connectez Google Drive</string>
+    <string name="amount_to_go">encore %1$s</string>
+    <string name="done_yesterday">Fait hier</string>
+    <string name="last_done_on">Dernière fois : %1$s</string>
 </resources>

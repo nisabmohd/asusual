@@ -42,16 +42,28 @@ internal fun lastBackupLine(at: Long) = dayLine(at, R.string.drive_last_today, R
 internal fun lastExportLine(at: Long, withTime: Boolean = false) =
     dayLine(at, R.string.last_exported_today, R.string.last_exported_yesterday, R.string.last_exported_date, withTime)
 
-/** More → Backups' line, also what TalkBack reads for the row. */
+/**
+ * More → Backups' line, also what TalkBack reads for the row: when the data was last kept safe and
+ * how, so a backup that stopped running shows (user, 2026-12-10: "Google Drive not connected" or a
+ * bare date said too little). "Last backup today, 9:12 AM · Daily", "Last backup failed · No
+ * connection", "Last exported 27 Oct · Drive not connected".
+ */
 @Composable
-internal fun backupsRowLine(settings: Settings, driveEnabled: Boolean, backingUp: Boolean): String = when {
-    !driveEnabled -> settings.lastExportAt?.let { lastExportLine(it) } ?: stringResource(R.string.drive_no_backups_yet)
-    settings.driveAccount == null -> stringResource(R.string.backups_drive_off)
-    backingUp -> stringResource(R.string.drive_backing_up)
-    settings.lastBackupError != null -> stringResource(R.string.backups_last_failed)
-    settings.lastBackupAt != null -> lastBackupLine(settings.lastBackupAt)
-    else -> stringResource(R.string.drive_no_backups_yet)
+internal fun backupsRowLine(settings: Settings, driveEnabled: Boolean, backingUp: Boolean): String {
+    return when {
+        !driveEnabled -> settings.lastExportAt?.let { lastExportLine(it) } ?: stringResource(R.string.backups_export_hint)
+        settings.driveAccount == null -> settings.lastExportAt?.let { linePair(lastExportLine(it), stringResource(R.string.backups_drive_off)) }
+            ?: stringResource(R.string.backups_connect_hint)
+        backingUp -> stringResource(R.string.drive_backing_up)
+        settings.lastBackupError != null -> linePair(stringResource(R.string.backups_last_failed), stringResource(failureReason(settings.lastBackupError)))
+        settings.lastBackupAt != null -> linePair(lastBackupLine(settings.lastBackupAt), stringResource(frequencyName(settings.driveFrequency)))
+        else -> stringResource(R.string.drive_no_backups_yet)
+    }
 }
+
+/** "A · B": two parts of one line. */
+@Composable
+internal fun linePair(a: String, b: String) = stringResource(R.string.line_pair, a, b)
 
 /** Why the last backup failed, under "Last backup failed". */
 internal fun failureReason(name: String?) = when (name) {

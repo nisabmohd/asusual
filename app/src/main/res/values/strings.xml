@@ -167,7 +167,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="dynamic_color">Dynamic color</string>
-    <string name="dynamic_color_desc">Match your wallpaper</string>
+    <string name="dynamic_color_desc">Colors from your wallpaper instead of the accent</string>
     <string name="font">Font</string>
     <string name="general">General</string>
     <string name="week_starts_on">Week starts on</string>
@@ -198,7 +198,7 @@
     <string name="drive_last_date">Last backup %1$s</string>
     <string name="drive_frequency">Backup frequency</string>
     <string name="drive_daily">Daily</string>
-    <string name="drive_daily_desc">Every night while charging</string>
+    <string name="drive_daily_desc">Every night on the charger; a missed one runs the next day</string>
     <string name="drive_weekly">Weekly</string>
     <string name="drive_weekly_desc">Sunday night</string>
     <string name="drive_monthly">Monthly</string>
@@ -570,9 +570,9 @@
     <string name="suggest_use">use</string>
     <string name="suggest_ghost_a11y">Suggestion: %1$s, double tap \'Finish with\' to accept</string>
     <string name="writing_suggestions">Writing suggestions</string>
-    <string name="writing_suggestions_desc">Starter phrases and endings from your own notes, worked out on this device.</string>
+    <string name="writing_suggestions_desc">Suggests words as you write, from your own notes. Nothing leaves this phone.</string>
     <string name="clear_suggestion_history">Clear suggestion history</string>
-    <string name="clear_suggestion_history_desc">Your notes stay.</string>
+    <string name="clear_suggestion_history_desc">Start fresh. Your notes aren\'t deleted.</string>
     <string name="suggestion_history_cleared">Suggestion history cleared</string>
     <string-array name="suggest_phrases_skipped">
         <item>Felt tired</item>
@@ -596,7 +596,7 @@
     </string-array>
     <!-- Backup & restore screen (1.5.0, FEATURE-BACKUP-SCREEN.md) -->
     <string name="backups">Backups</string>
-    <string name="backups_drive_off">Google Drive not connected</string>
+    <string name="backups_drive_off">Drive not connected</string>
     <string name="backups_last_failed">Last backup failed</string>
     <string name="backed_up_today">Backed up today, %1$s</string>
     <string name="backed_up_yesterday">Backed up yesterday, %1$s</string>
@@ -745,4 +745,12 @@
     <string name="drive_disconnect_title">Disconnect Google Drive?</string>
     <string name="drive_disconnect_text">Automatic backups stop. Your backups stay in Drive.</string>
     <string name="about_open_source_line">No ads · no tracking · GPL v3</string>
+    <string name="line_pair">%1$s · %2$s</string>
+    <string name="skipped_at">Skipped at %1$s</string>
+    <string name="amount_done">%1$s done</string>
+    <string name="backups_export_hint">Not backed up yet · export a copy</string>
+    <string name="backups_connect_hint">Not backed up yet · connect Google Drive</string>
+    <string name="amount_to_go">%1$s to go</string>
+    <string name="done_yesterday">Done yesterday</string>
+    <string name="last_done_on">Last done %1$s</string>
 </resources>

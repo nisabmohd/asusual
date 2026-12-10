@@ -163,7 +163,7 @@
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
     <string name="dynamic_color">ダイナミックカラー</string>
-    <string name="dynamic_color_desc">壁紙の色に合わせる</string>
+    <string name="dynamic_color_desc">アクセントの代わりに壁紙の色を使う</string>
     <string name="font">フォント</string>
     <string name="general">一般</string>
     <string name="week_starts_on">週の始まり</string>
@@ -194,7 +194,7 @@
     <string name="drive_last_date">前回のバックアップ %1$s</string>
     <string name="drive_frequency">バックアップの頻度</string>
     <string name="drive_daily">毎日</string>
-    <string name="drive_daily_desc">毎晩、充電中に</string>
+    <string name="drive_daily_desc">毎晩充電中に。逃した分は翌日に実行</string>
     <string name="drive_weekly">毎週</string>
     <string name="drive_weekly_desc">日曜の夜</string>
     <string name="drive_monthly">毎月</string>
@@ -546,9 +546,9 @@
     <string name="suggest_use">使う</string>
     <string name="suggest_ghost_a11y">候補: %1$s。「続きの候補」をダブルタップで確定</string>
     <string name="writing_suggestions">入力候補</string>
-    <string name="writing_suggestions_desc">自分のメモから書き出しと続きを提案します。処理はこの端末内だけです。</string>
+    <string name="writing_suggestions_desc">書いている間、自分のメモから言葉を提案します。データはこの端末から出ません。</string>
     <string name="clear_suggestion_history">候補の履歴を消去</string>
-    <string name="clear_suggestion_history_desc">メモは消えません。</string>
+    <string name="clear_suggestion_history_desc">最初からやり直します。メモは削除されません。</string>
     <string name="suggestion_history_cleared">候補の履歴を消去しました</string>
     <string-array name="suggest_phrases_skipped">
         <item>疲れていた</item>
@@ -572,7 +572,7 @@
     </string-array>
     <!-- Backup & restore screen (1.5.0, FEATURE-BACKUP-SCREEN.md) -->
     <string name="backups">バックアップ</string>
-    <string name="backups_drive_off">Google ドライブ未接続</string>
+    <string name="backups_drive_off">Drive 未接続</string>
     <string name="backups_last_failed">前回のバックアップに失敗しました</string>
     <string name="backed_up_today">今日 %1$s にバックアップ済み</string>
     <string name="backed_up_yesterday">昨日 %1$s にバックアップ済み</string>
@@ -717,4 +717,12 @@
     <string name="drive_disconnect_title">Google ドライブとの接続を解除しますか?</string>
     <string name="drive_disconnect_text">自動バックアップが止まります。バックアップはドライブに残ります。</string>
     <string name="about_open_source_line">広告なし · トラッキングなし · GPL v3</string>
+    <string name="line_pair">%1$s・%2$s</string>
+    <string name="skipped_at">%1$s にスキップ</string>
+    <string name="amount_done">%1$s 達成</string>
+    <string name="backups_export_hint">まだバックアップなし・コピーを書き出す</string>
+    <string name="backups_connect_hint">まだバックアップなし・Google Drive に接続</string>
+    <string name="amount_to_go">あと %1$s</string>
+    <string name="done_yesterday">昨日達成</string>
+    <string name="last_done_on">最後は%1$s</string>
 </resources>

@@ -232,6 +232,11 @@ class AlarmRinger(
             // banner over that screen (it hid Open Asusual); it waits in the shade.
             .setSilent(!loud && AlarmActivity.showing)
             .setContentIntent(screen)
+            // Swiping the card away (Android 14+ lets an ongoing card go) or Clear all is Dismiss:
+            // otherwise the sound played on with nothing left to stop it (user, 2026-12-10).
+            // Android sends it only when the person clears the card, never on the app's own
+            // repost or cancel.
+            .setDeleteIntent(ReminderActions.pendingAction(context, ReminderActions.ACTION_DISMISS, habit.id))
         if (loud) builder.setFullScreenIntent(screen, true)
         val notification = builder.build()
         val wasIdle = loud && AlarmScreenFallback.idle(context)

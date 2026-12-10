@@ -15,6 +15,8 @@ import android.util.Log
 import androidx.activity.result.IntentSenderRequest
 import app.sprout.habits.data.DriveFrequency
 import app.sprout.habits.data.SettingsRepository
+import app.sprout.habits.domain.BackupPlan
+import app.sprout.habits.domain.nextBackupPlan
 import app.sprout.habits.domain.nextBackupSlot
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
@@ -223,11 +225,13 @@ class DriveBackup(
 
     /**
      * Schedules the next backup for the chosen frequency (after 1 AM; daily, Monday 1 AM for
-     * "Sunday night", or the 1st), while charging and on the right network. A missed slot runs
-     * at the next chance. Called on connect, on a frequency or Wi-Fi only change, after each run,
-     * and on boot, clock and time zone changes.
+     * "Sunday night", or the 1st), while charging and on the right network. Counted from the last
+     * backup: an overdue one runs at the next chance, and a day overdue it stops waiting for the
+     * charger. [failed]: the run just failed (not offline), so it waits for the next slot instead
+     * of trying again at once. Called on connect, on a frequency or Wi-Fi only change, after each
+     * run, and on boot, update, clock and time zone changes.
      */
-    suspend fun reschedule() {
+    suspend fun reschedule(failed: Boolean = false) {
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
         val s = settings.settings.first()
         if (s.driveAccount == null || s.driveFrequency == DriveFrequency.OFF) {
@@ -235,10 +239,16 @@ class DriveBackup(
             return
         }
         val now = ZonedDateTime.now()
-        val wait = ChronoUnit.MILLIS.between(now, nextBackupSlot(now, s.driveFrequency)).coerceAtLeast(0)
+        // Counted from the last backup, so an overdue one runs at the next chance instead of being
+        // pushed to the next night by every reboot, update or clock change (user, 2026-12-10).
+        val plan = if (failed) BackupPlan(nextBackupSlot(now, s.driveFrequency), needsCharging = true)
+        else nextBackupPlan(now, s.driveFrequency, s.lastBackupAt)
+        val wait = ChronoUnit.MILLIS.between(now, plan.at).coerceAtLeast(0)
         val job = JobInfo.Builder(JOB_ID, ComponentName(context, DriveBackupJob::class.java))
             .setMinimumLatency(wait)
-            .setRequiresCharging(true)
+            .setRequiresCharging(plan.needsCharging)
+            // A day overdue it runs off the charger, but never on a low battery.
+            .setRequiresBatteryNotLow(!plan.needsCharging)
             .setRequiredNetworkType(if (s.driveWifiOnly) JobInfo.NETWORK_TYPE_UNMETERED else JobInfo.NETWORK_TYPE_ANY)
             .setPersisted(true)
             .setBackoffCriteria(BACKOFF_JOB_MS, JobInfo.BACKOFF_POLICY_EXPONENTIAL)

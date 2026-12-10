@@ -163,7 +163,7 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="dynamic_color">Dynamische Farben</string>
-    <string name="dynamic_color_desc">Passend zu deinem Hintergrund</string>
+    <string name="dynamic_color_desc">Farben aus deinem Hintergrundbild statt der Akzentfarbe</string>
     <string name="font">Schrift</string>
     <string name="general">Allgemein</string>
     <string name="week_starts_on">Woche beginnt am</string>
@@ -194,7 +194,7 @@
     <string name="drive_last_date">Letzte Sicherung %1$s</string>
     <string name="drive_frequency">Wie oft sichern</string>
     <string name="drive_daily">Täglich</string>
-    <string name="drive_daily_desc">Jede Nacht beim Laden</string>
+    <string name="drive_daily_desc">Jede Nacht beim Laden; eine verpasste läuft am nächsten Tag</string>
     <string name="drive_weekly">Wöchentlich</string>
     <string name="drive_weekly_desc">Sonntagnacht</string>
     <string name="drive_monthly">Monatlich</string>
@@ -563,9 +563,9 @@
     <string name="suggest_use">verwenden</string>
     <string name="suggest_ghost_a11y">Vorschlag: %1$s, zum Übernehmen „Fertig mit“ doppelt tippen</string>
     <string name="writing_suggestions">Schreibvorschläge</string>
-    <string name="writing_suggestions_desc">Satzanfänge und Endungen aus deinen eigenen Notizen, auf diesem Gerät ermittelt.</string>
+    <string name="writing_suggestions_desc">Schlägt beim Schreiben Wörter aus deinen eigenen Notizen vor. Nichts verlässt dieses Handy.</string>
     <string name="clear_suggestion_history">Vorschlagsverlauf löschen</string>
-    <string name="clear_suggestion_history_desc">Deine Notizen bleiben.</string>
+    <string name="clear_suggestion_history_desc">Neu anfangen. Deine Notizen bleiben erhalten.</string>
     <string name="suggestion_history_cleared">Vorschlagsverlauf gelöscht</string>
     <string-array name="suggest_phrases_skipped">
         <item>Müde</item>
@@ -589,7 +589,7 @@
     </string-array>
     <!-- Backup & restore screen (1.5.0, FEATURE-BACKUP-SCREEN.md) -->
     <string name="backups">Sicherungen</string>
-    <string name="backups_drive_off">Google Drive nicht verbunden</string>
+    <string name="backups_drive_off">Drive nicht verbunden</string>
     <string name="backups_last_failed">Letzte Sicherung fehlgeschlagen</string>
     <string name="backed_up_today">Heute gesichert, %1$s</string>
     <string name="backed_up_yesterday">Gestern gesichert, %1$s</string>
@@ -736,4 +736,12 @@
     <string name="drive_disconnect_title">Google Drive trennen?</string>
     <string name="drive_disconnect_text">Automatische Sicherungen stoppen. Deine Sicherungen bleiben in Drive.</string>
     <string name="about_open_source_line">Keine Werbung · kein Tracking · GPL v3</string>
+    <string name="line_pair">%1$s · %2$s</string>
+    <string name="skipped_at">Ausgelassen um %1$s</string>
+    <string name="amount_done">%1$s geschafft</string>
+    <string name="backups_export_hint">Noch nicht gesichert · Kopie exportieren</string>
+    <string name="backups_connect_hint">Noch nicht gesichert · Google Drive verbinden</string>
+    <string name="amount_to_go">noch %1$s</string>
+    <string name="done_yesterday">Gestern geschafft</string>
+    <string name="last_done_on">Zuletzt am %1$s</string>
 </resources>

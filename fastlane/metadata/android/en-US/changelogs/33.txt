@@ -1,0 +1,3 @@
+• Alarms stop when you swipe their card away or leave the ringing screen
+• Daily Drive backups catch up when a night is missed
+• Clearer lines under each habit: streak, goal, what's left
