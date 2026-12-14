@@ -235,14 +235,15 @@ def measure_with_step():
     d.tap("Save")
     time.sleep(1)
     n = d.scroll_to("Deep work")
-    assert n and d.exists("1.5 h"), "measure habit doesn't show its goal"
+    # The card's line (1.6.6): "Goal 1.5 h", then the streak or the reminder time once there is one.
+    assert n and d.exists("Goal 1.5 h", contains=True), "measure habit doesn't show its goal"
     d.long_press("Deep work")
     assert d.exists("Goal 1.5 h · today"), "sheet header missing the goal"
     d.tap("More")
     d.tap("More")
     assert d.exists("0.5", contains=True), "stepper doesn't move by the habit's step"
     d.tap("Save")
-    assert d.exists("0.5 / 1.5 h"), "partial amount not shown on the card"
+    assert d.exists("1 h to go", contains=True), "partial amount not shown on the card"
 
 
 @check
@@ -254,7 +255,7 @@ def today_done_shows_time():
     n = d.scroll_to("Mark Workout done")  # below the fold on a small screen
     assert n, "Workout not on Today"
     d.tap_xy(*n.center)
-    assert d.exists("45 / 45 min"), "Workout not done"
+    assert d.exists("45 min done", contains=True), "Workout not done"
     d.tap("Mark Workout not done")
 
 
@@ -1100,7 +1101,8 @@ def backup_row_follows_drive():
     d.open_app()
     d.nav("More")
     d.scroll_to_top()
-    assert d.exists("Backups") and d.exists("Google Drive not connected"), "Backups row isn't 'not connected'"
+    # "Not backed up yet · connect Google Drive", or "Last exported … · Drive not connected" (1.6.6).
+    assert d.exists("Backups") and (d.exists("connect Google Drive", contains=True) or d.exists("Drive not connected", contains=True)), "Backups row isn't 'not connected'"
     for gone in ["Export to file", "Import from file", "Back up now"]:
         assert not d.exists(gone, timeout=1), f"{gone!r} still on More"
     drive_state("tester@example.com", int(time.time() * 1000) - 3600_000)
@@ -1113,7 +1115,8 @@ def backup_row_follows_drive():
     d.open_app()
     d.nav("More")
     d.scroll_to_top()
-    assert d.exists("Last backup failed"), "Backups row doesn't show the failure"
+    # "Last backup failed · No connection" (1.6.6: the row says why).
+    assert d.exists("Last backup failed", contains=True), "Backups row doesn't show the failure"
     drive_state()
 
 
@@ -1160,7 +1163,7 @@ def drive_frequency_sheet_schedules():
     drive_state("tester@example.com")
     backup_screen()
     d.tap("Frequency")
-    for label in ["Backup frequency", "Every night while charging", "Sunday night", "On the 1st", "Only when you tap Back up now"]:
+    for label in ["Backup frequency", "Every night on the charger; a missed one runs the next day", "Sunday night", "On the 1st", "Only when you tap Back up now"]:
         assert d.exists(label, timeout=3), f"frequency sheet misses {label!r}"
     d.tap("Weekly")
     assert d.exists("Weekly"), "row didn't take the new frequency"
@@ -1664,6 +1667,48 @@ def alarm_volume_and_power_keys_silence():
 
 
 @check
+def alarm_swiping_the_card_away_dismisses():
+    """User, 2026-12-10: swiping the alarm's card away left the sound playing."""
+    h = make_alarm()
+    screen(True)
+    d.home()
+    fire(h)
+    assert ringing() and sound_playing(), "alarm didn't start"
+    d.shell("cmd statusbar expand-notifications")
+    time.sleep(1.5)
+    n = find_ci("Wake up at 7")
+    assert n, "alarm card not in the shade"
+    # A slow swipe across the card: a quick one from its middle off the edge isn't taken as a dismissal.
+    w, _ = d.screen_size()
+    y = n.center[1]
+    d.shell(f"input swipe {w // 4} {y} {w - 30} {y} 400")
+    time.sleep(2)
+    d.shell("cmd statusbar collapse")
+    assert not ringing(), "the card came back after being swiped away"
+    assert not sound_playing(), "swiping the card away didn't stop the sound"
+    assert entry(h) == "", "swiping it away logged something"
+
+
+@check
+def alarm_leaving_the_ringing_screen_dismisses():
+    """User, 2026-12-10: leaving the full screen without an answer left the sound playing."""
+    h = make_alarm()
+    screen(True)
+    d.home()
+    fire(h)
+    assert sound_playing(), "alarm didn't start"
+    # Unlocked it rings as a banner; tapping it opens the ringing screen.
+    d.shell(f"am start -n {d.PACKAGE}/.ui.alarm.AlarmActivity --el habitId {h}")
+    time.sleep(2)
+    assert "AlarmActivity" in top_activity(), "ringing screen didn't open"
+    d.home()
+    time.sleep(2)
+    assert not ringing(), "Home left the alarm ringing"
+    assert not sound_playing(), "Home left the sound playing"
+    assert entry(h) == "", "leaving logged something"
+
+
+@check
 def alarm_does_not_ring_when_done_or_skipped():
     h = make_alarm()
     for status in ("DONE", "SKIP"):
@@ -2101,6 +2146,9 @@ def recover():
 
 def main(filters):
     selected = [c for c in CHECKS if not filters or any(f in c.__name__ for f in filters)]
+    # SMOKE_SKIP=alarm_,notification leaves those out, to split a run over two emulators.
+    skip = [x for x in os.environ.get("SMOKE_SKIP", "").split(",") if x]
+    selected = [c for c in selected if not any(x in c.__name__ for x in skip)]
     if not os.path.exists(APK):
         sys.exit(f"Build first: ./gradlew :app:assemblePlayDebug (missing {APK})")
     fresh_install()

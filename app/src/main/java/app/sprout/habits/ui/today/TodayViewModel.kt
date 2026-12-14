@@ -13,7 +13,11 @@ import app.sprout.habits.data.HabitIcon
 import app.sprout.habits.data.HabitRepository
 import app.sprout.habits.data.Note
 import app.sprout.habits.data.SettingsRepository
+import app.sprout.habits.data.EntryStatus
 import app.sprout.habits.data.TrackType
+import app.sprout.habits.domain.currentStreak
+import app.sprout.habits.domain.history
+import app.sprout.habits.ui.habits.HabitsViewModel
 import app.sprout.habits.domain.DayOutcome
 import app.sprout.habits.domain.dayCredit
 import app.sprout.habits.domain.firstDay
@@ -97,9 +101,11 @@ class TodayViewModel(
             .flatMapLatest { (t, s, week) ->
                 val from = week.first().toEpochDay()
                 val to = week.last().toEpochDay()
+                // Entries reach back further than the week for each card's streak.
+                val history = minOf(from, s.toEpochDay() - STREAK_LOOKBACK_DAYS)
                 combine(
                     repository.observeHabits(),
-                    repository.observeEntries(from, to),
+                    repository.observeEntries(history, to),
                     repository.observeNotes(from, to),
                 ) { habits, entries, notes -> buildState(t, s, week, habits, entries, notes) }
             }
@@ -175,6 +181,7 @@ class TodayViewModel(
         notes: List<Note>,
     ): TodayUiState {
         val byKey = entries.associateBy { it.habitId to it.date }
+        val byHabit = entries.groupBy { it.habitId }
         val noted = notes.mapTo(HashSet()) { it.habitId to it.date }
         val todayDay = today.toEpochDay()
 
@@ -209,7 +216,14 @@ class TodayViewModel(
                 hue = habit.colorHue.toFloat(),
                 outcome = outcome,
                 progress = credit.toFloat(),
-                subtitle = subtitle(habit, entry, outcome).let { if (hasNote) strings(R.string.note_added, it) else it },
+                subtitle = if (outcome == DayOutcome.SKIP && hasNote) {
+                    // The chip already says Skipped; the time would push "note added" off the card.
+                    strings(R.string.note_added, strings(R.string.outcome_skipped))
+                } else {
+                    val own = byHabit[habit.id].orEmpty()
+                    subtitle(habit, entry, outcome, streakOf(habit, own, day), lastKeptText(own, day))
+                        .let { if (hasNote) strings(R.string.note_added, it) else it }
+                },
                 hasNote = hasNote,
             )
         }
@@ -230,20 +244,72 @@ class TodayViewModel(
 
     private fun createdAfter(habit: Habit, date: LocalDate): Boolean = habit.firstDay() > date.toEpochDay()
 
-    private fun subtitle(habit: Habit, entry: Entry?, outcome: DayOutcome): String = when (outcome) {
-        DayOutcome.DONE -> if (habit.trackType == TrackType.CHECK) doneAt(entry) else amountOf(habit, entry?.amount ?: habit.target, strings)
-        DayOutcome.PARTIAL -> amountOf(habit, entry?.amount ?: 0.0, strings)
-        DayOutcome.SKIP -> strings(R.string.outcome_skipped)
-        DayOutcome.OPEN -> goalOf(habit, strings)
+    /** The streak up to [day] (that day counts once logged); under 2 days it isn't shown. */
+    private fun streakOf(habit: Habit, entries: List<Entry>, day: Long): Int =
+        habit.history(entries.associateBy { it.date }).currentStreak(day)
+
+    /**
+     * The card's line: what is useful at a glance, never a bare restatement (user, 2026-12-10:
+     * "Once a day" and "45 min" said nothing).
+     * - To do: "Goal 45 min · 4-day streak", "4-day streak · 7:00 AM", "Every day · 7:00 AM", "Weekdays".
+     * - To do with no streak and no reminder: "Done yesterday", "Last done Thursday", else the days.
+     * - Partial: "5 pages to go · 11-day streak" (the ring shows how much).
+     * - Done: "Done at 6:52 AM · 12-day streak", "20 pages done · 12-day streak".
+     * - Skipped: "Skipped at 8:10 AM".
+     */
+    private fun subtitle(habit: Habit, entry: Entry?, outcome: DayOutcome, streak: Int, lastKept: String?): String {
+        val streakText = streak.takeIf { it >= MIN_STREAK_SHOWN }?.let { strings.plural(R.plurals.streak_days, it, it) }
+        val time = habit.reminderMinutes?.let { formatTime(it) }
+        val measured = habit.trackType == TrackType.AMOUNT
+        return when (outcome) {
+            DayOutcome.DONE -> pair(if (measured) strings(R.string.amount_done, habit.measure(entry?.amount ?: habit.target)) else doneAt(entry), streakText)
+            DayOutcome.PARTIAL -> {
+                val left = habit.measure((habit.target - (entry?.amount ?: 0.0)).coerceAtLeast(0.0))
+                pair(strings(R.string.amount_to_go, left), streakText)
+            }
+            DayOutcome.SKIP -> loggedAt(entry)?.let { strings(R.string.skipped_at, it) } ?: strings(R.string.outcome_skipped)
+            DayOutcome.OPEN -> when {
+                measured -> pair(strings(R.string.alarm_goal, habit.measure(habit.target)), streakText ?: time)
+                streakText != null -> pair(streakText, time)
+                time != null -> pair(HabitsViewModel.daysLabel(habit.daysMask, strings), time)
+                else -> lastKept ?: HabitsViewModel.daysLabel(habit.daysMask, strings)
+            }
+        }
+    }
+
+    /**
+     * "Done yesterday" or "Last done Thursday": the last Done or Partial day in the week before
+     * [day]; null when there is none that recent.
+     */
+    private fun lastKeptText(entries: List<Entry>, day: Long): String? {
+        val last = entries.filter { it.date < day && (it.status == EntryStatus.DONE || it.status == EntryStatus.PARTIAL) }
+            .maxOfOrNull { it.date } ?: return null
+        return when (day - last) {
+            1L -> strings(R.string.done_yesterday)
+            in 2L..6L -> strings(R.string.last_done_on, LocalDate.ofEpochDay(last).dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()))
+            else -> null
+        }
+    }
+
+    private fun pair(first: String, second: String?): String = second?.let { strings(R.string.line_pair, first, it) } ?: first
+
+    /** The time it was logged, if on that same day. */
+    private fun loggedAt(entry: Entry?): String? {
+        val at = entry?.loggedAt?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()) } ?: return null
+        return at.toLocalTime().format(TIME).takeIf { at.toLocalDate().toEpochDay() == entry.date }
     }
 
     /** "Done at 6:52 AM" when it was logged on that same day; plain "Done" otherwise. */
-    private fun doneAt(entry: Entry?): String {
-        val at = entry?.loggedAt?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()) }
-        return if (at != null && at.toLocalDate().toEpochDay() == entry.date) strings(R.string.done_at, at.toLocalTime().format(TIME)) else strings(R.string.outcome_done)
-    }
+    private fun doneAt(entry: Entry?): String =
+        loggedAt(entry)?.let { strings(R.string.done_at, it) } ?: strings(R.string.outcome_done)
 
     companion object {
+        /** How far back the cards' streaks look. */
+        private const val STREAK_LOOKBACK_DAYS = 400L
+
+        /** A streak of one day says nothing yet. */
+        private const val MIN_STREAK_SHOWN = 2
+
         // Built on each use so a change of language shows up.
         private val TIME get() = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
         private val DATE_FORMAT get() = datePattern("EEEE, d MMMM")

@@ -42,7 +42,7 @@ class DriveBackupJob : JobService() {
             }
             // A dropped connection is worth another try soon; anything else waits for the next slot.
             val retry = result == DriveResult.OFFLINE
-            if (!retry) drive.reschedule()
+            if (!retry) drive.reschedule(failed = result != DriveResult.DONE)
             jobFinished(params, retry)
         }
         return true

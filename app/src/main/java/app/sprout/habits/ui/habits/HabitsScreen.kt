@@ -202,7 +202,7 @@ private fun WeekCard(habit: HabitWeekUi, week: WeekUi, onOpen: (Long) -> Unit, o
         verticalArrangement = Arrangement.spacedBy(CardContentGap),
     ) {
         CardHeader(habit.icon, habit.hue, habit.name, null) {
-            Text(habit.goal, style = AsusualType.supporting, color = colors.onSurfaceVariant)
+            Text(habit.tally, style = AsusualType.supporting, color = colors.onSurfaceVariant)
         }
         // Seven equal columns that share the card's width, so they fit narrow phones; the day
         // labels stop scaling at 1.3x so they never wrap.

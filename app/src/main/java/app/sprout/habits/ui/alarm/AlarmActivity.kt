@@ -252,8 +252,24 @@ class AlarmActivity : ComponentActivity() {
         super.onPause()
     }
 
+    /**
+     * Home or Recents while it rings: leaving the screen unanswered is Dismiss on every ringing
+     * alarm, like the power button; the sound mustn't play on behind another app (user,
+     * 2026-12-10). Open Asusual stopped them first, so it isn't caught here.
+     */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if ((application as AsusualApp).container.alarmRinger.queue.value.isNotEmpty()) {
+            silenceAll()
+            finish()
+        }
+    }
+
     override fun onDestroy() {
         unregisterReceiver(screenOff)
+        // Closed any other way (swiped from Recents, closed by the system): the same. After an
+        // answer the queue is already empty, so this does nothing.
+        if (!isChangingConfigurations) silenceAll()
         super.onDestroy()
     }
 

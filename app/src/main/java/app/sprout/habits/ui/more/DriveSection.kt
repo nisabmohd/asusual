@@ -450,7 +450,7 @@ private fun RestoreSheet(
     }
 }
 
-private fun frequencyName(f: DriveFrequency) = when (f) {
+internal fun frequencyName(f: DriveFrequency) = when (f) {
     DriveFrequency.DAILY -> R.string.drive_daily
     DriveFrequency.WEEKLY -> R.string.drive_weekly
     DriveFrequency.MONTHLY -> R.string.drive_monthly

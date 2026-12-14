@@ -1,9 +1,11 @@
-"""Builds the Play Store feature graphic (1024 x 500) in the same look as Burrow's (both apps are by mid
-apps, user 2026-11-08): the logo's green as the page, a pale rounded tile with the mark in green, the
-name in white and two short lines under it. The tile and the text are centred on the page as one group, and the
-wave takes the share of the tile it takes of a launcher icon (42 of 72), as in Unpeep and Burrow.
+"""Builds the Play Store feature graphic (1024 x 500), in the look of the phone shots
+(tools/store_shots.py; user, 2026-12-10: plain and type-led like the big ride and delivery apps'
+store pages, not a centred tile): the logo's green as the page; on the left the mark and the name
+small, then the line large, left-aligned; on the right the Today screen rising from the bottom edge
+with round top corners. No frame, shadow or tilt.
 
-usage: python3 tools/feature_graphic.py [out file]
+usage: python3 tools/feature_graphic.py <folder with the raw shots> [out file]
+Takes today.png from the raw shots (`python3 tools/verify/capture_docs.py store <folder>`).
 Writes release/feature-graphic-1024x500.png and the fastlane copy. Needs Pillow; the mark is taken
 from release/icon-512.png (tools/asusual_mark.py), so it is the store icon's drawing."""
 import os
@@ -12,7 +14,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUTS = [sys.argv[1]] if len(sys.argv) > 1 else [
+RAW = sys.argv[1]
+OUTS = [sys.argv[2]] if len(sys.argv) > 2 else [
     os.path.join(ROOT, "release", "feature-graphic-1024x500.png"),
     os.path.join(ROOT, "fastlane", "metadata", "android", "en-US", "images", "featureGraphic.png"),
 ]
@@ -21,15 +24,16 @@ W, H = 1024, 500
 SS = 2                                  # drawn at twice the size, then scaled down
 
 GREEN = (0x2B, 0x6F, 0x52)              # the logo's tile (asusual-logo.zip)
-TILE = (0xD6, 0xEE, 0xE2)               # a pale tint of it, like Burrow's pale tile
-NAME = (0xFF, 0xFF, 0xFF)
-LINES = (0xD6, 0xEE, 0xE2)
+WHITE = (0xFF, 0xFF, 0xFF)
+PALE = (0xCF, 0xE8, 0xDB)
 
-TILE_Y, TILE_SIZE, TILE_R = 150, 200, 48   # Burrow's tile
-GAP = 41                                  # between the tile and the text
-SHARE = 42 / 72                           # the wave's width / the tile
-NAME_TEXT = "Asusual"
-LINE_TEXTS = ["Small habits, kept honestly.", "Private. No ads. Open source."]
+SIDE = 72                               # text inset
+MARK_W = 40                             # the wave beside the name
+HEAD = ["Track habits.", "Write notes."]
+HEAD_SIZE, HEAD_LINE = 58, 68
+SUB = "Alarms, widgets, insights. No ads, no account."
+SCREEN_X, SCREEN_TOP, SCREEN_W, SCREEN_R = 618, 64, 330, 26
+RAW_W, RAW_H, RAW_BAR = 1080, 2400, 110
 
 
 def font(size, weight):
@@ -39,40 +43,44 @@ def font(size, weight):
 
 
 def mark(px, color):
-    """The mark from release/icon-512.png (white on the green tile), `px` wide, in [color]."""
+    """The wave from release/icon-512.png, `px` wide, in [color], cropped to its own box."""
     icon = Image.open(os.path.join(ROOT, "release", "icon-512.png")).convert("L")
     lo, hi = icon.getpixel((4, 4)), icon.getextrema()[1]
     m = icon.point(lambda v: max(0, min(255, round((v - lo) * 255 / (hi - lo)))))
-    # The mark's own box (it is centred on the icon), so it can be sized on its own.
-    # The wave is wider than tall: keep its shape, `px` wide, in the middle of a `px` square.
     m = m.crop(m.getbbox())
-    h = round(px * m.height / m.width)
-    alpha = Image.new("L", (px, px), 0)
-    alpha.paste(m.resize((px, h), Image.LANCZOS), (0, (px - h) // 2))
-    out = Image.new("RGBA", (px, px), color + (0,))
-    out.putalpha(alpha)
+    m = m.resize((px, round(px * m.height / m.width)), Image.LANCZOS)
+    out = Image.new("RGBA", m.size, color + (0,))
+    out.putalpha(m)
     return out
 
 
-# Centre the tile and the text as one group.
-text_w = max(font(96, 600).getlength(NAME_TEXT), *(font(32, 400).getlength(t) for t in LINE_TEXTS)) / SS
-TILE_X = round((W - (TILE_SIZE + GAP + text_w)) / 2)
-TEXT_X = TILE_X + TILE_SIZE + GAP
-
 img = Image.new("RGBA", (W * SS, H * SS), GREEN + (255,))
 d = ImageDraw.Draw(img)
-d.rounded_rectangle(
-    (TILE_X * SS, TILE_Y * SS, (TILE_X + TILE_SIZE) * SS - 1, (TILE_Y + TILE_SIZE) * SS - 1),
-    TILE_R * SS, fill=TILE + (255,),
-)
-# The wave at the launcher's share of the tile, centred exactly.
-size = round(TILE_SIZE * SHARE) * SS
-m = mark(size, GREEN)
-img.alpha_composite(m, (TILE_X * SS + (TILE_SIZE * SS - size) // 2, TILE_Y * SS + (TILE_SIZE * SS - size) // 2))
-d = ImageDraw.Draw(img)
-d.text((TEXT_X * SS, 235 * SS), NAME_TEXT, font=font(96, 600), fill=NAME, anchor="ls")
-d.text((TEXT_X * SS, 297 * SS), LINE_TEXTS[0], font=font(32, 400), fill=LINES, anchor="ls")
-d.text((TEXT_X * SS, 341 * SS), LINE_TEXTS[1], font=font(32, 400), fill=LINES, anchor="ls")
+
+# The mark and the name, small, on one line.
+name_f = font(30, 600)
+wave = mark(MARK_W * SS, WHITE)
+name_y = 92
+img.alpha_composite(wave, (SIDE * SS, name_y * SS - wave.height // 2))
+d.text(((SIDE + MARK_W + 14) * SS, name_y * SS), "Asusual", font=name_f, fill=WHITE, anchor="lm")
+
+# The line, large.
+y = 166
+for line in HEAD:
+    d.text((SIDE * SS, y * SS), line, font=font(HEAD_SIZE, 600), fill=WHITE, anchor="lt")
+    y += HEAD_LINE
+d.text((SIDE * SS, (y + 22) * SS), SUB, font=font(24, 400), fill=PALE, anchor="lt")
+
+# The Today screen, without its status bar, running off the bottom edge.
+raw = Image.open(os.path.join(RAW, "today.png")).convert("RGB").crop((0, RAW_BAR, RAW_W, RAW_H))
+sw = SCREEN_W * SS
+sh = round(sw * raw.height / raw.width)
+visible = (H - SCREEN_TOP) * SS
+scr = raw.resize((sw, sh), Image.LANCZOS).crop((0, 0, sw, visible))
+r = SCREEN_R * SS
+m = Image.new("L", (sw, visible + r), 0)
+ImageDraw.Draw(m).rounded_rectangle((0, 0, sw - 1, visible + r - 1), r, fill=255)
+img.paste(scr, (SCREEN_X * SS, SCREEN_TOP * SS), m.crop((0, 0, sw, visible)))
 
 final = img.convert("RGB").resize((W, H), Image.LANCZOS)
 for out in OUTS:

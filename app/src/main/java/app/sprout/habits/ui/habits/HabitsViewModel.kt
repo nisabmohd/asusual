@@ -22,6 +22,7 @@ import app.sprout.habits.domain.outcomeOf
 import app.sprout.habits.domain.score
 import app.sprout.habits.domain.weekOf
 import app.sprout.habits.ui.components.DayMark
+import app.sprout.habits.ui.components.MarkKind
 import app.sprout.habits.ui.components.markFor
 import app.sprout.habits.ui.today.DayLogger
 import java.time.DayOfWeek
@@ -49,7 +50,8 @@ data class HabitWeekUi(
     val name: String,
     val icon: Int,
     val hue: Float,
-    val goal: String,
+    /** "5 of 7 days": this week's Done or Partial days out of its scheduled ones. */
+    val tally: String,
     val marks: List<DayMark>,
 )
 
@@ -153,7 +155,11 @@ class HabitsViewModel(
                 if (scheduled && day <= todayDay) credits += credit
                 markFor(scheduled, outcomeOf(entry, day, todayDay), (credit ?: 0.0).toFloat(), day > todayDay)
             }
-            HabitWeekUi(habit.id, habit.name, HabitIcon.fromKey(habit.icon).drawable, habit.colorHue.toFloat(), goalLabel(habit, strings), marks)
+            // The week's tally on the right, "5 of 7 days" (Done or Partial out of the week's scheduled
+            // days), not the goal again (user, 2026-12-10: "Every day" / "20 pages" said nothing).
+            val scheduledDays = marks.count { it.kind != MarkKind.NOT_SCHEDULED }
+            val kept = marks.count { it.kind == MarkKind.DONE || it.kind == MarkKind.PARTIAL }
+            HabitWeekUi(habit.id, habit.name, HabitIcon.fromKey(habit.icon).drawable, habit.colorHue.toFloat(), strings.plural(R.plurals.days_kept, scheduledDays, kept, scheduledDays), marks)
         }
         return WeekUi(
             label = rangeLabel(days.first(), days.last()),

@@ -163,7 +163,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="dynamic_color">Color dinámico</string>
-    <string name="dynamic_color_desc">A juego con tu fondo de pantalla</string>
+    <string name="dynamic_color_desc">Colores de tu fondo de pantalla en lugar del acento</string>
     <string name="font">Fuente</string>
     <string name="general">General</string>
     <string name="week_starts_on">La semana empieza el</string>
@@ -194,7 +194,7 @@
     <string name="drive_last_date">Última copia %1$s</string>
     <string name="drive_frequency">Frecuencia de copia</string>
     <string name="drive_daily">Diaria</string>
-    <string name="drive_daily_desc">Cada noche mientras carga</string>
+    <string name="drive_daily_desc">Cada noche mientras carga; si falla una, se hace al día siguiente</string>
     <string name="drive_weekly">Semanal</string>
     <string name="drive_weekly_desc">El domingo por la noche</string>
     <string name="drive_monthly">Mensual</string>
@@ -579,9 +579,9 @@
     <string name="suggest_use">usar</string>
     <string name="suggest_ghost_a11y">Sugerencia: %1$s, toca dos veces «Terminar con» para aceptarla</string>
     <string name="writing_suggestions">Sugerencias al escribir</string>
-    <string name="writing_suggestions_desc">Frases de inicio y finales sacados de tus propias notas, en este dispositivo.</string>
+    <string name="writing_suggestions_desc">Sugiere palabras mientras escribes, a partir de tus notas. Nada sale de este teléfono.</string>
     <string name="clear_suggestion_history">Borrar historial de sugerencias</string>
-    <string name="clear_suggestion_history_desc">Tus notas se quedan.</string>
+    <string name="clear_suggestion_history_desc">Empieza de cero. Tus notas no se borran.</string>
     <string name="suggestion_history_cleared">Historial de sugerencias borrado</string>
     <string-array name="suggest_phrases_skipped">
         <item>Cansancio</item>
@@ -605,7 +605,7 @@
     </string-array>
     <!-- Backup & restore screen (1.5.0, FEATURE-BACKUP-SCREEN.md) -->
     <string name="backups">Copias de seguridad</string>
-    <string name="backups_drive_off">Google Drive no conectado</string>
+    <string name="backups_drive_off">Drive no conectado</string>
     <string name="backups_last_failed">La última copia falló</string>
     <string name="backed_up_today">Copia hecha hoy, %1$s</string>
     <string name="backed_up_yesterday">Copia hecha ayer, %1$s</string>
@@ -752,4 +752,12 @@
     <string name="drive_disconnect_title">¿Desconectar Google Drive?</string>
     <string name="drive_disconnect_text">Las copias automáticas se detienen. Tus copias se quedan en Drive.</string>
     <string name="about_open_source_line">Sin anuncios · sin rastreo · GPL v3</string>
+    <string name="line_pair">%1$s · %2$s</string>
+    <string name="skipped_at">Omitido a las %1$s</string>
+    <string name="amount_done">%1$s hecho</string>
+    <string name="backups_export_hint">Sin copia aún · exporta una</string>
+    <string name="backups_connect_hint">Sin copia aún · conecta Google Drive</string>
+    <string name="amount_to_go">faltan %1$s</string>
+    <string name="done_yesterday">Hecho ayer</string>
+    <string name="last_done_on">Último: %1$s</string>
 </resources>

@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.6
+
+Fixed:
+
+- An alarm kept ringing after its card was swiped away. Swiping it away, or Clear all, now dismisses it.
+- An alarm kept ringing after leaving its full screen with Home or Recents, or after closing it. Leaving the screen now dismisses it, like the power button.
+- Daily Drive backups could stop for days: each reboot, update or clock change pushed a missed backup to the next night, and it only ran while charging on Wi-Fi. A missed backup now runs at the next chance, and a day late it no longer waits for the charger (it still waits for Wi-Fi if you chose Wi-Fi only, and skips a low battery).
+
+Changed:
+
+- Each habit's line on Today says something useful: the streak, the goal, the days and the reminder time ("Goal 45 min · 4-day streak", "Every day · 9:30 PM"), what's left of a partial one ("15 / 20 pages · 5 pages to go") and when a skip was logged.
+- Clearer lines on More: Backups shows the last backup with its frequency, or why it failed; Dynamic color, Writing suggestions and Clear suggestion history say what they do.
+- The Green accent is softer: a light green-cyan, in light and dark.
+- New store images: a big headline and the app's screen, nothing else.
+
+For contributors:
+
+- `nextBackupPlan()` (`domain/BackupSchedule.kt`) counts the next backup from the last one; a failed run waits for the next slot so it doesn't retry in a loop.
+- `tools/store_shots.py` and `tools/feature_graphic.py` have a new layout; the feature graphic now takes the raw shots folder too.
+
 ## 1.6.5
 
 Changed:
