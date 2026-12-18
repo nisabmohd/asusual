@@ -17,6 +17,9 @@ enum class EntryStatus { DONE, PARTIAL, SKIP }
 /** How a habit's reminder comes: a quiet notification, or an alarm that rings full screen (1.6.0). */
 enum class ReminderType { NOTIFICATION, ALARM }
 
+/** What Health Connect can fill in: steps, hours asleep, minutes of exercise. */
+enum class HealthSource { NONE, STEPS, SLEEP, EXERCISE }
+
 /** Legacy (before 1.1): how a Duration habit was shown. Only kept so the habit table keeps its column. */
 enum class DurationUnit { MINUTES, HOURS }
 
@@ -41,6 +44,16 @@ data class Habit(
     val reminderMinutes: Int? = null,
     /** Notification or alarm; only matters while [reminderMinutes] is set. */
     @ColumnInfo(defaultValue = "NOTIFICATION") val reminderType: ReminderType = ReminderType.NOTIFICATION,
+    /** More reminder times the same day, "780,1080" (minutes after midnight), after [reminderMinutes]; see `reminderTimes()`. */
+    @ColumnInfo(defaultValue = "") val extraReminders: String = "",
+    /** Any-days habits: how many days a week (1 to 6). Null: the weekdays in [daysMask]. */
+    val timesPerWeek: Int? = null,
+    /** True when [target] is a limit ("at most 2 cups") instead of a goal; AMOUNT only. */
+    @ColumnInfo(defaultValue = "0") val atMost: Boolean = false,
+    /** Past and current pauses, see `domain/Pause.kt`. */
+    @ColumnInfo(defaultValue = "") val pauses: String = "",
+    /** What fills the amount in from Health Connect; NONE for logging it by hand. */
+    @ColumnInfo(defaultValue = "NONE") val healthSource: HealthSource = HealthSource.NONE,
     val askForNote: Boolean = false,
     val showOnWidget: Boolean = true,
     val sortOrder: Int = 0,
@@ -70,6 +83,8 @@ data class Entry(
     val amount: Double = 0.0,
     /** Epoch millis when the outcome was last set, or null for entries from before 0.3.0. */
     val loggedAt: Long? = null,
+    /** Filled in from Health Connect; anything logged by hand is false and is never overwritten. */
+    @ColumnInfo(defaultValue = "0") val fromHealth: Boolean = false,
 ) {
     /** Same outcome and amount; the time it was logged doesn't count. */
     fun sameOutcomeAs(other: Entry?): Boolean =

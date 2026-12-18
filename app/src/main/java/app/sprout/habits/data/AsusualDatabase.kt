@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Habit::class, Entry::class, Note::class], version = 5, exportSchema = true)
+@Database(entities = [Habit::class, Entry::class, Note::class], version = 6, exportSchema = true)
 abstract class AsusualDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
     abstract fun entryDao(): EntryDao
@@ -16,7 +16,7 @@ abstract class AsusualDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): AsusualDatabase =
             Room.databaseBuilder(context, AsusualDatabase::class.java, "sprout.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
 
         /** 0.3.0: when each entry was logged, for "Done at 6:52 AM". Old entries stay null. */
@@ -37,6 +37,18 @@ abstract class AsusualDatabase : RoomDatabase() {
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE habit ADD COLUMN reminderType TEXT NOT NULL DEFAULT 'NOTIFICATION'")
+            }
+        }
+
+        /** 1.7.0: any days a week, pauses, several reminders, limits and Health Connect. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE habit ADD COLUMN extraReminders TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE habit ADD COLUMN timesPerWeek INTEGER")
+                db.execSQL("ALTER TABLE habit ADD COLUMN atMost INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE habit ADD COLUMN pauses TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE habit ADD COLUMN healthSource TEXT NOT NULL DEFAULT 'NONE'")
+                db.execSQL("ALTER TABLE entry ADD COLUMN fromHealth INTEGER NOT NULL DEFAULT 0")
             }
         }
 

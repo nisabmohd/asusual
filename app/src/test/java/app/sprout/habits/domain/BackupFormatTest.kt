@@ -117,4 +117,17 @@ class BackupFormatTest {
         val alarm = BackupManager.parse("""{"app":"sprout","version":1,"exportedAt":0,"habits":[$habit,"reminderType":"alarm"}],"entries":[],"notes":[]}""".byteInputStream())
         assertEquals("alarm", alarm.habits.single().reminderType)
     }
+
+    @Test fun readsFlexibleGoalsAndOldHabitsWithoutThem() {
+        val file = BackupManager.parse(
+            """{"app":"sprout","version":1,"exportedAt":5,
+               "habits":[{"id":1,"name":"Walk","icon":"leaf","colorHue":150,"trackType":"CHECK","target":1,"daysMask":127,"createdAt":0},
+               {"id":2,"name":"Gym","icon":"leaf","colorHue":150,"trackType":"AMOUNT","target":45,"unit":"min","daysMask":127,"createdAt":0,
+                "timesPerWeek":3,"extraReminders":[780],"atMost":true,"pauses":"5-9","healthSource":"EXERCISE"}],
+               "entries":[],"notes":[]}""".byteInputStream(),
+        )
+        assertEquals(null, file.habits[0].timesPerWeek)
+        assertEquals(false, file.habits[0].atMost)
+        with(file.habits[1]) { assertEquals(listOf(3, listOf(780), true, "5-9", "EXERCISE"), listOf(timesPerWeek, extraReminders, atMost, pauses, healthSource.toString())) }
+    }
 }
