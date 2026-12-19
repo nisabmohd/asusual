@@ -1,5 +1,7 @@
 package app.sprout.habits.ui.components
 
+import androidx.compose.foundation.clickable
+import app.sprout.habits.ui.theme.IconSizeSmall
 import app.sprout.habits.ui.theme.IconLabelGap
 import app.sprout.habits.ui.theme.IconSizeTiny
 import app.sprout.habits.ui.theme.RowMinHeight
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -94,5 +95,27 @@ fun ChoiceRow(
         }
         trailing?.invoke()
         RadioButton(selected = selected, onClick = null)
+    }
+}
+
+/** A row under the [ChoiceRow]s that opens something instead ([icon]: a chevron, or ↗ outside Asusual); tinted like them when [selected]. */
+@Composable
+fun ChoiceLinkRow(title: String, subtitle: String, icon: Int, selected: Boolean = false, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = RowMinHeight)
+            .background(if (selected) colors.surfaceContainerHigh else Color.Transparent)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = SheetTitleInset, vertical = Space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(TrailingGap),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
+            Text(title, style = AsusualType.cardTitle, color = colors.onSurface)
+            Text(subtitle, style = AsusualType.supporting, color = colors.onSurfaceVariant)
+        }
+        Icon(painterResource(icon), contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(IconSizeSmall))
     }
 }

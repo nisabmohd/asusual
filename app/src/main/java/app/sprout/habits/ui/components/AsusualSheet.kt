@@ -1,5 +1,19 @@
 package app.sprout.habits.ui.components
 
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material3.SheetValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space4
 import app.sprout.habits.ui.theme.Space8
@@ -60,23 +74,27 @@ fun AsusualSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.
     // While typing (e.g. searching icons) the keyboard takes half the screen, so the sheet may
     // grow to just under the status bar; otherwise it leaves the top 10% free.
     val topGap = if (WindowInsets.isImeVisible) statusBar + 8.dp else screen * (1 - MAX_SHEET_FRACTION)
+    val hold = remember { SheetHold() }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = hold.allows),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.outlineVariant) },
     ) {
         BoxWithConstraints {
             val byScreen = screen - topGap - DRAG_HANDLE - navBar
             val max = if (constraints.hasBoundedHeight) minOf(byScreen, maxHeight - topGap - DRAG_HANDLE) else byScreen
             // The sheet takes focus itself, so opening one never pops up the keyboard: before
             // Android 9 the first text field in it would get focus on its own.
-            Column(Modifier.heightIn(max = max).nestedScroll(remember { ScrollStaysInside() }).focusable(), content = content)
+            CompositionLocalProvider(LocalSheetHold provides hold) {
+                Column(Modifier.heightIn(max = max).nestedScroll(remember { ScrollStaysInside() }).keepsItsTouches().focusable(), content = content)
+            }
         }
     }
 }
 
 /**
- * The sheet rule (CLAUDE.md → Sheets): a scroll or fling that moved the sheet's content stops when
+ * The sheet rule (docs/DESIGN-RULES.md 1): a scroll or fling that moved the sheet's content stops when
  * the content reaches its top. What is left of it is used up here, so it never reaches the sheet
  * and drags or closes it. A new drag that starts with the content already at its top still moves
  * the sheet, so it can be pulled down on purpose.
@@ -101,6 +119,65 @@ private class ScrollStaysInside : NestedScrollConnection {
         val keep = scrolledContent || consumed.y != 0f
         scrolledContent = false
         return if (keep) available else Velocity.Zero
+    }
+}
+
+/**
+ * Gives a touch on the sheet's content back to it when the sheet has grabbed it. Material's sheet
+ * "settles" for 300 ms each time a scroll inside it ends, even when it doesn't move, and takes any
+ * touch in that time for itself, without waiting to see where it goes. A second quick flick on a
+ * list or the time wheel then dragged the sheet and closed it (user, 2026-12-24).
+ *
+ * The sheet has marked such a touch as taken before it gets here. Using up its first move ends the
+ * sheet's drag, and the list under the finger picks the rest up.
+ */
+private fun Modifier.keepsItsTouches(): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (!down.isConsumed) return@awaitEachGesture
+        do {
+            val event = awaitPointerEvent(PointerEventPass.Main)
+            val moved = event.changes.any { it.positionChangedIgnoreConsumed() }
+            if (moved) event.changes.forEach { it.consume() }
+        } while (!moved && event.changes.any { it.pressed })
+    }
+}
+
+/** Whether the sheet may close now: never during a gesture that belongs to [holdsSheet]. */
+@OptIn(ExperimentalMaterial3Api::class)
+internal class SheetHold {
+    var held = false
+
+    /** One function for the sheet's whole life: a new one would make a new sheet state. */
+    val allows: (SheetValue) -> Boolean = { it != SheetValue.Hidden || !held }
+}
+
+private val LocalSheetHold = staticCompositionLocalOf<SheetHold?> { null }
+
+/** The sheet decides whether to close just after the finger lifts, so the hold lasts a little longer. */
+private const val HOLD_AFTER_MS = 200L
+
+/**
+ * For a control that is itself dragged up and down (the time wheel): a gesture that starts on it
+ * never closes the sheet around it, wherever the finger goes. Starting anywhere else still does.
+ */
+@Composable
+fun Modifier.holdsSheet(): Modifier {
+    val hold = LocalSheetHold.current ?: return this
+    val scope = rememberCoroutineScope()
+    DisposableEffect(hold) { onDispose { hold.held = false } }
+    return pointerInput(hold) {
+        var release: Job? = null
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            release?.cancel()
+            hold.held = true
+            try {
+                do { val event = awaitPointerEvent(PointerEventPass.Final) } while (event.changes.any { it.pressed })
+            } finally {
+                release = scope.launch { delay(HOLD_AFTER_MS); hold.held = false }
+            }
+        }
     }
 }
 

@@ -19,7 +19,7 @@ class ComponentsTest {
     }
 
     @Test fun progressRingMatchesTodayCard() {
-        assertEquals(44.dp, ProgressRingSize)
+        assertEquals(40.dp, ProgressRingSize)
         assertEquals(4.dp, ProgressRingStroke)
     }
 

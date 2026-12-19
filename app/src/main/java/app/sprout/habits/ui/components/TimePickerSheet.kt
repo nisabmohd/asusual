@@ -15,14 +15,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -116,9 +114,10 @@ fun TimePickerSheet(
         SheetHeader(title, line)
         Column(Modifier.padding(horizontal = SheetSidePadding)) {
             // Drags in the wheel area belong to the wheels: the sheet must not move or close when a
-            // wheel runs past its first or last row, or when the drag starts between the columns.
+            // wheel runs past its first or last row, when the drag starts between the columns, or when
+            // flicks follow each other quickly (holdsSheet).
             Box(
-                Modifier.fillMaxWidth().padding(bottom = Space16)
+                Modifier.fillMaxWidth().holdsSheet().padding(bottom = Space16)
                     .nestedScroll(KeepInWheels)
                     .pointerInput(Unit) { detectVerticalDragGestures { change, _ -> change.consume() } },
                 contentAlignment = Alignment.Center,

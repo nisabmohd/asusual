@@ -11,22 +11,37 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import app.sprout.habits.domain.DayOutcome
+import app.sprout.habits.domain.HabitHistory
+import app.sprout.habits.domain.isScheduled
+import java.time.LocalDate
 import app.sprout.habits.ui.theme.HabitColors
 
 /** How one habit looks on one day in the Week view, calendars and widgets. */
-enum class MarkKind { DONE, PARTIAL, SKIP, OPEN_TODAY, FUTURE, NOT_SCHEDULED }
+enum class MarkKind { DONE, PARTIAL, SKIP, OPEN_TODAY, FUTURE, NOT_SCHEDULED, FREE, PAUSED, BEFORE_START }
 
 @Immutable
 data class DayMark(val kind: MarkKind, val fraction: Float = 0f)
 
-fun markFor(scheduled: Boolean, outcome: DayOutcome, fraction: Float, isFuture: Boolean): DayMark = when {
-    !scheduled -> DayMark(MarkKind.NOT_SCHEDULED)
-    isFuture -> DayMark(MarkKind.FUTURE)
-    outcome == DayOutcome.DONE -> DayMark(MarkKind.DONE, 1f)
-    outcome == DayOutcome.PARTIAL -> DayMark(MarkKind.PARTIAL, fraction)
-    outcome == DayOutcome.SKIP -> DayMark(MarkKind.SKIP)
-    else -> DayMark(MarkKind.OPEN_TODAY)
+/** What [day] looks like for this habit: Week, Overall, the calendars and the widgets all use it. */
+fun HabitHistory.mark(day: Long, today: Long): DayMark {
+    val planned = weekly || isScheduled(daysMask, LocalDate.ofEpochDay(day))
+    return when {
+        day < firstDay -> DayMark(if (planned) MarkKind.BEFORE_START else MarkKind.NOT_SCHEDULED)
+        !planned -> DayMark(MarkKind.NOT_SCHEDULED)
+        isPaused(day) -> DayMark(MarkKind.PAUSED)
+        day > today -> DayMark(if (weekly) MarkKind.FREE else MarkKind.FUTURE)
+        isFree(day, today) -> DayMark(MarkKind.FREE)
+        else -> when (outcome(day, today)) {
+            DayOutcome.DONE -> DayMark(MarkKind.DONE, 1f)
+            DayOutcome.PARTIAL -> DayMark(MarkKind.PARTIAL, (credit(day, today) ?: 0.0).toFloat())
+            DayOutcome.SKIP -> DayMark(MarkKind.SKIP)
+            DayOutcome.OPEN -> DayMark(MarkKind.OPEN_TODAY)
+        }
+    }
 }
+
+/** A day the log sheet opens for: any day up to [today] the habit can have, also before it started. */
+fun DayMark.editable(isFuture: Boolean): Boolean = !isFuture && kind != MarkKind.FUTURE && kind != MarkKind.NOT_SCHEDULED
 
 /** Colors a mark needs, besides the habit's own. */
 @Immutable
@@ -67,7 +82,18 @@ fun DrawScope.drawDayMark(mark: DayMark, habit: HabitColors, colors: MarkColors)
             val w = r * 0.06f
             drawCircle(colors.outline, r - w / 2, c, style = Stroke(w, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, r * 0.22f))))
         }
-        MarkKind.NOT_SCHEDULED -> drawCircle(colors.outline, r * 0.1f, c)
+        MarkKind.NOT_SCHEDULED, MarkKind.FREE -> drawCircle(colors.outline, r * 0.1f, c)
+        MarkKind.PAUSED -> {
+            val w = r * 0.08f
+            drawCircle(colors.skipInk, r - w / 2, c, style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(r * 0.16f, r * 0.14f))))
+        }
+        // A day that can still be filled in: an outline circle with a plus.
+        MarkKind.BEFORE_START -> {
+            val w = r * 0.08f
+            drawCircle(colors.outline.copy(alpha = 0.5f), r - w / 2, c, style = Stroke(w))
+            drawLine(colors.outline, Offset(c.x - glyph * 0.8f, c.y), Offset(c.x + glyph * 0.8f, c.y), glyphStroke * 0.7f, StrokeCap.Round)
+            drawLine(colors.outline, Offset(c.x, c.y - glyph * 0.8f), Offset(c.x, c.y + glyph * 0.8f), glyphStroke * 0.7f, StrokeCap.Round)
+        }
     }
 }
 

@@ -1,5 +1,11 @@
 package app.sprout.habits.ui.components
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.padding
+import app.sprout.habits.ui.theme.NavLabelMinSize
+import app.sprout.habits.ui.theme.AutoSizeStep
+import app.sprout.habits.ui.theme.IconSizeSmall
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -9,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,8 +39,8 @@ val HabitTileCorner = 14.dp
 val HabitTileIconSize = 22.dp
 val HabitTileShape = RoundedCornerShape(HabitTileCorner)
 
-/** Today's partial ring: 44dp, 4dp stroke, round cap, from 12 o'clock. Also Insights and Get started. */
-val ProgressRingSize = 44.dp
+/** Today's partial ring, the size of the check circle: 40dp, 4dp stroke, round cap, from 12 o'clock. Also Insights and Get started. */
+val ProgressRingSize = 40.dp
 val ProgressRingStroke = 4.dp
 
 /** Test tags, so component tests can find the pieces. */
@@ -78,11 +83,11 @@ fun HabitTile(@DrawableRes icon: Int, hue: Float, modifier: Modifier = Modifier)
 
 /**
  * The partial ring: the arc in the habit's solid colour on a track in its mid tone, [label] inside
- * (11sp SemiBold, text colour; stops scaling at 1.3x since the ring has a fixed size).
- * [progress] is clamped to 0..1; at 0 only the track shows.
+ * (12sp SemiBold, text colour; shrinks to stay inside the ring).
+ * With [icon] that is inside instead (the running timer's stop). [progress] is clamped to 0..1; at 0 only the track shows.
  */
 @Composable
-fun ProgressRing(progress: Float, hue: Float, label: String, modifier: Modifier = Modifier, description: String = label) {
+fun ProgressRing(progress: Float, hue: Float, label: String, modifier: Modifier = Modifier, description: String = label, @DrawableRes icon: Int? = null) {
     val hc = habitColors(hue)
     val fraction = ringFraction(progress)
     Box(
@@ -99,8 +104,16 @@ fun ProgressRing(progress: Float, hue: Float, label: String, modifier: Modifier 
                 style = Stroke(stroke, cap = StrokeCap.Round),
             )
         }
-        CappedFontScale {
-            Text(label, style = AsusualType.tiny, color = MaterialTheme.colorScheme.onSurface, softWrap = false)
+        if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = hc.solid, modifier = Modifier.size(IconSizeSmall)) else CappedFontScale {
+            val style = AsusualType.captionStrong
+            BasicText(
+                label,
+                Modifier.padding(horizontal = ProgressRingStroke),
+                style = style.copy(color = MaterialTheme.colorScheme.onSurface),
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = NavLabelMinSize, maxFontSize = style.fontSize, stepSize = AutoSizeStep),
+            )
         }
     }
 }

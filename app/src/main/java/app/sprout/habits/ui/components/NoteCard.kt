@@ -4,8 +4,6 @@ import app.sprout.habits.ui.theme.CardContentGap
 import app.sprout.habits.ui.theme.CardPadding
 import app.sprout.habits.ui.theme.IconSizeTiny
 import app.sprout.habits.ui.theme.TileTextGap
-import app.sprout.habits.ui.theme.Space4
-import app.sprout.habits.ui.theme.Space8
 import app.sprout.habits.ui.theme.IconLabelGap
 import app.sprout.habits.ui.theme.CardShape
 import app.sprout.habits.ui.theme.AsusualType
@@ -104,13 +102,18 @@ data class NoteCardUi(
         }
 
         /** The day's mark and its words. A past day with nothing logged counts as skipped. */
-        fun dayOutcome(habit: Habit, entry: Entry?, day: Long, today: Long, strings: Strings): Pair<DayMark, String> = when (entry?.status) {
+        fun dayOutcome(habit: Habit, entry: Entry?, day: Long, today: Long, strings: Strings): Pair<DayMark, String> = if (habit.atMost && entry != null && entry.status != EntryStatus.SKIP) {
+            // A limit: the amount, a check at or under it.
+            (if (entry.amount <= habit.target) DayMark(MarkKind.DONE, 1f) else DayMark(MarkKind.SKIP)) to habit.measure(entry.amount)
+        } else when (entry?.status) {
             EntryStatus.DONE -> DayMark(MarkKind.DONE, 1f) to
                 if (habit.trackType == TrackType.CHECK) strings(R.string.outcome_done) else strings(R.string.outcome_done_amount, habit.measure(entry.amount))
             EntryStatus.PARTIAL -> DayMark(MarkKind.PARTIAL, (entry.amount / habit.target).toFloat().coerceIn(0f, 1f)) to
                 strings(R.string.amount_of_goal, formatNumber(entry.amount), habit.measure(habit.target))
             EntryStatus.SKIP -> DayMark(MarkKind.SKIP) to strings(R.string.outcome_skipped)
-            null -> if (day < today) DayMark(MarkKind.SKIP) to strings(R.string.outcome_skipped) else DayMark(MarkKind.OPEN_TODAY) to strings(R.string.not_logged_yet)
+            null -> if (habit.timesPerWeek != null || habit.atMost) {
+                DayMark(if (day < today) MarkKind.FREE else MarkKind.OPEN_TODAY) to strings(R.string.not_logged_yet)
+            } else if (day < today) DayMark(MarkKind.SKIP) to strings(R.string.outcome_skipped) else DayMark(MarkKind.OPEN_TODAY) to strings(R.string.not_logged_yet)
         }
     }
 }
