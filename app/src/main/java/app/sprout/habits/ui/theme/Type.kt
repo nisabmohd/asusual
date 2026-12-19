@@ -167,3 +167,6 @@ object WidgetType {
     val caption = 12.sp
     val tiny = 11.sp
 }
+
+/** Every digit the same width, so a running clock or a counting number doesn't jitter. */
+fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")

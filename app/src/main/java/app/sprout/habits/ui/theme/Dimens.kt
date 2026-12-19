@@ -89,9 +89,20 @@ val HabitCardPadding = PaddingValues(horizontal = Space12, vertical = Space8)
 val CheckCircleSize = 40.dp
 /** Get started's bottom buttons (Continue, Skip for now): 56 dp. */
 val LargeButtonHeight = 56.dp
-/** About's logo tile: 80 dp with a 40 dp mark. */
+/** The logo: 80 dp on About, 36 dp on Get started, 24 dp and round in More's About row. */
 val AboutLogoSize = 80.dp
-val AboutLogoIconSize = 40.dp
+val WelcomeLogoSize = 36.dp
+val WelcomeLogoShape = RoundedCornerShape(10.dp)
+val RowLogoSize = 24.dp
+/** The check in a pick-several list (`RoundCheck`). */
+val RoundCheckSize = 26.dp
+/** The accent picker: 44 dp swatches, the picked one in a 3 dp ring 2 dp away from it. */
+val AccentSwatchSize = 44.dp
+val AccentRingSize = 54.dp
+val AccentRingStroke = 3.dp
+/** Today's extras card: 36 dp circles over each other, with a 2 dp ring in the card's colour. */
+val ExtraIconSize = 36.dp
+val ExtraIconOverlap = 10.dp
 /** A small pill button inside a row or sheet header (Remove, Undo, Check for updates). */
 val SmallButtonHeight = 40.dp
 /** A full-screen form's top bar (back or close, the title, Save): 64 dp, 8 dp from the status bar. */
@@ -116,9 +127,9 @@ val IconSizeTiny = 16.dp
 val WeekMarkSize = 32.dp
 /** A legend's colour square (Overall, Weekly rhythm). */
 val LegendSwatchSize = Space12
-/** Habit detail's header tile: 56 dp, 16 dp corners, a 28 dp icon. */
+/** Habit detail's header tile: 56 dp, 18 dp corners, a 28 dp icon. */
 val DetailTileSize = 56.dp
-val DetailTileShape = RoundedCornerShape(Space16)
+val DetailTileShape = RoundedCornerShape(18.dp)
 val DetailTileIconSize = 28.dp
 /** A day in a month grid (date range sheet, habit detail calendar). */
 val CalendarDaySize = 40.dp
@@ -143,3 +154,10 @@ val ChipShape = RoundedCornerShape(ChipCorner)
 val ChipHeight = 32.dp
 /** Fully rounded: pills, buttons, round buttons. */
 val PillShape = CircleShape
+/** An empty state's tile (`EmptyState`): 96 dp, 28 dp corners, a 44 dp icon, 52 dp at the sides. */
+val EmptyTileSize = 96.dp
+val EmptyTileShape = RoundedCornerShape(SheetCorner)
+val EmptyIconSize = 44.dp
+val EmptySidePadding = 52.dp
+/** The amount sheet's bar while the timer runs: the slider's track without its handle. */
+val TimerBarHeight = Space16

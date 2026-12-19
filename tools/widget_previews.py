@@ -34,16 +34,16 @@ def scheme(dark):
     """The colours the widgets use, from `seedColorScheme(LOGO_HUE)` (Color.kt)."""
     h = LOGO_HUE
     if dark:
-        return dict(bg=hsl(h, 14, 15), primary=hsl(h, 86, 82), track=hsl(h, 12, 18), text=hsl(h, 10, 93),
-                    muted=hsl(h, 8, 68), outline=hsl(h, 8, 45), skip=hsl(h, 8, 28), skip_ink=hsl(h, 8, 68))
-    return dict(bg=hsl(h, 34, 92), primary="#2B6F52", track=hsl(h, 28, 91), text=hsl(h, 15, 11),
-                muted=hsl(h, 8, 36), outline=hsl(h, 8, 60), skip=hsl(h, 14, 84), skip_ink=hsl(h, 8, 36))
+        return dict(bg=hsl(h, 7, 12), primary="#92D3B5", track=hsl(h, 6, 19), text="#E9E4E2",
+                    muted=hsl(h, 6, 68), outline=hsl(h, 5, 45), skip=hsl(h, 6, 25), skip_ink=hsl(h, 6, 68))
+    return dict(bg=hsl(h, 22, 91), primary="#2B6F52", track=hsl(h, 16, 86), text=hsl(h, 12, 11),
+                muted=hsl(h, 7, 36), outline=hsl(h, 7, 60), skip=hsl(h, 10, 80), skip_ink=hsl(h, 7, 36))
 
 
 def habit(hue, dark):
     """`habitColors` (Color.kt)."""
     if dark:
-        return dict(solid=hsl(hue, 50, 66), soft=hsl(hue, 22, 19), mid=hsl(hue, 30, 30), on=hsl(hue, 40, 12), ink=hsl(hue, 60, 84))
+        return dict(solid=hsl(hue, 42, 66), soft=hsl(hue, 20, 18), mid=hsl(hue, 24, 22), on=hsl(hue, 40, 12), ink=hsl(hue, 50, 85))
     return dict(solid=hsl(hue, 48, 40), soft=hsl(hue, 55, 92), mid=hsl(hue, 48, 82), on="#fff", ink=hsl(hue, 50, 24))
 
 
