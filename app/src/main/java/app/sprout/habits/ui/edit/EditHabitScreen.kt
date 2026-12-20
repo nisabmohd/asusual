@@ -1,5 +1,34 @@
 package app.sprout.habits.ui.edit
 
+import app.sprout.habits.ui.components.SheetActionGap
+import app.sprout.habits.data.HABIT_HUES
+import app.sprout.habits.ui.components.Segments
+import app.sprout.habits.ui.components.ChoiceSheet
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.offset
+import app.sprout.habits.ui.components.AsusualButton
+import app.sprout.habits.ui.components.SheetSidePadding
+import app.sprout.habits.ui.components.sheetBottomPadding
+import app.sprout.habits.ui.theme.Space20
+import app.sprout.habits.ui.theme.Space16
+import app.sprout.habits.data.HealthConnect
+import app.sprout.habits.data.HealthSource
+import app.sprout.habits.domain.Pause
+import app.sprout.habits.ui.components.CustomRangeChip
+import app.sprout.habits.ui.theme.ChipHeight
+import app.sprout.habits.ui.theme.ChipShape
+import app.sprout.habits.ui.theme.IconLabelGap
+import app.sprout.habits.ui.theme.IconSizeTiny
+import app.sprout.habits.ui.theme.IconSizeSmall
+import app.sprout.habits.ui.theme.Space4
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import java.time.LocalDate
 import app.sprout.habits.ui.theme.BorderThin
 import app.sprout.habits.ui.theme.CardShape
 import app.sprout.habits.ui.theme.DayCircleSize
@@ -62,9 +91,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -100,7 +126,6 @@ import app.sprout.habits.R
 import androidx.compose.foundation.selection.selectableGroup
 import app.sprout.habits.ui.components.ChoiceRow
 import app.sprout.habits.data.ReminderType
-import app.sprout.habits.notify.AlarmNeed
 import app.sprout.habits.ui.alarm.AlarmSetupSheet
 import app.sprout.habits.ui.alarm.rememberAlarmSetup
 import app.sprout.habits.ui.components.ButtonPair
@@ -122,15 +147,22 @@ import java.time.format.TextStyle
 import java.util.Locale
 import app.sprout.habits.ui.components.TimePickerSheet
 @Composable
-fun EditHabitScreen(viewModel: EditHabitViewModel, onClose: () -> Unit, onDeleted: () -> Unit) {
+fun EditHabitScreen(viewModel: EditHabitViewModel, health: HealthConnect, onClose: () -> Unit, onDeleted: () -> Unit) {
     val form by viewModel.form.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.saved.collect { onClose() } }
     LaunchedEffect(viewModel) { viewModel.deleted.collect { onDeleted() } }
     if (!form.loaded) return
     var deleting by rememberSaveable { mutableStateOf(false) }
     var archiving by rememberSaveable { mutableStateOf(false) }
+    var pausing by rememberSaveable { mutableStateOf(false) }
+    val pause = viewModel.currentPause
     EditHabitContent(
         form = form,
+        health = health,
+        pause = pause,
+        onPause = if (viewModel.isArchived) null else {
+            { if (pause != null) viewModel.resume() else pausing = true }
+        },
         onEdit = viewModel::edit,
         onToggleDay = viewModel::toggleDay,
         onSave = viewModel::save,
@@ -143,6 +175,9 @@ fun EditHabitScreen(viewModel: EditHabitViewModel, onClose: () -> Unit, onDelete
     if (deleting) {
         DeleteHabitSheet(form.name, onDelete = { deleting = false; viewModel.delete() }, onDismiss = { deleting = false })
     }
+    if (pausing) {
+        PauseSheet(form.name.trim(), form.weekStart, onPause = { pausing = false; viewModel.pause(it) }, onDismiss = { pausing = false })
+    }
     if (archiving) {
         ArchiveHabitSheet(form.name, onArchive = { archiving = false; viewModel.archive() }, onDismiss = { archiving = false })
     }
@@ -151,6 +186,10 @@ fun EditHabitScreen(viewModel: EditHabitViewModel, onClose: () -> Unit, onDelete
 @Composable
 private fun EditHabitContent(
     form: HabitForm,
+    health: HealthConnect,
+    pause: Pause?,
+    /** Pauses or resumes; null for an archived habit. */
+    onPause: (() -> Unit)?,
     onEdit: ((HabitForm) -> HabitForm) -> Unit,
     onToggleDay: (DayOfWeek) -> Unit,
     onSave: () -> Unit,
@@ -162,7 +201,11 @@ private fun EditHabitContent(
     val haptics = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
     val hc = habitColors(form.hue.toFloat())
-    var pickingTime by rememberSaveable { mutableStateOf(false) }
+    // The reminder time being set: its place in form.times, one past the end for a new one, or -1.
+    var editingTime by rememberSaveable { mutableIntStateOf(-1) }
+    // "Count it as": whether the number is a target or a limit.
+    var countingAs by rememberSaveable { mutableStateOf(false) }
+    var pickingHealth by rememberSaveable { mutableStateOf(false) }
     // Set up alarms (alarm-9a/b/c): from the Reminder card warning, or on picking Alarm in the sheet.
     var settingUpAlarms by rememberSaveable { mutableStateOf(false) }
     val alarmSetup = rememberAlarmSetup()
@@ -279,22 +322,11 @@ private fun EditHabitContent(
 
             Section(stringResource(R.string.how_track)) {
                 val options = listOf(TrackType.CHECK to stringResource(R.string.track_check), TrackType.AMOUNT to stringResource(R.string.track_amount))
-                // Each segment is a fixed share of the row, so labels stop scaling at 1.3x.
-                CappedFontScale {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    options.forEachIndexed { index, (value, label) ->
-                        SegmentedButton(
-                            selected = form.trackType == value,
-                            onClick = { if (form.trackType != value) haptics.tick(); edit { it.copy(trackType = value) } },
-                            shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                            icon = {},
-                        ) { Text(label, style = AsusualType.label) }
-                    }
-                }
-                }
+                Segments(options, form.trackType) { value -> edit { it.copy(trackType = value) } }
                 if (form.trackType == TrackType.AMOUNT) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
-                        NumberField(stringResource(R.string.target), form.target, Modifier.weight(1f)) { v -> onEdit { it.copy(target = v) } }
+                    // 8 dp more above, so the first label's touch area stays clear of the control over it.
+                    Row(Modifier.padding(top = Space8), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
+                        KindField(form.atMost, form.target, Modifier.weight(1f), onKind = { endTyping(); countingAs = true }) { v -> onEdit { it.copy(target = v) } }
                         OutlinedTextField(
                             value = form.unit,
                             onValueChange = { v -> onEdit { it.copy(unit = v) } },
@@ -307,16 +339,36 @@ private fun EditHabitContent(
                         NumberField(stringResource(R.string.step), form.step, Modifier.weight(0.9f)) { v -> onEdit { it.copy(step = v) } }
                     }
                 }
+                val showHealth = form.trackType == TrackType.AMOUNT && health.available
+                if (showHealth) {
+                    HealthRow(form.healthSource, health, onOpen = { endTyping(); pickingHealth = true }) { source -> edit { it.copy(healthSource = source) } }
+                }
                 Text(
-                    stringResource(if (form.trackType == TrackType.AMOUNT) R.string.step_hint else R.string.partial_hint),
-                    style = AsusualType.caption,
+                    stringResource(
+                        when {
+                            form.trackType != TrackType.AMOUNT -> R.string.partial_hint
+                            showHealth && form.healthSource != HealthSource.NONE -> R.string.health_manual_wins
+                            form.atMost -> R.string.limit_hint
+                            else -> R.string.step_hint
+                        },
+                    ),
+                    style = AsusualType.supporting,
                     color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = SectionHeaderInset),
                 )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(SectionGapBelow)) {
-                SectionHeader(stringResource(R.string.days), meta = daysLabel(form.daysMask))
-                Row(Modifier.fillMaxWidth()) {
+                SectionHeader(stringResource(R.string.days), meta = if (form.weekly) null else daysLabel(form.daysMask))
+                if (!form.limit) {
+                    Segments(
+                        listOf(false to stringResource(R.string.pick_days), true to stringResource(R.string.any_days)),
+                        form.anyDays,
+                        // 12 dp above and below (design 2026-12-24); the column gives 8.
+                        Modifier.padding(vertical = Space4),
+                    ) { value -> edit { it.copy(anyDays = value) } }
+                }
+                if (form.weekly) TimesPerWeek(form.timesPerWeek, form.weekStart) { n -> edit { it.copy(timesPerWeek = n) } } else Row(Modifier.fillMaxWidth()) {
                     orderedDays(form.weekStart).forEach { day ->
                         val on = form.daysMask and (1 shl (day.value - 1)) != 0
                         // Seven equal cells, so the row fits narrow phones; each is a 48 dp target.
@@ -354,26 +406,15 @@ private fun EditHabitContent(
                 }
             }
 
-            // alarm-10-reminder-card-warning.png: the most important thing an alarm still needs.
-            val alarmWarning = form.reminderOn && form.reminderType == ReminderType.ALARM && !alarmSetup.allSet
-            // A notification reminder needs only notifications; tapping opens that setting.
-            val notificationFix = alarmSetup.missing.firstOrNull { it == AlarmNeed.NOTIFICATIONS }
-                ?.takeIf { form.reminderOn && form.reminderType == ReminderType.NOTIFICATION }
-            val reminderWarning = alarmWarning || notificationFix != null
             Section(stringResource(R.string.reminder)) {
-                Card {
+                Column(verticalArrangement = Arrangement.spacedBy(GroupGap)) {
+                val rows = if (form.reminderOn) 2 else 1
+                Card(groupedShape(0, rows)) {
                     Row(
                         Modifier.fillMaxWidth().clickable {
                             endTyping()
-                            // An alarm that can't ring properly: the card says so, and tapping fixes it.
-                            if (alarmWarning) {
-                                settingUpAlarms = true
-                            } else if (notificationFix != null) {
-                                alarmSetup.open(notificationFix)
-                            } else {
-                                type = form.reminderType
-                                pickingTime = true
-                            }
+                            type = form.reminderType
+                            editingTime = 0
                         }.padding(RowPadding),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -383,34 +424,35 @@ private fun EditHabitContent(
                             // 16sp like the titles in the card below; 22sp looked too big next to them.
                             Text(TodayViewModel.formatTime(form.reminderMinutes), style = AsusualType.cardTitle, color = colors.onSurface)
                             Text(
-                                if (reminderWarning) {
+                                if (form.reminderOn) {
                                     stringResource(
-                                        if (alarmWarning) R.string.reminder_card_fix else R.string.reminder_card_fix_notification,
-                                        stringResource(
-                                            when (if (alarmWarning) alarmSetup.missing.first() else notificationFix!!) {
-                                                AlarmNeed.NOTIFICATIONS -> R.string.reminder_fix_notifications
-                                                AlarmNeed.EXACT_ALARMS -> R.string.reminder_fix_exact
-                                                AlarmNeed.FULL_SCREEN -> R.string.reminder_fix_full_screen
-                                            },
-                                        ),
-                                    )
-                                } else if (form.reminderOn) {
-                                    stringResource(
-                                        R.string.reminder_card_line,
+                                        R.string.line_pair,
                                         stringResource(if (form.reminderType == ReminderType.ALARM) R.string.reminder_type_alarm else R.string.reminder_type_notification),
+                                        if (form.weekly) pluralStringResource(R.plurals.until_done, form.timesPerWeek, form.timesPerWeek) else daysLabelLower(form.daysMask),
                                     )
                                 } else {
                                     stringResource(R.string.reminder_card_off)
                                 },
                                 style = AsusualType.supporting,
-                                color = if (reminderWarning) colors.error else colors.onSurfaceVariant,
+                                color = colors.onSurfaceVariant,
                             )
                         }
                         Switch(checked = form.reminderOn, onCheckedChange = { v -> haptics.toggle(v); needsNotifications(v); edit { it.copy(reminderOn = v) } })
                     }
                 }
+                if (form.reminderOn) {
+                    Card(groupedShape(1, 2)) {
+                        ReminderTimes(
+                            form.extraTimes,
+                            onOpen = { i -> endTyping(); type = form.reminderType; editingTime = i + 1 },
+                            onRemove = { minutes -> haptics.tick(); edit { it.withTimes(it.times - minutes) } },
+                            onAdd = { endTyping(); type = form.reminderType; editingTime = form.times.size },
+                        )
+                    }
+                }
+                }
                 Text(
-                    stringResource(R.string.reminder_card_hint),
+                    stringResource(if (form.reminderOn && form.extraTimes.isNotEmpty()) R.string.reminder_hint_several else R.string.reminder_card_hint),
                     style = AsusualType.supporting,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(start = SectionHeaderInset, top = Space8),
@@ -418,7 +460,7 @@ private fun EditHabitContent(
             }
 
             if (form.reminderOn && form.reminderType != ReminderType.ALARM && notifications.granted && !exactAlarms) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(start = SectionHeaderInset), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.exact_alarm_hint),
                         style = AsusualType.supporting,
@@ -450,6 +492,29 @@ private fun EditHabitContent(
                 }
             }
 
+            if (!form.isNew && onPause != null) {
+                Card {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { endTyping(); onPause() }.padding(RowPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = TrailingGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
+                            Text(stringResource(if (pause != null) R.string.resume else R.string.pause), style = AsusualType.cardTitle, color = colors.onSurface)
+                            Text(
+                                when {
+                                    pause == null -> stringResource(R.string.pause_desc)
+                                    pause.until == null -> stringResource(R.string.paused)
+                                    else -> stringResource(R.string.paused_until, backLabel(LocalDate.ofEpochDay(pause.until)))
+                                },
+                                style = AsusualType.supporting,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
+                        if (pause == null) Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(IconSizeSmall))
+                    }
+                }
+            }
+
             if (!form.isNew) {
                 // The one button pair (never outlined): Archive, then Delete in the error colours.
                 ButtonPair(
@@ -463,17 +528,23 @@ private fun EditHabitContent(
         }
     }
 
-    if (pickingTime) {
+    if (editingTime >= 0) {
+        val adding = editingTime >= form.times.size
         // The Reminder sheet (alarm-2-reminder-sheet.png): the time wheel, then Notification / Alarm.
         TimePickerSheet(
             title = stringResource(R.string.reminder),
-            initialMinutes = form.reminderMinutes,
+            // A new time starts four hours after the last one, as long as that is still today.
+            initialMinutes = if (adding) (form.times.last() + 4 * 60).coerceAtMost(23 * 60) else form.times[editingTime],
             onApply = { minutes ->
                 needsNotifications(true)
-                edit { it.copy(reminderMinutes = minutes, reminderOn = true, reminderType = type) }
-                pickingTime = false
+                val index = editingTime
+                edit { f ->
+                    val times = if (index >= f.times.size) f.times + minutes else f.times.toMutableList().also { it[index] = minutes }
+                    f.withTimes(times).copy(reminderOn = true, reminderType = type)
+                }
+                editingTime = -1
             },
-            onDismiss = { pickingTime = false },
+            onDismiss = { editingTime = -1 },
             line = form.name.trim().ifEmpty { null },
             applyLabel = stringResource(R.string.set_reminder),
             below = {
@@ -498,6 +569,27 @@ private fun EditHabitContent(
         )
     }
 
+    if (countingAs) {
+        ChoiceSheet(
+            title = stringResource(R.string.count_it_as),
+            subtitle = stringResource(R.string.count_it_as_text),
+            onDismiss = { countingAs = false },
+            footer = {
+                AsusualButton(
+                    stringResource(R.string.action_done), ButtonRole.Primary, onClick = { countingAs = false },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SheetSidePadding).padding(top = SheetActionGap).sheetBottomPadding(),
+                )
+            },
+        ) {
+            ChoiceRow(stringResource(R.string.target), stringResource(R.string.count_target_desc), !form.atMost) { onEdit { it.copy(atMost = false) } }
+            ChoiceRow(stringResource(R.string.limit), stringResource(R.string.count_limit_desc), form.atMost) { onEdit { it.copy(atMost = true) } }
+        }
+    }
+
+    if (pickingHealth) {
+        HealthSheet(form.healthSource, health, onPick = { source -> onEdit { it.copy(healthSource = source) } }, onDismiss = { pickingHealth = false })
+    }
+
     if (settingUpAlarms) {
         AlarmSetupSheet(
             onDismiss = { settingUpAlarms = false },
@@ -510,6 +602,71 @@ private fun EditHabitContent(
         )
     }
 }
+
+/** Any days: − 3 days a week +, 1 to 6 (7 is every day, which Pick days has). */
+@Composable
+private fun TimesPerWeek(times: Int, weekStart: DayOfWeek, onChange: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = SectionHeaderInset), verticalAlignment = Alignment.CenterVertically) {
+        HeaderIconButton(R.drawable.ic_minus, stringResource(R.string.fewer_days), enabled = times > 1) { haptics.tick(); onChange(times - 1) }
+        val label = pluralStringResource(R.plurals.days_a_week, times, times)
+        Row(
+            Modifier.weight(1f).clearAndSetSemantics { contentDescription = label; liveRegion = LiveRegionMode.Polite },
+            horizontalArrangement = Arrangement.spacedBy(Space8, Alignment.CenterHorizontally),
+        ) {
+            Text("$times", style = AsusualType.titleNumber, color = colors.onSurface, modifier = Modifier.alignByBaseline())
+            Text(pluralStringResource(R.plurals.any_days_unit, times), style = AsusualType.body, color = colors.onSurface, modifier = Modifier.alignByBaseline())
+        }
+        HeaderIconButton(R.drawable.ic_plus, stringResource(R.string.more_days), enabled = times < 6) { haptics.tick(); onChange(times + 1) }
+    }
+    val locale = Locale.getDefault()
+    Text(
+        pluralStringResource(R.plurals.any_days_hint, times, times, weekStart.getDisplayName(TextStyle.FULL, locale), weekStart.plus(6).getDisplayName(TextStyle.FULL, locale)),
+        style = AsusualType.supporting,
+        color = colors.onSurfaceVariant,
+        modifier = Modifier.padding(start = SectionHeaderInset),
+    )
+}
+
+/** The later reminder times as chips, each with a ✕, and Add time while there are fewer than five in all. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReminderTimes(extra: List<Int>, onOpen: (Int) -> Unit, onRemove: (Int) -> Unit, onAdd: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    FlowRow(
+        // The chips are 32 dp in 48 dp touch rows: with 8 dp around them the 16 dp padding looks right.
+        Modifier.fillMaxWidth().padding(horizontal = Space16, vertical = Space8),
+        horizontalArrangement = Arrangement.spacedBy(ItemGap),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        extra.forEachIndexed { i, minutes ->
+            val time = TodayViewModel.formatTime(minutes)
+            Box(Modifier.heightIn(min = TouchTarget), contentAlignment = Alignment.Center) {
+                CustomRangeChip(time, stringResource(R.string.change_time, time), stringResource(R.string.remove_time, time), onOpen = { onOpen(i) }, onClear = { onRemove(minutes) })
+            }
+        }
+        if (extra.size < MAX_TIMES - 1) {
+            Row(
+                Modifier
+                    .minimumInteractiveComponentSize()
+                    .heightIn(min = ChipHeight)
+                    .clip(ChipShape)
+                    .border(BorderThin, colors.outline, ChipShape)
+                    .clickable(role = Role.Button, onClick = onAdd)
+                    .padding(horizontal = Space12),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(IconLabelGap),
+            ) {
+                Icon(painterResource(R.drawable.ic_plus), contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(IconSizeTiny))
+                Text(stringResource(R.string.add_time), style = AsusualType.label, color = colors.onSurface)
+            }
+        }
+    }
+}
+
+/** A habit's reminder times, the first one included (design 2026-12-24). */
+private const val MAX_TIMES = 5
 
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
@@ -545,6 +702,39 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
     }
 }
 
+/**
+ * The goal's number, whose floating label says what it is, "Target ▾" or "Limit ▾", and opens the
+ * Count it as sheet. The label is small, so the touch area reaches around it.
+ */
+@Composable
+private fun KindField(limit: Boolean, value: String, modifier: Modifier, onKind: () -> Unit, onChange: (String) -> Unit) {
+    val kind = stringResource(if (limit) R.string.limit else R.string.target)
+    val change = stringResource(R.string.count_it_as)
+    Box(modifier) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = { v -> onChange(v.filter { it.isDigit() || it == '.' || it == ',' }) },
+            label = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(kind, maxLines = 1)
+                    Icon(painterResource(R.drawable.ic_chevron_down), contentDescription = null, modifier = Modifier.padding(start = Space2).size(Space12))
+                }
+            },
+            singleLine = true,
+            shape = FieldShape,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        )
+        Box(
+            Modifier
+                .offset(y = -Space20)
+                .fillMaxWidth()
+                .height(TouchTarget)
+                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClickLabel = change, onClick = onKind)
+                .semantics { contentDescription = "$change, $kind" },
+        )
+    }
+}
+
 @Composable
 private fun NumberField(label: String, value: String, modifier: Modifier, onChange: (String) -> Unit) {
     OutlinedTextField(
@@ -568,6 +758,15 @@ private fun daysLabel(mask: Int): String = when (mask) {
     0b110_0000 -> stringResource(R.string.weekends)
     0 -> stringResource(R.string.pick_one_day)
     else -> Integer.bitCount(mask).let { pluralStringResource(R.plurals.days_a_week, it, it) }
+}
+
+/** [daysLabel] inside a line: "Notification · every day". */
+@Composable
+private fun daysLabelLower(mask: Int): String = when (mask) {
+    0b111_1111 -> stringResource(R.string.every_day_lower)
+    0b001_1111 -> stringResource(R.string.weekdays_lower)
+    0b110_0000 -> stringResource(R.string.weekends_lower)
+    else -> daysLabel(mask)
 }
 
 private fun canScheduleExactAlarms(context: android.content.Context): Boolean =

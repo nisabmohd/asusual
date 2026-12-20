@@ -1,5 +1,10 @@
 package app.sprout.habits.ui.edit
 
+import app.sprout.habits.data.HABIT_HUES
+import app.sprout.habits.data.HealthSource
+import app.sprout.habits.domain.Pause
+import app.sprout.habits.domain.pauseOn
+import app.sprout.habits.domain.reminderTimes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,9 +23,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The fixed habit color choices, in the order the design shows them. */
-val HABIT_HUES = listOf(275, 215, 192, 150, 95, 38, 12, 330)
-
 @Immutable
 data class HabitForm(
     val loaded: Boolean = false,
@@ -34,9 +36,17 @@ data class HabitForm(
     val unit: String = "",
     /** Text of the step field, kept as typed: how much − / + and the slider move when logging. */
     val step: String = "1",
+    /** Measure: the target is a limit ("At most"). */
+    val atMost: Boolean = false,
+    val healthSource: HealthSource = HealthSource.NONE,
     val daysMask: Int = Habit.EVERY_DAY,
+    /** "Any days": [timesPerWeek] days of each week instead of the weekdays in [daysMask]. */
+    val anyDays: Boolean = false,
+    val timesPerWeek: Int = 3,
     val reminderOn: Boolean = false,
     val reminderMinutes: Int = 9 * 60,
+    /** The later reminder times, earliest first; [reminderMinutes] is the first one. */
+    val extraTimes: List<Int> = emptyList(),
     val reminderType: ReminderType = ReminderType.NOTIFICATION,
     val askForNote: Boolean = false,
     val showOnWidget: Boolean = true,
@@ -47,8 +57,17 @@ data class HabitForm(
     /** The typed step, or 1 when the field is empty. */
     val stepValue: Double? get() = if (step.isBlank()) 1.0 else step.replace(',', '.').toDoubleOrNull()
 
+    /** Any days is on; a limit is kept every day, so it has no such choice. */
+    val weekly: Boolean get() = anyDays && !limit
+    val limit: Boolean get() = atMost && trackType == TrackType.AMOUNT
+
+    val times: List<Int> get() = listOf(reminderMinutes) + extraTimes
+
+    /** The same form with these reminder times, in order and without doubles. */
+    fun withTimes(times: List<Int>): HabitForm = times.distinct().sorted().let { copy(reminderMinutes = it.first(), extraTimes = it.drop(1)) }
+
     val canSave: Boolean
-        get() = name.isNotBlank() && daysMask != 0 &&
+        get() = name.isNotBlank() && (daysMask != 0 || weekly) &&
             (trackType == TrackType.CHECK || ((targetValue ?: 0.0) > 0.0 && (stepValue ?: 0.0) > 0.0))
 }
 
@@ -93,9 +112,14 @@ class EditHabitViewModel(
                     target = if (habit.trackType == TrackType.CHECK) "" else formatTarget(habit.target),
                     unit = habit.unit,
                     step = formatTarget(habit.step),
+                    atMost = habit.atMost,
+                    healthSource = habit.healthSource,
                     daysMask = habit.daysMask,
+                    anyDays = habit.timesPerWeek != null,
+                    timesPerWeek = habit.timesPerWeek ?: 3,
                     reminderOn = habit.reminderMinutes != null,
-                    reminderMinutes = habit.reminderMinutes ?: s.defaultReminderMinutes,
+                    reminderMinutes = habit.reminderTimes().firstOrNull() ?: s.defaultReminderMinutes,
+                    extraTimes = habit.reminderTimes().drop(1),
                     reminderType = habit.reminderType,
                     askForNote = habit.askForNote,
                     showOnWidget = habit.showOnWidget,
@@ -121,8 +145,12 @@ class EditHabitViewModel(
             target = if (f.trackType == TrackType.CHECK) 1.0 else f.targetValue!!,
             unit = if (f.trackType == TrackType.AMOUNT) f.unit.trim() else "",
             step = if (f.trackType == TrackType.AMOUNT) f.stepValue!! else 1.0,
+            atMost = f.limit,
+            healthSource = if (f.trackType == TrackType.AMOUNT) f.healthSource else HealthSource.NONE,
             daysMask = f.daysMask,
+            timesPerWeek = if (f.weekly) f.timesPerWeek else null,
             reminderMinutes = if (f.reminderOn) f.reminderMinutes else null,
+            extraReminders = if (f.reminderOn) f.extraTimes.joinToString(",") else "",
             reminderType = f.reminderType,
             askForNote = f.askForNote,
             showOnWidget = f.showOnWidget,
@@ -140,6 +168,20 @@ class EditHabitViewModel(
             _saved.send(Unit)
         }
     }
+
+    /** Pauses from today; [until] is the day it is back, null until resumed. The screen closes, Undo shows under it. */
+    fun pause(until: java.time.LocalDate?) {
+        actions?.pause(original ?: return, until)
+        _saved.trySend(Unit)
+    }
+
+    fun resume() {
+        actions?.resume(original ?: return)
+        _saved.trySend(Unit)
+    }
+
+    /** The running pause, or null; the Pause row then resumes instead. */
+    val currentPause: Pause? get() = original?.pauseOn(java.time.LocalDate.now().toEpochDay())
 
     fun delete() {
         val habit = original ?: return
