@@ -69,6 +69,17 @@ object SystemPages {
         appDetailsIntent(context),
     )
 
+    /**
+     * What Asusual may read in Health Connect (Android 14+). Most phones keep that page for system
+     * apps, so then it's Health Connect's own first page, where App permissions is.
+     */
+    fun health(context: Context) = open(
+        context,
+        Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, context.packageName),
+        Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"),
+        appDetailsIntent(context),
+    )
+
     /** Asusual's app info page: where phone makers keep their own lock screen and pop-up switches. */
     fun appDetails(context: Context) = open(context, appDetailsIntent(context), Intent(Settings.ACTION_SETTINGS))
 

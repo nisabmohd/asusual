@@ -16,8 +16,10 @@ import app.sprout.habits.domain.measure
 import app.sprout.habits.data.HabitRepository
 import app.sprout.habits.data.TrackType
 import app.sprout.habits.ui.today.TodayViewModel.Companion.formatNumber
-import app.sprout.habits.domain.isScheduled
+import app.sprout.habits.domain.isDue
+import app.sprout.habits.domain.reminderTimes
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import app.sprout.habits.data.ReminderType
@@ -54,7 +56,7 @@ class ReminderNotifier(
         val day = today.toEpochDay()
         val settled = repository.observeEntries(day, day).first()
             .filter { it.status == EntryStatus.DONE || it.status == EntryStatus.SKIP }.map { it.habitId }.toSet()
-        return alarmDueWith(habit, repository.observeHabits().first(), today, settled)
+        return alarmDueWith(habit, repository.observeHabits().first(), today, settled, LocalTime.now().let { it.hour * 60 + it.minute })
     }
 
     /**
@@ -81,7 +83,7 @@ class ReminderNotifier(
         val today = LocalDate.now()
         val day = today.toEpochDay()
         for (habit in habits) {
-            if (!habit.askForNote || habit.archived || !isScheduled(habit.daysMask, today)) continue
+            if (!habit.askForNote || habit.archived || !habit.isDue(today)) continue
             if (repository.getEntry(habit.id, day)?.status != EntryStatus.SKIP) continue
             if (repository.getNote(habit.id, day) != null) continue
             post(
@@ -141,11 +143,13 @@ class ReminderNotifier(
          * skipped, so it will ring): the two arrive within a second of each other, in either order,
          * and the alarm should be the only thing that pops up and sounds (user, 2026-11-11).
          */
-        fun alarmDueWith(habit: Habit, habits: List<Habit>, today: LocalDate, settled: Set<Long>): Boolean {
-            val minutes = habit.reminderMinutes ?: return false
+        fun alarmDueWith(habit: Habit, habits: List<Habit>, today: LocalDate, settled: Set<Long>, nowMinutes: Int = 24 * 60): Boolean {
+            // The time this reminder is for: its latest one up to now.
+            val times = habit.reminderTimes()
+            val minutes = times.lastOrNull { it <= nowMinutes } ?: times.firstOrNull() ?: return false
             return habits.any {
                 it.id != habit.id && !it.archived && it.reminderType == ReminderType.ALARM &&
-                    it.reminderMinutes == minutes && isScheduled(it.daysMask, today) && it.id !in settled
+                    minutes in it.reminderTimes() && it.isDue(today) && it.id !in settled
             }
         }
 
@@ -155,6 +159,11 @@ class ReminderNotifier(
         /** Title and line for a reminder, given how much is already logged today. */
         fun reminderText(habit: Habit, amount: Double, strings: Strings): Pair<String, String> {
             return when {
+                habit.atMost -> habit.name to when {
+                    amount <= 0 -> strings(R.string.limit_nothing, habit.measure(habit.target))
+                    amount <= habit.target -> strings(R.string.limit_progress, formatNumber(amount), habit.measure(habit.target))
+                    else -> strings(R.string.limit_over, habit.measure(amount), habit.measure(habit.target))
+                }
                 habit.trackType == TrackType.CHECK -> habit.name to strings(R.string.reminder_check)
                 amount > 0 -> strings(R.string.reminder_to_go, habit.name, habit.measure((habit.target - amount).coerceAtLeast(0.0))) to
                     strings(R.string.reminder_progress, formatNumber(amount), habit.measure(habit.target))

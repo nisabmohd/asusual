@@ -14,6 +14,8 @@ import app.sprout.habits.data.Entry
 import app.sprout.habits.data.EntryStatus
 import app.sprout.habits.data.Habit
 import app.sprout.habits.data.TrackType
+import app.sprout.habits.domain.amountEntry
+import app.sprout.habits.domain.doneEntry
 import app.sprout.habits.domain.measure
 import app.sprout.habits.domain.step
 import app.sprout.habits.ui.nav.AppLink
@@ -32,6 +34,8 @@ object ReminderActions {
     const val ACTION_ADD_STEP = "app.sprout.habits.action.REMINDER_ADD_STEP"
     const val ACTION_SKIP = "app.sprout.habits.action.REMINDER_SKIP"
     const val ACTION_SNOOZE = "app.sprout.habits.action.REMINDER_SNOOZE"
+    /** Stop on the running timer's notification: logs the time. */
+    const val ACTION_STOP_TIMER = "app.sprout.habits.action.STOP_TIMER"
     /** Stops an alarm, or clears a notification reminder, without logging anything. */
     const val ACTION_DISMISS = "app.sprout.habits.action.ALARM_DISMISS"
 
@@ -44,7 +48,8 @@ object ReminderActions {
      * alarms snooze (AlarmRinger's own buttons).
      */
     fun forReminder(context: Context, habit: Habit): List<NotificationCompat.Action> = buildList {
-        add(action(context, ACTION_DONE, habit.id, context.getString(R.string.outcome_done)))
+        // A limit is kept by the end of the day, not by a tap: only +step and Dismiss.
+        if (!habit.atMost) add(action(context, ACTION_DONE, habit.id, context.getString(R.string.outcome_done)))
         if (habit.trackType != TrackType.CHECK) {
             add(action(context, ACTION_ADD_STEP, habit.id, context.getString(R.string.notify_add_step, habit.measure(habit.step()))))
         }
@@ -86,7 +91,7 @@ object ReminderActions {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private val ACTIONS = listOf(ACTION_DONE, ACTION_ADD_STEP, ACTION_SKIP, ACTION_SNOOZE, ACTION_DISMISS)
+    private val ACTIONS = listOf(ACTION_DONE, ACTION_ADD_STEP, ACTION_SKIP, ACTION_SNOOZE, ACTION_DISMISS, ACTION_STOP_TIMER)
 
     /**
      * An alarm can be snoozed [MAX_SNOOZES] times a day (user, 2026-11-11); after that only Dismiss,
@@ -155,6 +160,11 @@ class ReminderActionReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                if (intent.action == ReminderActions.ACTION_STOP_TIMER) {
+                    container.habitTimer.stopAndLog()
+                    container.widgets.updateAll()
+                    return@launch
+                }
                 val habit = container.repository.getHabit(habitId) ?: return@launch
                 // Any answer stops a ringing alarm for this habit.
                 container.alarmRinger.stop(habit.id)
@@ -162,11 +172,11 @@ class ReminderActionReceiver : BroadcastReceiver() {
                 val previous = container.repository.getEntry(habit.id, day)
                 val now = System.currentTimeMillis()
                 val next: Entry? = when (intent.action) {
-                    ReminderActions.ACTION_DONE -> Entry(habit.id, day, EntryStatus.DONE, habit.target, loggedAt = now)
+                    ReminderActions.ACTION_DONE -> habit.doneEntry(day, previous, now)
                     ReminderActions.ACTION_SKIP -> Entry(habit.id, day, EntryStatus.SKIP, loggedAt = now)
                     ReminderActions.ACTION_ADD_STEP -> {
-                        val amount = ((previous?.amount ?: 0.0) + habit.step()).coerceAtMost(habit.target)
-                        Entry(habit.id, day, if (amount >= habit.target) EntryStatus.DONE else EntryStatus.PARTIAL, amount, loggedAt = now)
+                        val amount = ((previous?.amount ?: 0.0) + habit.step()).let { if (habit.atMost) it else it.coerceAtMost(habit.target) }
+                        habit.amountEntry(day, amount, now)
                     }
                     ReminderActions.ACTION_SNOOZE -> {
                         manager.cancel(ReminderNotifier.reminderId(habit.id))

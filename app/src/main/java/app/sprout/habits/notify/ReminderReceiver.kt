@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import app.sprout.habits.AsusualApp
 import app.sprout.habits.widget.WidgetDayReceiver
+import app.sprout.habits.domain.history
+import app.sprout.habits.domain.pauseOn
+import app.sprout.habits.domain.weekOf
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +66,14 @@ class ReminderReceiver : BroadcastReceiver() {
 
 /** A habit's reminder, as its notification or its alarm. */
 private suspend fun remind(container: app.sprout.habits.AppContainer, habit: app.sprout.habits.data.Habit) {
+    // Quiet during a pause, and for the rest of the week once an any-days habit reached its goal.
+    val today = LocalDate.now()
+    if (habit.pauseOn(today.toEpochDay()) != null) return
+    if (habit.timesPerWeek != null) {
+        val days = weekOf(today, container.settings.settings.first().weekStart)
+        val entries = container.repository.observeEntries(habit.id, days.first().toEpochDay(), days.last().toEpochDay()).first()
+        if (habit.history(entries.associateBy { it.date }, days.first().dayOfWeek).week(today.toEpochDay(), today.toEpochDay()).reached) return
+    }
     if (habit.reminderType == app.sprout.habits.data.ReminderType.ALARM) container.alarmRinger.ring(habit)
     else container.reminderNotifier.showReminder(habit)
 }

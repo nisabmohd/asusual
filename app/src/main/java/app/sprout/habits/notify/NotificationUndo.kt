@@ -26,7 +26,7 @@ class NotificationUndo(context: Context) {
     val pending: StateFlow<Boolean> = _pending
 
     fun record(context: Context, habit: Habit, previous: Entry?, next: Entry) {
-        val message = when (next.status) {
+        val message = if (habit.atMost && next.status != EntryStatus.SKIP) context.getString(R.string.line_pair, habit.name, habit.measure(next.amount)) else when (next.status) {
             EntryStatus.DONE -> context.getString(R.string.log_marked_done, habit.name)
             EntryStatus.SKIP -> context.getString(R.string.log_skipped, habit.name)
             EntryStatus.PARTIAL -> context.getString(R.string.log_partial, habit.name, formatNumber(next.amount), habit.measure(habit.target))

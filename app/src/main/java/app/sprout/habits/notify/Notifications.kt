@@ -16,6 +16,9 @@ object Notifications {
     /** Alarm reminders: a pop-up with a full-screen intent; AlarmSoundService plays the sound and vibrates. */
     const val CHANNEL_ALARMS = "alarms_popup"
 
+    /** The running timer: in the shade and on the lock screen, never a sound or a pop-up. */
+    const val CHANNEL_TIMER = "timer"
+
     /**
      * Channels from before 1.6.2, deleted on start: "alarms" (1.6.0, sound in the channel), and
      * "reminders" / "notes" / "alarms_ring", which ColorOS showed as Silent (no pop-up, and no
@@ -48,6 +51,10 @@ object Notifications {
                     enableVibration(false)
                     setBypassDnd(true)
                     lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                },
+                NotificationChannel(CHANNEL_TIMER, context.getString(R.string.channel_timer), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = context.getString(R.string.channel_timer_desc)
+                    setShowBadge(false)
                 },
             ),
         )

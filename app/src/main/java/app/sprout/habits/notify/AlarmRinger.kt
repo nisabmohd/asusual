@@ -160,6 +160,8 @@ class AlarmRinger(
 
     /** "6:45 AM · 1 of 2 · Next: Workout" for the alarm on top; just the time otherwise. */
     private fun line(habitId: Long, minutes: Int): String {
+        // A call goes on: it rings softly as a banner, and says so (the time is in the title).
+        if (AlarmScreenFallback.inCall(context)) return context.getString(R.string.alarm_in_call)
         val time = TodayViewModel.formatTime(minutes)
         val q = _queue.value
         if (q.firstOrNull()?.habitId != habitId) return time
@@ -177,6 +179,7 @@ class AlarmRinger(
      */
     @SuppressLint("MissingPermission") // checked by canPost()
     private fun post(habit: Habit, minutes: Int, loud: Boolean, line: String = line(habit.id, minutes), sound: Settings? = null) {
+        val title = if (AlarmScreenFallback.inCall(context)) context.getString(R.string.line_pair, habit.name, TodayViewModel.formatTime(minutes)) else habit.name
         val id = ReminderNotifier.reminderId(habit.id)
         val screen = PendingIntent.getActivity(
             context,
@@ -185,11 +188,11 @@ class AlarmRinger(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val small = RemoteViews(context.packageName, R.layout.notification_alarm_small).apply {
-            setTextViewText(R.id.title, habit.name)
+            setTextViewText(R.id.title, title)
             setTextViewText(R.id.line, line)
         }
         val big = RemoteViews(context.packageName, R.layout.notification_alarm).apply {
-            setTextViewText(R.id.title, habit.name)
+            setTextViewText(R.id.title, title)
             setTextViewText(R.id.line, line)
             setTextViewText(R.id.done, context.getString(R.string.outcome_done))
             setOnClickPendingIntent(R.id.done, ReminderActions.pendingAction(context, ReminderActions.ACTION_DONE, habit.id))
@@ -217,7 +220,7 @@ class AlarmRinger(
         }
         val builder = NotificationCompat.Builder(context, Notifications.CHANNEL_ALARMS)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(habit.name)
+            .setContentTitle(title)
             .setContentText(line)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(small)
