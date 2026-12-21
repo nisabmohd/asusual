@@ -110,7 +110,7 @@ private fun StreakContent(data: StreakWidgetData?, bitmaps: WidgetBitmaps) {
             maxLines = 1,
             style = TextStyle(fontSize = if (layout.micro) WidgetType.title else if (compact) WidgetType.screenTitle else WidgetType.display, fontWeight = FontWeight.Medium, color = ink),
         )
-        Text(LocalContext.current.getString(R.string.day_streak), maxLines = 1, style = TextStyle(fontSize = if (compact) WidgetType.caption else WidgetType.supporting, fontWeight = FontWeight.Medium, color = ink))
+        Text(LocalContext.current.getString(if (data.weekly) R.string.week_streak else R.string.day_streak), maxLines = 1, style = TextStyle(fontSize = if (compact) WidgetType.caption else WidgetType.supporting, fontWeight = FontWeight.Medium, color = ink))
         if (layout.showMarks) {
             Spacer(GlanceModifier.defaultWeight())
             Spacer(GlanceModifier.height(if (compact) StreakMarksGapCompact else StreakMarksGap))

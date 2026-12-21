@@ -4,8 +4,7 @@ import android.content.Context
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
-import app.sprout.habits.data.Entry
-import app.sprout.habits.data.EntryStatus
+import app.sprout.habits.domain.doneEntry
 import java.time.LocalDate
 
 /** The circle in the Today widget: marks the habit done for today. */
@@ -14,7 +13,8 @@ class MarkDoneAction : ActionCallback {
         val habitId = parameters[HabitIdKey] ?: return
         val repository = context.container.repository
         val habit = repository.getHabit(habitId) ?: return
-        repository.setEntry(Entry(habit.id, LocalDate.now().toEpochDay(), EntryStatus.DONE, habit.target, loggedAt = System.currentTimeMillis()))
+        val day = LocalDate.now().toEpochDay()
+        repository.setEntry(habit.doneEntry(day, repository.getEntry(habit.id, day), System.currentTimeMillis()))
         context.container.settings.addCheckIn()
         // Refresh every widget now: this process may have just started for the tap, so the
         // app-wide updater can't be relied on to see the change as new.

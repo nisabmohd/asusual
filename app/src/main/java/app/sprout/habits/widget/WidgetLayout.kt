@@ -78,8 +78,8 @@ internal object WidgetLayout {
 
     /** The habit tile (28) and the gap after it. */
     private const val TILE = 28f + 10f
-    /** The tile, the name and the gap before the marks, when names are shown. */
-    private const val NAME_COLUMN = 130f
+    /** The tile and 104 dp for the name, which leaves the marks 146 dp on a 4 x 2 widget (design 2026-12-24). */
+    private const val NAME_COLUMN = TILE + 104f
 
     fun week(width: Float, height: Float, habits: Int = 0): Week {
         val inner = width - 32f

@@ -7,13 +7,15 @@ import app.sprout.habits.data.HabitRepository
 import app.sprout.habits.data.SettingsRepository
 import app.sprout.habits.domain.DayOutcome
 import app.sprout.habits.domain.currentStreak
-import app.sprout.habits.domain.dayCredit
+import app.sprout.habits.domain.HabitHistory
+import app.sprout.habits.domain.reminderTimes
+import app.sprout.habits.domain.scoredDays
 import app.sprout.habits.domain.history
-import app.sprout.habits.domain.outcomeOf
 import app.sprout.habits.domain.score
 import app.sprout.habits.domain.weekOf
 import app.sprout.habits.ui.components.DayMark
-import app.sprout.habits.ui.components.markFor
+import app.sprout.habits.ui.components.MarkKind
+import app.sprout.habits.ui.components.mark
 import app.sprout.habits.ui.today.TodayViewModel
 import java.time.LocalDate
 import java.time.LocalTime
@@ -53,7 +55,8 @@ data class TodayWidgetData(
     val nextLabel: String?,
 )
 
-data class StreakWidgetData(val habit: WidgetHabit, val streak: Int, val last7: List<DayMark>)
+/** [weekly]: the streak counts weeks (an any-days habit). */
+data class StreakWidgetData(val habit: WidgetHabit, val streak: Int, val last7: List<DayMark>, val weekly: Boolean = false)
 
 /** Reads what the widgets show, straight from the repository (widgets have no ViewModels). */
 class WidgetDataSource(private val repository: HabitRepository, private val settings: SettingsRepository) {
@@ -65,12 +68,9 @@ class WidgetDataSource(private val repository: HabitRepository, private val sett
         val todayDay = today.toEpochDay()
         val credits = mutableListOf<Double?>()
         val rows = habits.map { habit ->
-            val h = habit.history(entries[habit.id].orEmpty())
-            days.forEach { d ->
-                val day = d.toEpochDay()
-                if (h.isScheduled(day) && day <= todayDay) credits += dayCredit(h.entries[day], habit.target, day, todayDay)
-            }
-            row(habit, h.entries, days, todayDay)
+            val h = habit.history(entries[habit.id].orEmpty(), days.first().dayOfWeek)
+            credits += h.scoredDays(days.first().toEpochDay(), days.last().toEpochDay(), todayDay).map { it.credit }
+            row(habit, h, days, todayDay)
         }
         return WeekWidgetData(
             range = HabitsViewModel.rangeLabel(days.first(), days.last()),
@@ -83,10 +83,12 @@ class WidgetDataSource(private val repository: HabitRepository, private val sett
 
     suspend fun today(): TodayWidgetData {
         val today = LocalDate.now()
-        val (habits, entries) = load(today, today)
+        // The whole week: an any-days habit is due by how its week stands.
+        val days = weekOf(today, settings.settings.first().weekStart)
+        val (habits, entries) = load(days.first(), days.last())
         val todayDay = today.toEpochDay()
         val rows = habits
-            .map { row(it, entries[it.id].orEmpty(), listOf(today), todayDay) }
+            .map { row(it, it.history(entries[it.id].orEmpty(), days.first().dayOfWeek), listOf(today), todayDay) }
             .filter { it.todayOutcome != null }
         // Still to do: not logged yet, or only partly done (the circle can finish it).
         val open = rows.filter { it.todayOutcome == DayOutcome.OPEN || it.todayOutcome == DayOutcome.PARTIAL }
@@ -120,8 +122,10 @@ class WidgetDataSource(private val repository: HabitRepository, private val sett
         val todayDay = today.toEpochDay()
         val entries = repository.observeAllEntries(habitId).first().associateBy { it.date }
         val last7 = (6 downTo 0).map { today.minusDays(it.toLong()) }
-        val row = row(habit, entries, last7, todayDay)
-        return StreakWidgetData(row, habit.history(entries).currentStreak(todayDay), row.marks)
+        val history = habit.history(entries, settings.settings.first().weekStart)
+        // The app lets earlier days be filled in; a widget only shows them as days off.
+        val row = row(habit, history, last7, todayDay)
+        return StreakWidgetData(row, history.currentStreak(todayDay), row.marks, history.weekly)
     }
 
     suspend fun habitsForPicker(): List<Habit> = repository.observeHabits().first()
@@ -133,23 +137,24 @@ class WidgetDataSource(private val repository: HabitRepository, private val sett
         return habits to entries
     }
 
-    private fun row(habit: Habit, entries: Map<Long, Entry>, days: List<LocalDate>, todayDay: Long): WidgetHabit {
-        val h = habit.history(entries)
+    private fun row(habit: Habit, h: HabitHistory, days: List<LocalDate>, todayDay: Long): WidgetHabit {
         val marks = days.map { d ->
-            val day = d.toEpochDay()
-            val credit = dayCredit(entries[day], habit.target, day, todayDay) ?: 0.0
-            markFor(h.isScheduled(day), outcomeOf(entries[day], day, todayDay), credit.toFloat(), day > todayDay)
+            // Days before the start can't be filled in from a widget, so they look like days off.
+            h.mark(d.toEpochDay(), todayDay).let { if (it.kind == MarkKind.BEFORE_START) DayMark(MarkKind.NOT_SCHEDULED) else it }
         }
-        val scheduledToday = h.isScheduled(todayDay)
+        val outcome = if (h.isScheduled(todayDay)) h.outcome(todayDay, todayDay) else null
+        val open = outcome == DayOutcome.OPEN
+        // Like Today's score: a rest day of an any-days habit and an open limit aren't part of the day.
+        val counted = !open || (!habit.atMost && (!h.weekly || h.week(todayDay, todayDay).mustDo))
         return WidgetHabit(
             id = habit.id,
             name = habit.name,
             icon = HabitIcon.fromKey(habit.icon).drawable,
             hue = habit.colorHue.toFloat(),
             marks = marks,
-            todayOutcome = if (scheduledToday) outcomeOf(entries[todayDay], todayDay, todayDay) else null,
-            todayProgress = (dayCredit(entries[todayDay], habit.target, todayDay, todayDay) ?: 0.0).toFloat(),
-            reminderMinutes = habit.reminderMinutes,
+            todayOutcome = outcome?.takeIf { counted },
+            todayProgress = (h.credit(todayDay, todayDay) ?: 0.0).toFloat(),
+            reminderMinutes = habit.reminderTimes().firstOrNull(),
         )
     }
 }

@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.detail
 
+import app.sprout.habits.domain.DayOutcome
 import app.sprout.habits.ui.datePattern
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -14,14 +15,16 @@ import app.sprout.habits.data.Note
 import app.sprout.habits.data.SettingsRepository
 import app.sprout.habits.domain.bestStreak
 import app.sprout.habits.domain.currentStreak
-import app.sprout.habits.domain.dayCredit
 import app.sprout.habits.domain.history
-import app.sprout.habits.domain.outcomeOf
 import app.sprout.habits.ui.components.DayMark
 import app.sprout.habits.ui.components.NoteCardUi
-import app.sprout.habits.ui.components.markFor
 import app.sprout.habits.ui.habits.HabitsViewModel
 import app.sprout.habits.ui.today.TodayViewModel
+import app.sprout.habits.domain.WeekGoal
+import app.sprout.habits.domain.pauseOn
+import app.sprout.habits.domain.reminderTimes
+import app.sprout.habits.domain.weekOf
+import app.sprout.habits.ui.components.mark
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -34,10 +37,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 @Immutable
-data class CalendarDayUi(val date: LocalDate, val mark: DayMark, val isToday: Boolean) {
+data class CalendarDayUi(val date: LocalDate, val mark: DayMark, val isToday: Boolean, val isFuture: Boolean = false) {
     val day: Int get() = date.dayOfMonth
 }
 
@@ -56,6 +58,14 @@ data class HabitDetailUi(
     val monthDoneLabel: String,
     val currentStreak: Int,
     val bestStreak: Int,
+    /** The streaks count weeks (an any-days habit). */
+    val weekly: Boolean,
+    /** This week for an any-days habit. */
+    val week: WeekGoal?,
+    /** "Paused until Sun 4 Oct" while the habit is paused. */
+    val pausedUntil: String?,
+    /** 8 weeks × 7 days: kept or not; null for days still to come, and today until it is logged. */
+    val recent: List<Boolean?>,
     val noteCount: Int,
     val monthLabel: String,
     val canGoForward: Boolean,
@@ -102,23 +112,23 @@ class HabitDetailViewModel(
     private fun build(habit: Habit, entries: List<Entry>, notes: List<Note>, ym: YearMonth, weekStart: DayOfWeek): HabitDetailUi {
         val today = LocalDate.now()
         val todayDay = today.toEpochDay()
-        val history = habit.history(entries.associateBy { it.date })
+        val history = habit.history(entries.associateBy { it.date }, weekStart)
         val first = ym.atDay(1).toEpochDay()
         val last = ym.atEndOfMonth().toEpochDay()
         val days = (first..last).map { day ->
-            val scheduled = history.isScheduled(day)
-            val entry = history.entries[day]
-            val credit = dayCredit(entry, habit.target, day, todayDay) ?: 0.0
             CalendarDayUi(
                 date = LocalDate.ofEpochDay(day),
-                mark = markFor(scheduled, outcomeOf(entry, day, todayDay), credit.toFloat(), day > todayDay),
+                mark = history.mark(day, todayDay),
                 isToday = day == todayDay,
+                isFuture = day > todayDay,
             )
         }
+        val pause = habit.pauseOn(todayDay)
         val subtitle = buildList {
-            add(HabitsViewModel.daysLabel(habit.daysMask, strings))
+            if (pause != null) add(strings(R.string.paused))
+            add(HabitsViewModel.daysLabel(habit, strings))
             if (habit.trackType != app.sprout.habits.data.TrackType.CHECK) add(HabitsViewModel.goalLabel(habit, strings))
-            habit.reminderMinutes?.let { add(strings(R.string.reminder_at_lower, TodayViewModel.formatTime(it))) }
+            if (pause == null) habit.reminderTimes().firstOrNull()?.let { add(strings(R.string.reminder_at_lower, TodayViewModel.formatTime(it))) }
         }.joinToString(" · ")
         return HabitDetailUi(
             habit = habit,
@@ -128,6 +138,15 @@ class HabitDetailViewModel(
             monthDoneLabel = if (ym == YearMonth.now()) strings(R.string.this_month) else ym.month.getDisplayName(TextStyle.FULL, Locale.getDefault()),
             currentStreak = history.currentStreak(todayDay),
             bestStreak = history.bestStreak(todayDay),
+            weekly = history.weekly,
+            week = if (history.weekly) history.week(todayDay, todayDay) else null,
+            pausedUntil = pause?.let { p ->
+                p.until?.let { strings(R.string.paused_until, LocalDate.ofEpochDay(it).format(datePattern("EEE d MMM"))) } ?: strings(R.string.paused)
+            },
+            // The last eight weeks, a column each, for the share picture.
+            recent = weekOf(today, weekStart).first().toEpochDay().let { f ->
+                (f - 49..f + 6).map { day -> if (day > todayDay || (day == todayDay && history.outcome(day, todayDay) == DayOutcome.OPEN)) null else history.isScheduled(day) && history.isKept(day, todayDay) }
+            },
             noteCount = notes.size,
             monthLabel = ym.format(datePattern("MMMM yyyy")),
             canGoForward = ym < YearMonth.now(),
