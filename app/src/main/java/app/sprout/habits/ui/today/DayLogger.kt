@@ -14,6 +14,8 @@ import app.sprout.habits.data.Note
 import app.sprout.habits.data.SettingsRepository
 import app.sprout.habits.data.TrackType
 import app.sprout.habits.domain.displayUnit
+import app.sprout.habits.domain.doneEntry
+import app.sprout.habits.domain.minutesPerUnit
 import app.sprout.habits.domain.measure
 import app.sprout.habits.domain.step
 import java.time.LocalDate
@@ -51,6 +53,10 @@ data class LogSheetUi(
     val hasEntry: Boolean,
     /** Put the cursor in the note field, when the sheet opens right after a skip. */
     val focusNote: Boolean = false,
+    /** [target] is a limit. */
+    val atMost: Boolean = false,
+    /** Set for duration habits (minutes in one [unit]): they can be timed. */
+    val minutesPerUnit: Double? = null,
 )
 
 /** A change the user can undo from the snackbar. */
@@ -60,6 +66,8 @@ data class UndoableChange(
     val day: Long,
     /** The entry before the change, or null if the day was not logged. */
     val previous: Entry?,
+    /** When the habit started before this change moved its start back to [day]; null if it didn't. */
+    val previousCreatedAt: Long? = null,
 )
 
 /**
@@ -90,7 +98,7 @@ class DayLogger(
      * Writes a new entry for [date]; [build] returns null to clear the day instead. A skip on a
      * habit that asks for a note opens the sheet so the note can be written right away.
      */
-    fun log(habitId: Long, date: LocalDate, @StringRes verb: Int, build: (Habit, Long) -> Entry?) {
+    fun log(habitId: Long, date: LocalDate, @StringRes verb: Int, build: suspend (Habit, Long) -> Entry?) {
         if (date.isAfter(LocalDate.now())) return
         val day = date.toEpochDay()
         scope.launch {
@@ -99,9 +107,10 @@ class DayLogger(
             val next = build(habit, day)?.copy(loggedAt = now())
             if (next == null && previous == null) return@launch
             if (next != null && next.sameOutcomeAs(previous)) return@launch
+            val start = if (next == null) null else repository.startBy(habit, day)
             if (next == null) repository.clearEntry(habitId, day) else repository.setEntry(next)
             countCheckIn(next)
-            _changes.send(UndoableChange(message(strings(verb, habit.name), date), habitId, day, previous))
+            _changes.send(UndoableChange(message(strings(verb, habit.name), date), habitId, day, previous, start))
             if (next?.status == EntryStatus.SKIP && habit.askForNote && repository.getNote(habitId, day) == null) {
                 open(habitId, date, focusNote = true)
             }
@@ -109,7 +118,7 @@ class DayLogger(
     }
 
     fun markDone(habitId: Long, date: LocalDate) = log(habitId, date, R.string.log_marked_done) { habit, day ->
-        Entry(habit.id, day, EntryStatus.DONE, habit.target)
+        habit.doneEntry(day, repository.getEntry(habitId, day))
     }
 
     fun markSkipped(habitId: Long, date: LocalDate) = log(habitId, date, R.string.log_skipped) { habit, day ->
@@ -145,15 +154,24 @@ class DayLogger(
                 dayLabel = dayLabel,
                 subtitle = when {
                     goal == null -> dayLabel
+                    habit.atMost -> strings(R.string.line_pair, strings(R.string.limit_goal, goal), if (isToday) strings(R.string.today_lower) else dayLabel)
                     isToday -> strings(R.string.log_goal_today, goal)
                     else -> strings(R.string.log_goal_on_day, dayLabel, goal)
                 },
-                status = entry?.status ?: if (habit.trackType == TrackType.CHECK) EntryStatus.DONE else EntryStatus.PARTIAL,
+                status = when {
+                    // A limit is Done or Skip: over the limit is only an amount.
+                    habit.atMost -> if (entry?.status == EntryStatus.SKIP) EntryStatus.SKIP else EntryStatus.DONE
+                    entry != null -> entry.status
+                    habit.trackType == TrackType.CHECK -> EntryStatus.DONE
+                    else -> EntryStatus.PARTIAL
+                },
                 amount = entry?.amount ?: 0.0,
                 noteId = note?.id,
                 noteText = note?.text.orEmpty(),
                 hasEntry = entry != null,
                 focusNote = focusNote,
+                atMost = habit.atMost,
+                minutesPerUnit = habit.minutesPerUnit(),
             )
         }
     }
@@ -166,24 +184,34 @@ class DayLogger(
     fun save(sheet: LogSheetUi, status: EntryStatus, amount: Double, noteText: String) {
         _sheet.value = null
         scope.launch {
-            val finalStatus = if (status == EntryStatus.PARTIAL && amount >= sheet.target) EntryStatus.DONE else status
+            val habit = repository.getHabit(sheet.habitId) ?: return@launch
+            val finalStatus = when {
+                status == EntryStatus.SKIP -> status
+                sheet.atMost -> if (amount <= sheet.target) EntryStatus.DONE else EntryStatus.PARTIAL
+                amount >= sheet.target -> EntryStatus.DONE
+                else -> status
+            }
             val finalAmount = when (finalStatus) {
-                EntryStatus.DONE -> maxOf(amount, sheet.target)
+                EntryStatus.DONE -> if (sheet.atMost) amount else maxOf(amount, sheet.target)
                 EntryStatus.PARTIAL -> amount
                 EntryStatus.SKIP -> 0.0
             }
             val previous = repository.getEntry(sheet.habitId, sheet.day)
             val next = Entry(sheet.habitId, sheet.day, finalStatus, finalAmount, loggedAt = now())
             if (!next.sameOutcomeAs(previous)) {
+                val start = repository.startBy(habit, sheet.day)
                 repository.setEntry(next)
                 countCheckIn(next)
-                val text = when (finalStatus) {
+                val text = when {
+                    sheet.atMost && finalStatus != EntryStatus.SKIP -> strings(R.string.line_pair, sheet.name, habit.measure(finalAmount))
+                    else -> when (finalStatus) {
                     EntryStatus.DONE -> strings(R.string.log_marked_done, sheet.name)
                     // "Read · 15 of 20 pages"
                     EntryStatus.PARTIAL -> strings(R.string.log_partial, sheet.name, TodayViewModel.formatNumber(finalAmount), "${TodayViewModel.formatNumber(sheet.target)} ${sheet.unit}".trimEnd())
                     EntryStatus.SKIP -> strings(R.string.log_skipped, sheet.name)
+                    }
                 }
-                _changes.send(UndoableChange(message(text, LocalDate.ofEpochDay(sheet.day)), sheet.habitId, sheet.day, previous))
+                _changes.send(UndoableChange(message(text, LocalDate.ofEpochDay(sheet.day)), sheet.habitId, sheet.day, previous, start))
             }
             val text = noteText.trim()
             when {
@@ -214,6 +242,7 @@ class DayLogger(
         scope.launch {
             val previous = change.previous
             if (previous == null) repository.clearEntry(change.habitId, change.day) else repository.setEntry(previous)
+            change.previousCreatedAt?.let { repository.setCreatedAt(change.habitId, it) }
         }
     }
 

@@ -1,0 +1,43 @@
+package app.sprout.habits.ui
+
+import app.sprout.habits.data.Settings
+import app.sprout.habits.notify.RunningTimer
+import app.sprout.habits.ui.theme.ThemeSettings
+import app.sprout.habits.ui.theme.currentAccent
+import app.sprout.habits.ui.today.showsExtras
+import java.time.LocalDate
+import java.time.ZoneOffset
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Saved accents, the timer's midnight and the first days' card (2.0.0). */
+class ThemeAndTimerTest {
+    @Test fun aNewInstallIsGreenAndSavedAccentsStay() {
+        assertEquals(155f, ThemeSettings().accentHue, 0f)
+        listOf(155f, 192f, 215f, 275f, 345f, 12f).forEach { assertEquals(it, currentAccent(it), 0f) }
+    }
+
+    @Test fun accentsThatAreGoneTurnIntoTheNearestSwatch() {
+        assertEquals(12f, currentAccent(38f), 0f)
+        assertEquals(345f, currentAccent(330f), 0f)
+        assertEquals(345f, currentAccent(150f), 0f)
+    }
+
+    @Test fun theTimerEndsAtTheMidnightAfterItsDay() {
+        val day = LocalDate.of(2026, 12, 24)
+        val started = day.atTime(23, 30).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val timer = RunningTimer(1, day.toEpochDay(), baseMillis = 0, startedAt = started)
+        assertEquals(30 * 60_000L, timer.elapsed(timer.endsAt(ZoneOffset.UTC)))
+    }
+
+    @Test fun theExtrasCardIsForTheFirstWeekUntilAnswered() {
+        val days = 24 * 60 * 60 * 1000L
+        val fresh = Settings(firstOpenAt = 0)
+        assertTrue(showsExtras(fresh, 6 * days))
+        assertFalse(showsExtras(fresh, 7 * days))
+        assertFalse(showsExtras(fresh.copy(extrasCardHidden = true), 0))
+        assertFalse(showsExtras(Settings(firstOpenAt = null), 0))
+    }
+}
