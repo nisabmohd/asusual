@@ -23,16 +23,29 @@ Tick only these. Give every one of them the same answers:
 | --- | --- | --- | --- | --- | --- |
 | Personal info → **Email address** | Yes | No | No | **Optional** (users can choose) | App functionality |
 | App activity → **Other user-generated content** (habit names, notes) | Yes | No | No | **Optional** | App functionality |
+| Health and fitness → **Fitness info** and **Health info** (a day's steps, exercise minutes or hours asleep, only for habits set to fill in from Health Connect; they reach the user's own Drive inside a backup) | Yes | No | No | **Optional** | App functionality |
 | App activity → **Other actions** (daily check-ins, settings) | Yes | No | No | **Optional** | App functionality |
 
 The email is read from the Google account the user picks and shown on Backup & restore. It's declared to be safe, even though Asusual only stores it on the phone. Each backup also carries the phone's model name (for example "Pixel 8"). That is not an identifier in Play's list, so it needs no tick of its own.
 
 ## Not collected
 
-- Location, financial info, health and fitness, messages, photos and videos, audio, files and docs, calendar, contacts, web browsing, app info and performance (no crash reporting or analytics), and device or other IDs.
+- Location, financial info, messages, photos and videos, audio, files and docs, calendar, contacts, web browsing, app info and performance (no crash reporting or analytics), and device or other IDs.
 - **In-App Updates and In-App Review** (`app-update`, `review`): these show Google Play's own screens and send nothing for Asusual. Play's SDK Index lists nothing for them to declare.
 - The **F-Droid** and **GitHub** builds aren't on Play, so this form doesn't apply to them. The GitHub build's update check sends no personal data.
 
 ## Check after saving
 
-On the store listing preview, the Data safety section should say: "Data is encrypted in transit", "You can request that data be deleted", "No data shared with third parties", and that the data collected is Personal info and App activity, for app functionality.
+On the store listing preview, the Data safety section should say: "Data is encrypted in transit", "You can request that data be deleted", "No data shared with third parties", and that the data collected is Personal info, App activity, and Health and fitness, for app functionality.
+
+## Health apps declaration (from the release with Health Connect)
+
+App content → **Health apps**: tick the feature that covers activity, fitness and sleep tracking, and declare the three read permissions the manifest has:
+
+| Permission | Why |
+| --- | --- |
+| `READ_STEPS` | Fills in a habit the user measures in steps |
+| `READ_SLEEP` | Fills in a habit the user measures in hours of sleep |
+| `READ_EXERCISE` | Fills in a habit the user measures in minutes of exercise |
+
+Read only, optional, asked when the user turns it on for a habit (one kind) or taps Connect on Today's "Back up, steps and alarms" card or in About → Connected apps (steps and sleep), used only on the phone to fill in that habit. Check the form's current wording when filling it in; these answers were written without seeing it.
