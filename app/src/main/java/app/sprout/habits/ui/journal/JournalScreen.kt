@@ -1,17 +1,21 @@
 package app.sprout.habits.ui.journal
 
-import app.sprout.habits.ui.theme.ChipShape
+import app.sprout.habits.ui.components.InfoRow
+import app.sprout.habits.ui.components.TileRow
+import app.sprout.habits.ui.components.SheetTitleInset
+import app.sprout.habits.ui.components.SheetSidePadding
+import app.sprout.habits.ui.components.SheetActionGap
+import app.sprout.habits.ui.theme.CardGap
+import app.sprout.habits.ui.theme.IconSizeSmall
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.Role
+import app.sprout.habits.ui.components.EmptyState
 import app.sprout.habits.ui.theme.FabMargin
 import app.sprout.habits.ui.theme.FabShape
 import app.sprout.habits.ui.theme.IconSize
-import app.sprout.habits.ui.theme.IconSizeTiny
 import app.sprout.habits.ui.theme.SnackbarLift
 import app.sprout.habits.ui.theme.SnackbarSideMargin
-import app.sprout.habits.ui.theme.Space12
-import app.sprout.habits.ui.theme.Space16
-import app.sprout.habits.ui.theme.Space2
-import app.sprout.habits.ui.theme.Space24
-import app.sprout.habits.ui.theme.Space32
 import app.sprout.habits.ui.theme.Space8
 import app.sprout.habits.ui.theme.FabListEndPadding
 import app.sprout.habits.ui.theme.HeaderChipsGap
@@ -31,23 +35,17 @@ import androidx.compose.ui.semantics.semantics
 import app.sprout.habits.ui.components.NoteCard
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.foundation.background
-import androidx.compose.ui.text.style.TextAlign
 import app.sprout.habits.ui.components.CustomRangeChip
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +55,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalScrollCaptureInProgress
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -68,8 +65,6 @@ import app.sprout.habits.ui.components.ActionGroup
 import app.sprout.habits.ui.components.ActionRow
 import app.sprout.habits.ui.components.SheetHeader
 import app.sprout.habits.ui.components.TabHeader
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.ui.graphics.Color
 import app.sprout.habits.ui.today.UndoSnackbarHost
 import app.sprout.habits.ui.components.AsusualSheet
 import app.sprout.habits.ui.components.NoteCardUi
@@ -87,15 +82,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.res.pluralStringResource
 import app.sprout.habits.ui.components.HabitFilterSheet
 import app.sprout.habits.ui.theme.habitColors
-import app.sprout.habits.ui.components.HabitFilterOption
 import app.sprout.habits.ui.components.ButtonRole
 import app.sprout.habits.ui.components.AsusualButton
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.rotate
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.widthIn
 import app.sprout.habits.ui.components.HeaderIconButton
 
 @Composable
@@ -104,9 +92,12 @@ fun JournalScreen(
     weekStart: java.time.DayOfWeek,
     onAddNote: (() -> Unit)?,
     onOpenNote: ((Long) -> Unit)?,
+    /** New note about today for one habit. */
+    onWriteAbout: (Long) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var choosing by remember { mutableStateOf(false) }
+    var writingAbout by remember { mutableStateOf(false) }
     var pickingRange by remember { mutableStateOf(false) }
     var actionsFor by remember { mutableStateOf<NoteCardUi?>(null) }
     var deleting by remember { mutableStateOf<NoteCardUi?>(null) }
@@ -174,8 +165,9 @@ fun JournalScreen(
                 if (shown.hasNotes) {
                     val picked = shown.options.filter { it.habitId in shown.filter }
                     val one = picked.singleOrNull()
-                    EmptyJournal(
-                        habit = one,
+                    EmptyState(
+                        icon = one?.icon ?: R.drawable.ic_nav_journal,
+                        hue = one?.hue,
                         title = when {
                             shown.from != null && picked.isNotEmpty() -> stringResource(R.string.journal_empty_filters)
                             shown.from != null -> stringResource(R.string.journal_empty_range, shown.dateLabel)
@@ -185,10 +177,11 @@ fun JournalScreen(
                         text = if (one != null && shown.from == null) stringResource(R.string.journal_empty_one_habit_text, one.name)
                             else stringResource(R.string.journal_empty_earlier),
                         action = stringResource(R.string.journal_show_all),
+                        actionRole = ButtonRole.Secondary,
                         onAction = viewModel::showAllNotes,
                     )
                 } else {
-                    EmptyJournal(null, stringResource(R.string.journal_empty), stringResource(R.string.journal_empty_hint), action = null, onAction = {})
+                    EmptyState(R.drawable.ic_nav_journal, stringResource(R.string.journal_empty), stringResource(R.string.journal_empty_hint))
                 }
             }
         } else LazyColumn(
@@ -204,7 +197,19 @@ fun JournalScreen(
                     SectionHeader(
                         day.label,
                         Modifier.padding(top = if (index == 0) 0.dp else SectionGapAbove - GroupGap, bottom = SectionGapBelow - GroupGap),
-                        meta = pluralStringResource(R.plurals.note_count, day.notes.size, day.notes.size),
+                        meta = if (day.notes.isEmpty()) null else pluralStringResource(R.plurals.note_count, day.notes.size, day.notes.size),
+                    )
+                }
+                // Today's habits without a note (design 2026-12-24, 14), 8 dp above the notes.
+                val asking = state?.writeAbout.orEmpty()
+                if (index == 0 && asking.isNotEmpty()) item(key = "prompt") {
+                    InfoRow(
+                        R.drawable.ic_habit_pen,
+                        stringResource(R.string.journal_prompt_title),
+                        stringResource(R.string.journal_prompt_line, asking.size),
+                        Modifier.padding(bottom = CardGap - GroupGap),
+                        button = stringResource(R.string.journal_prompt_write),
+                        onButton = { asking.singleOrNull()?.let { onWriteAbout(it.habitId) } ?: run { writingAbout = true } },
                     )
                 }
                 // One group per day: 2 dp between its notes, big corners only on the outside.
@@ -245,6 +250,14 @@ fun JournalScreen(
             onDismiss = { pickingRange = false },
         )
     }
+    if (writingAbout && ui != null) {
+        WriteAboutSheet(
+            ui.writeAbout,
+            onPick = { id -> writingAbout = false; onWriteAbout(id) },
+            onNotToday = { writingAbout = false; viewModel.hidePrompt() },
+            onDismiss = { writingAbout = false },
+        )
+    }
     actionsFor?.let { note ->
         NoteActionsSheet(
             note,
@@ -275,80 +288,31 @@ fun JournalScreen(
     }
 }
 
-/**
- * Nothing to list (journal-empty.png): two note cards (the front one with [habit]'s tile, or the
- * note icon), what is missing and why, and with [action] a secondary button that brings every
- * note back.
- */
+/** Today's habits without a note, each opening New note; Not today puts the prompt away until tomorrow. */
 @Composable
-private fun EmptyJournal(habit: HabitFilterOption?, title: String, text: String, action: String?, onAction: () -> Unit) {
+private fun WriteAboutSheet(habits: List<WriteAboutUi>, onPick: (Long) -> Unit, onNotToday: () -> Unit, onDismiss: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    // About as wide as the mockup's text block, so lines break evenly on wide phones too.
-    Column(Modifier.widthIn(max = EmptyTextWidth).padding(horizontal = Space24), horizontalAlignment = Alignment.CenterHorizontally) {
-        EmptyNotesPicture(habit)
-        Text(title, style = AsusualType.title, color = colors.onSurface, textAlign = TextAlign.Center, modifier = Modifier.padding(top = Space32))
-        Text(text, style = AsusualType.supporting, color = colors.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = Space8))
-        if (action != null) {
-            AsusualButton(action, ButtonRole.Secondary, onClick = onAction, modifier = Modifier.padding(top = Space24))
-        }
-    }
-}
-
-/** The empty state's text column, at most this wide. */
-private val EmptyTextWidth = 300.dp
-
-/** The empty state picture: a front note card and a smaller faded one behind it, on the 4 dp grid. */
-private object EmptyArt {
-    val width = 200.dp
-    val height = 136.dp
-    val frontWidth = 156.dp
-    val frontHeight = 112.dp
-    val backWidth = 120.dp
-    val backHeight = 72.dp
-    /** The back card sits this much lower than the front one. */
-    val backDrop = Space8
-    val corner = Space16
-    val shadow = Space8
-    val tileSize = 24.dp
-    /** The grey lines that stand for text: 8 dp tall. */
-    val lineHeight = Space8
-    val nameLine = 60.dp
-    val backLines = listOf(28.dp, 36.dp, 24.dp)
-    val frontLines = listOf(84.dp, 108.dp, 64.dp)
-}
-
-/** Two tilted note cards: a faded one behind, and in front one with the habit's tile and text lines. */
-@Composable
-private fun EmptyNotesPicture(habit: HabitFilterOption?) {
-    val colors = MaterialTheme.colorScheme
-    val card = colors.surfaceContainerLowest
-    val line = colors.surfaceContainerHigh
-    Box(Modifier.size(width = EmptyArt.width, height = EmptyArt.height)) {
-        // Back card: faded, tilted the other way, peeking out on the left.
-        Column(
-            Modifier.align(Alignment.CenterStart).offset(y = EmptyArt.backDrop).rotate(-5f).alpha(0.6f)
-                .size(width = EmptyArt.backWidth, height = EmptyArt.backHeight).background(card, RoundedCornerShape(EmptyArt.corner)).padding(start = Space16, top = Space16),
-            verticalArrangement = Arrangement.spacedBy(Space8),
-        ) {
-            EmptyArt.backLines.forEach { Box(Modifier.size(width = it, height = EmptyArt.lineHeight).background(line, CircleShape)) }
-        }
-        // Front card.
-        Column(
-            Modifier.align(Alignment.CenterEnd).rotate(4f)
-                .shadow(EmptyArt.shadow, RoundedCornerShape(EmptyArt.corner), ambientColor = colors.onSurface.copy(alpha = 0.2f), spotColor = colors.onSurface.copy(alpha = 0.2f))
-                .size(EmptyArt.frontWidth, EmptyArt.frontHeight).background(card, RoundedCornerShape(EmptyArt.corner)).padding(Space12),
-            verticalArrangement = Arrangement.spacedBy(Space8),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val (soft, ink) = habit?.let { habitColors(it.hue).let { hc -> hc.soft to hc.ink } } ?: (colors.secondaryContainer to colors.onSecondaryContainer)
-                Box(Modifier.size(EmptyArt.tileSize).background(soft, ChipShape), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(habit?.icon ?: R.drawable.ic_sym_edit_note), contentDescription = null, tint = ink, modifier = Modifier.size(IconSizeTiny))
+    AsusualSheet(onDismissRequest = onDismiss) {
+        SheetHeader(stringResource(R.string.journal_write_about), stringResource(R.string.journal_write_about_sub))
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            habits.forEach { habit ->
+                val hc = habitColors(habit.hue)
+                TileRow(
+                    habit.icon, habit.name, habit.line,
+                    Modifier.clickable(role = Role.Button) { onPick(habit.habitId) },
+                    tile = hc.soft, ink = hc.ink,
+                    padding = PaddingValues(horizontal = SheetTitleInset, vertical = Space8),
+                ) {
+                    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(IconSizeSmall))
                 }
-                Box(Modifier.padding(start = Space8).size(width = EmptyArt.nameLine, height = EmptyArt.lineHeight).background(line, CircleShape))
             }
-            Spacer(Modifier.size(Space2))
-            EmptyArt.frontLines.forEach { Box(Modifier.size(width = it, height = EmptyArt.lineHeight).background(line, CircleShape)) }
         }
+        AsusualButton(
+            stringResource(R.string.journal_not_today),
+            ButtonRole.Secondary,
+            onClick = onNotToday,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = SheetSidePadding).padding(top = SheetActionGap).sheetBottomPadding(),
+        )
     }
 }
 

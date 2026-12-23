@@ -30,7 +30,7 @@ import app.sprout.habits.domain.SUGGESTIONS_MAX_LENGTH
 import app.sprout.habits.domain.TextEdit
 import app.sprout.habits.domain.insertEnding
 import app.sprout.habits.domain.insertPhrase
-import app.sprout.habits.domain.isScheduled
+import app.sprout.habits.domain.emptyIsSkip
 import app.sprout.habits.domain.replaceSentence
 import app.sprout.habits.domain.typedSentence
 import androidx.compose.foundation.rememberScrollState
@@ -96,7 +96,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -139,7 +138,7 @@ fun WriteNoteScreen(viewModel: WriteNoteViewModel, weekStart: DayOfWeek, writing
     // What the day's log says, for the placeholder and the Quick start chips. A past scheduled
     // day with nothing logged counts as Skip.
     val status: EntryStatus? = entry?.status ?: habit?.takeIf {
-        form.date.isBefore(LocalDate.now()) && isScheduled(it.daysMask, form.date)
+        form.date.isBefore(LocalDate.now()) && it.emptyIsSkip(form.date)
     }?.let { EntryStatus.SKIP }
 
     // The field keeps its own text and cursor and tells the view model; it takes the view model's

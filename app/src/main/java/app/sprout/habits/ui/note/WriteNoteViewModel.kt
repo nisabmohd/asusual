@@ -1,6 +1,7 @@
 package app.sprout.habits.ui.note
 
-import app.sprout.habits.domain.isScheduled
+import app.sprout.habits.domain.emptyIsSkip
+import app.sprout.habits.domain.isDue
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -106,7 +107,7 @@ class WriteNoteViewModel(
         val today = LocalDate.now().toEpochDay()
         val past = notes.filter { it.updatedAt >= clearedAt && it.text.isNotBlank() }.map { n ->
             val logged = status[n.habitId to n.date]
-            val missed = n.date < today && habitById[n.habitId]?.let { isScheduled(it.daysMask, LocalDate.ofEpochDay(n.date)) } == true
+            val missed = n.date < today && habitById[n.habitId]?.emptyIsSkip(LocalDate.ofEpochDay(n.date)) == true
             PastNote(n.id, n.habitId, n.date, n.text, logged ?: if (missed) EntryStatus.SKIP else null)
         }
         NoteSuggestionData(past, SentenceIndex(past))
@@ -170,7 +171,7 @@ class WriteNoteViewModel(
             .filter { it.habitId in active }
             .sortedByDescending { it.loggedAt ?: 0L }
         logged.firstOrNull { repository.getNote(it.habitId, day) == null }?.let { return it.habitId }
-        return (habits.firstOrNull { isScheduled(it.daysMask, date) } ?: habits.firstOrNull())?.id ?: 0L
+        return (habits.firstOrNull { it.isDue(date) } ?: habits.firstOrNull())?.id ?: 0L
     }
 
     fun setText(text: String) = _form.update { it.copy(text = text) }

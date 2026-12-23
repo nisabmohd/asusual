@@ -1,5 +1,7 @@
 package app.sprout.habits.ui.insights
 
+import app.sprout.habits.ui.components.Segments
+import app.sprout.habits.ui.components.EmptyState
 import app.sprout.habits.ui.components.ActionTileSize
 import app.sprout.habits.ui.components.GroupGap
 import app.sprout.habits.ui.components.GroupInnerCorner
@@ -37,8 +39,6 @@ import app.sprout.habits.ui.components.groupedShape
 import app.sprout.habits.ui.components.SectionGapBelow
 import app.sprout.habits.ui.components.SectionGapAbove
 import app.sprout.habits.ui.components.SectionHeader
-import app.sprout.habits.ui.components.tick
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -89,11 +89,7 @@ import app.sprout.habits.ui.components.DateRangeSheet
 import app.sprout.habits.ui.components.HabitFilterChip
 import app.sprout.habits.ui.components.FilterChipRow
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.key
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
@@ -115,10 +111,9 @@ import app.sprout.habits.ui.components.BarSegment
 import app.sprout.habits.ui.components.CappedFontScale
 import app.sprout.habits.ui.components.SegmentBar
 import app.sprout.habits.ui.theme.habitColors
-/** Weekly rhythm's bars (24 dp wide, a partial part at least 16 dp) and Habit breakdown's Score | Streak toggle (36 dp). */
+/** Weekly rhythm's bars (24 dp wide, a partial part at least 16 dp). */
 private val RhythmBarWidth = 24.dp
 private val RhythmPartialMin = Space16
-private val ToggleHeight = 36.dp
 
 @Composable
 fun InsightsScreen(viewModel: InsightsViewModel, weekStart: java.time.DayOfWeek, onOpenHabit: (Long) -> Unit) {
@@ -138,8 +133,9 @@ fun InsightsScreen(viewModel: InsightsViewModel, weekStart: java.time.DayOfWeek,
                 HeaderIconButton(R.drawable.ic_calendar, stringResource(R.string.change_date_range), active = !ui.thisWeek) { pickingRange = true }
                 HeaderIconButton(R.drawable.ic_filter, stringResource(R.string.filter_by_habit), active = ui.filter.isNotEmpty()) { filtering = true }
             }
-            // The range is always shown: "✓ This week" by default, or the picked range with its ✕.
-            FilterChipRow(Modifier.padding(top = HeaderChipsGap)) {
+            // The range is always shown: "✓ This week" by default, or the picked range with its ✕. Not
+            // before there is anything to filter.
+            if (ui.hasAnything || !ui.thisWeek || ui.filter.isNotEmpty()) FilterChipRow(Modifier.padding(top = HeaderChipsGap)) {
                 if (ui.thisWeek) {
                     DefaultRangeChip(ui.rangeLabel, stringResource(R.string.change_date_range)) { pickingRange = true }
                 } else {
@@ -161,6 +157,12 @@ fun InsightsScreen(viewModel: InsightsViewModel, weekStart: java.time.DayOfWeek,
                     )
                 }
             }
+        }
+        if (!ui.hasAnything) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                EmptyState(R.drawable.ic_nav_insights, stringResource(R.string.insights_none_title), stringResource(R.string.insights_none_text))
+            }
+            return@Column
         }
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
@@ -482,7 +484,9 @@ private fun HabitBreakdown(rates: List<HabitRateUi>, byStreak: Boolean, onSort: 
                         Text(r.name, style = AsusualType.cardTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         // "5 done · 1 partial", or "7 of 7 days" when nothing was partial. The streak has its own toggle.
                         Text(
-                            if (r.partialDays > 0) {
+                            if (byStreak) {
+                                pluralStringResource(if (r.weekly) R.plurals.best_weeks else R.plurals.best_days, r.bestStreak, r.bestStreak)
+                            } else if (r.partialDays > 0) {
                                 pluralStringResource(R.plurals.count_done, r.doneDays, r.doneDays) + " · " +
                                     pluralStringResource(R.plurals.count_partial, r.partialDays, r.partialDays)
                             } else {
@@ -494,12 +498,12 @@ private fun HabitBreakdown(rates: List<HabitRateUi>, byStreak: Boolean, onSort: 
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    // Today's partial ring: 44 dp, 4 dp stroke, round cap, from 12 o'clock, in the habit's
+                    // Today's partial ring: 40 dp, 4 dp stroke, round cap, from 12 o'clock, in the habit's
                     // solid colour on its mid tone. It shows the score, or sorted by streak the streak
                     // ("5d", filled to the streak's share of the range's scheduled days).
-                    val progress = if (byStreak) r.streak.toFloat() / r.scheduledDays.coerceAtLeast(1) else r.percent / 100f
-                    val ringText = if (byStreak) stringResource(R.string.insights_streak_short, r.streak) else stringResource(R.string.percent, r.percent)
-                    val ringDescription = if (byStreak) pluralStringResource(R.plurals.streak_days, r.streak, r.streak) else ringText
+                    val progress = if (byStreak) r.streak.toFloat() / r.streakMax.coerceAtLeast(1) else r.percent / 100f
+                    val ringText = if (byStreak) stringResource(if (r.weekly) R.string.streak_weeks_short else R.string.insights_streak_short, r.streak) else stringResource(R.string.percent, r.percent)
+                    val ringDescription = if (byStreak) pluralStringResource(if (r.weekly) R.plurals.streak_weeks else R.plurals.streak_days, r.streak, r.streak) else ringText
                     ProgressRing(progress, r.hue, ringText, description = ringDescription)
                 }
                 }
@@ -508,48 +512,12 @@ private fun HabitBreakdown(rates: List<HabitRateUi>, byStreak: Boolean, onSort: 
     }
 }
 
-/**
- * "Score | Streak": a small two-way toggle for the breakdown's order. A soft pill track with the
- * chosen half as a rounded thumb; both halves are as wide as the wider label.
- */
+/** "Score | Streak": the app's segmented control for the breakdown's order, as wide as its labels. */
 @Composable
-private fun SortToggle(byStreak: Boolean, onChange: (Boolean) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    CappedFontScale {
-        Row(
-            Modifier
-                .height(ToggleHeight)
-                .width(IntrinsicSize.Max)
-                .background(colors.surfaceContainerHigh, CircleShape)
-                .padding(Space4)
-                .selectableGroup(),
-        ) {
-            val haptics = LocalHapticFeedback.current
-            listOf(
-                false to stringResource(R.string.insights_sort_score),
-                true to stringResource(R.string.insights_sort_streak),
-            ).forEach { (value, label) ->
-                val selected = byStreak == value
-                val description = stringResource(if (value) R.string.insights_sort_by_streak else R.string.insights_sort_by_score)
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(if (selected) colors.surfaceContainerLowest else Color.Transparent)
-                        .selectable(selected = selected, role = Role.RadioButton) { if (!selected) haptics.tick(); onChange(value) }
-                        .semantics { contentDescription = description }
-                        .padding(horizontal = Space16),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        label,
-                        style = AsusualType.label,
-                        color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-                        softWrap = false,
-                    )
-                }
-            }
-        }
-    }
-}
+private fun SortToggle(byStreak: Boolean, onChange: (Boolean) -> Unit) = Segments(
+    listOf(false to stringResource(R.string.insights_sort_score), true to stringResource(R.string.insights_sort_streak)),
+    byStreak,
+    fill = false,
+    description = { stringResource(if (it) R.string.insights_sort_by_streak else R.string.insights_sort_by_score) },
+    onSelect = onChange,
+)

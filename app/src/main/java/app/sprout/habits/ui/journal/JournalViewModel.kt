@@ -1,5 +1,13 @@
 package app.sprout.habits.ui.journal
 
+import app.sprout.habits.data.Entry
+import app.sprout.habits.data.Habit
+import app.sprout.habits.domain.DayOutcome
+import app.sprout.habits.domain.history
+import app.sprout.habits.ui.today.todayLine
+import java.time.DayOfWeek
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -29,6 +37,10 @@ import kotlinx.coroutines.launch
 @Immutable
 data class JournalDayUi(val day: Long, val label: String, val notes: List<NoteCardUi>)
 
+/** A habit logged today without a note, for "Write about". */
+@Immutable
+data class WriteAboutUi(val habitId: Long, val name: String, val icon: Int, val hue: Float, val line: String)
+
 /** A range picked in the date sheet. The Journal has no preset ranges and opens on every note. */
 private data class DateRange(val from: LocalDate, val to: LocalDate)
 
@@ -46,6 +58,8 @@ data class JournalUi(
     val dateLabel: String,
     /** False when the journal has no notes at all, whatever the filters. */
     val hasNotes: Boolean,
+    /** "How did today go?" under Today's header: the habits it asks about; empty = no prompt. */
+    val writeAbout: List<WriteAboutUi> = emptyList(),
 )
 
 class JournalViewModel(
@@ -69,8 +83,8 @@ class JournalViewModel(
             repository.observeAllHabits(),
             repository.observeEntries(0, Long.MAX_VALUE),
             filterIds,
-            dates,
-        ) { notes, habits, entries, filter, date ->
+            combine(dates, settings.settings.map { it.journalPromptHiddenOn to it.weekStart }.distinctUntilChanged()) { d, prompt -> d to prompt },
+        ) { notes, habits, entries, filter, (date, prompt) ->
             val byId = habits.associateBy { it.id }
             val entryOf = entries.associateBy { it.habitId to it.date }
             val withNotes = notes.mapTo(HashSet()) { it.habitId }
@@ -83,9 +97,15 @@ class JournalViewModel(
                     val habit = byId[note.habitId] ?: return@mapNotNull null
                     NoteCardUi.of(note, habit, entryOf[note.habitId to note.date], today, strings)
                 }
+            // Not while a filter is on: then the list is about something else.
+            val writeAbout = if (r != null || filter.isNotEmpty() || prompt.first == today.toEpochDay()) emptyList()
+                else writeAbout(habits, entries, notes, today.toEpochDay(), prompt.second)
+            // Notes arrive newest day first, so grouping keeps that order.
+            val days = cards.groupBy { it.day }.map { (day, list) -> JournalDayUi(day, dayHeader(LocalDate.ofEpochDay(day), today, strings), list) }
             JournalUi(
-                // Notes arrive newest day first, so grouping keeps that order.
-                days = cards.groupBy { it.day }.map { (day, list) -> JournalDayUi(day, dayHeader(LocalDate.ofEpochDay(day), today, strings), list) },
+                // The prompt sits under Today's header, also when today has no note yet.
+                days = if (writeAbout.isEmpty() || days.any { it.day == today.toEpochDay() }) days
+                    else listOf(JournalDayUi(today.toEpochDay(), dayHeader(today, today, strings), emptyList())) + days,
                 filter = filter,
                 // Active habits, plus archived ones that still have notes.
                 options = habits.filter { !it.archived || it.id in withNotes }
@@ -94,10 +114,30 @@ class JournalViewModel(
                 to = r?.second,
                 dateLabel = date?.let { InsightsViewModel.chipRangeLabel(it.from, it.to, today) }.orEmpty(),
                 hasNotes = notes.isNotEmpty(),
+                writeAbout = writeAbout,
             )
         }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The habits done, partly done or skipped on [today] that have no note, in the user's order. */
+    private fun writeAbout(habits: List<Habit>, entries: List<Entry>, notes: List<Note>, today: Long, weekStart: DayOfWeek): List<WriteAboutUi> {
+        val noted = notes.filter { it.date == today }.mapTo(HashSet()) { it.habitId }
+        val logged = entries.filter { it.date == today }.mapTo(HashSet()) { it.habitId }
+        return habits.filter { !it.archived && it.id in logged && it.id !in noted }.mapNotNull { habit ->
+            val history = habit.history(entries.filter { it.habitId == habit.id }.associateBy { it.date }, weekStart)
+            val outcome = history.outcome(today, today)
+            // A limit isn't done or over until the day is.
+            if (outcome == DayOutcome.OPEN) return@mapNotNull null
+            val goal = if (history.weekly) history.week(today, today) else null
+            WriteAboutUi(habit.id, habit.name, HabitIcon.fromKey(habit.icon).drawable, habit.colorHue.toFloat(), todayLine(habit, history.entries[today], outcome, goal, strings))
+        }
+    }
+
+    /** "Not today": the prompt is back tomorrow. */
+    fun hidePrompt() {
+        viewModelScope.launch { settings.hideJournalPrompt(LocalDate.now().toEpochDay()) }
+    }
 
     fun setRange(from: LocalDate, to: LocalDate) {
         dates.value = DateRange(minOf(from, to), maxOf(from, to))
