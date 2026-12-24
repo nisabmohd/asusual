@@ -30,12 +30,9 @@
     <string name="note_written_at">written %1$s, %2$s</string>
     <string name="percent">%1$d%%</string>
     <string name="welcome_title">Small habits,\nkept honestly.</string>
-    <string name="welcome_body">Swipe to complete, log part of it, skip when life happens, and write about the days that didn\'t go to plan.</string>
-    <string name="welcome_feature_log">Swipe, hold or tap to log</string>
-    <string name="welcome_feature_journal">Journal linked to each habit</string>
-    <string name="welcome_feature_widget">Week at a glance on your home screen</string>
+    <string name="welcome_body">Swipe to complete, log part of it, skip when life happens.</string>
     <string name="welcome_start">Get started</string>
-    <string name="welcome_footer">Free and open source. Your data stays on this device.</string>
+    <string name="welcome_footer">Private. No ads. Open source.</string>
     <string name="journal_title">Journal</string>
     <string name="filter_by_date">Filter by date</string>
     <string name="journal_show_all">Show all notes</string>
@@ -102,8 +99,6 @@
     <string name="clear_entry_on">Clear the entry for %1$s on %2$s</string>
     <string name="less">Less</string>
     <string name="more">More</string>
-    <string name="unit_percent">%1$s · %2$d%%</string>
-    <string name="add_a_note">Add a note</string>
     <string name="log_amount">Log amount</string>
     <string name="open_habit">Open %1$s</string>
     <string name="mark_not_done">Mark %1$s not done</string>
@@ -119,6 +114,7 @@
     <string name="overall">Overall</string>
     <string name="previous_week">Previous week</string>
     <string name="next_week">Next week</string>
+    <string name="week_complete_past">%1$d%% complete that week</string>
     <string name="week_complete">%1$d%% complete this week</string>
     <string name="edit_day">Edit %1$s</string>
     <string name="mark_description">%1$s, %2$s: %3$s</string>
@@ -167,7 +163,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="dynamic_color">Dynamic color</string>
-    <string name="dynamic_color_desc">Colors from your wallpaper instead of the accent</string>
+    <string name="dynamic_color_desc">Match your wallpaper</string>
     <string name="font">Font</string>
     <string name="general">General</string>
     <string name="week_starts_on">Week starts on</string>
@@ -188,7 +184,7 @@
     <string name="read_failed">Couldn\'t read the file.</string>
     <string name="export_to_file">Export to file</string>
     <string name="import_from_file">Import from file</string>
-    <string name="import_desc">Replace current data with a backup</string>
+    <string name="import_desc">JSON replaces your data, CSV adds to it</string>
     <string name="backup_to_file">Backup to a file</string>
     <string name="drive_back_up_now">Back up now</string>
     <string name="drive_backing_up">Backing up…</string>
@@ -215,7 +211,7 @@
     <string name="drive_time_today">Today, %1$s</string>
     <string name="drive_time_yesterday">Yesterday, %1$s</string>
     <string name="drive_replace_title">Replace current data?</string>
-    <string name="drive_replace_text">This can\'t be undone. Export a file first if you want to keep it.</string>
+    <string name="drive_replace_text">You can undo this right after.</string>
     <string name="drive_restored_from">Restored backup from %1$s</string>
     <string name="drive_switch_account">Switch account</string>
     <string name="drive_disconnect">Disconnect</string>
@@ -270,7 +266,6 @@
     <string name="step_hint">Long-press a habit to log part of it. − / + and the slider move by the step: 1 page, 500 steps, 0.25 h.</string>
     <string name="days">Days</string>
     <string name="reminder">Reminder</string>
-    <string name="reminder_hint">On the days above · tap to change</string>
     <string name="exact_alarm_hint">Reminders can be up to 10 minutes late unless you allow exact alarms.</string>
     <string name="allow">Allow</string>
     <string name="notifications_off_hint">Notifications are off, so reminders won\'t show.</string>
@@ -279,7 +274,6 @@
     <string name="ask_note_desc">Opens a note when you skip, and reminds you at 9 PM if it\'s empty</string>
     <string name="show_widget">Show on home screen widget</string>
     <string name="show_widget_desc">Week view and Today widget</string>
-    <string name="reminder_time">Reminder time</string>
     <string name="pick_one_day">Pick at least one day</string>
     <string name="icon_group_health">Health</string>
     <string name="icon_group_fitness">Fitness</string>
@@ -484,27 +478,15 @@
         <item quantity="other">%1$d\u00A0left</item>
     </plurals>
 
-    <!-- Sample data a fresh install starts with (data/SampleData.kt) -->
-    <string name="sample_wake">Wake up at 7</string>
-    <string name="sample_read">Read</string>
-    <string name="sample_water">Drink water</string>
-    <string name="sample_no_sugar">No sugar</string>
-    <string name="sample_workout">Workout</string>
-    <string name="sample_vitamins">Vitamins</string>
-    <string name="sample_walk">Walk outside</string>
-    <string name="sample_journal">Evening journal</string>
-    <string name="sample_unit_pages">pages</string>
-    <string name="sample_unit_glasses">glasses</string>
-    <string name="sample_note_sugar_today">Office birthday cake. Had a small slice and stopped there.</string>
-    <string name="sample_note_read">Only 8 pages, fell asleep. Start before 10 PM.</string>
-    <string name="sample_note_workout">Legs day. Felt strong, added 5 kg on squats.</string>
-    <string name="sample_note_journal">Wrote a full page about the week. Calmer than I expected.</string>
-    <string name="sample_note_sugar">Long day, grabbed chocolate on the way home. I hadn\'t eaten lunch.</string>
-    <string name="sample_note_walk">Long walk by the lake after work. Phone stayed in my pocket.</string>
-    <string name="sample_note_water">Busy day, forgot the bottle at home.</string>
-    <string name="sample_card_title">Sample habits</string>
-    <string name="sample_card_body">Swipe or hold to try them</string>
-    <string name="sample_remove">Remove</string>
+    <!-- The habits Get started suggests (data/StarterHabits.kt) -->
+    <string name="starter_wake">Wake up at 7</string>
+    <string name="starter_read">Read</string>
+    <string name="starter_water">Drink water</string>
+    <string name="starter_workout">Workout</string>
+    <string name="starter_vitamins">Vitamins</string>
+    <string name="starter_journal">Evening journal</string>
+    <string name="starter_unit_pages">pages</string>
+    <string name="starter_unit_glasses">glasses</string>
     <!-- Insights, By habit: kept days out of the scheduled ones (the plural follows the second number), and the current streak. -->
     <plurals name="days_kept">
         <item quantity="one">%1$d of %2$d day</item>
@@ -529,7 +511,7 @@
     <string name="welcome_pick_body">Start small. You can change them or add more any time.</string>
     <string name="welcome_own_hint">Your own habit</string>
     <string name="welcome_own_add">Add this habit</string>
-    <string name="welcome_skip">Skip for now</string>
+    <string name="welcome_skip">Skip</string>
     <string name="welcome_continue">Continue</string>
     <string name="welcome_try_title">Try it on this card</string>
     <string name="welcome_try_body">Just practice: nothing here is saved. Every habit on Today works the same way.</string>
@@ -622,7 +604,6 @@
     <string name="json" translatable="false">JSON</string>
     <string name="export_json_desc">A backup you can import again</string>
     <string name="export_csv_desc">Opens in any spreadsheet</string>
-    <string name="import_short_desc">JSON backup</string>
     <string name="last_exported_today">Last exported today, %1$s</string>
     <string name="last_exported_yesterday">Last exported yesterday, %1$s</string>
     <string name="last_exported_date">Last exported %1$s</string>
@@ -639,7 +620,6 @@
     <string name="support_rate_line">Takes a few seconds</string>
     <string name="support_star_line">Helps others find Asusual</string>
     <string name="support_sponsor_line">Keeps it growing</string>
-    <string name="notify_snooze">Snooze</string>
     <string name="notify_snooze_minutes">Snooze %1$d min</string>
     <string name="notify_add_step">+%1$s</string>
     <string name="reminder_type_notification">Notification</string>
@@ -647,7 +627,6 @@
     <string name="reminder_type_alarm">Alarm</string>
     <string name="reminder_type_alarm_desc">Rings full screen until you act</string>
     <string name="set_reminder">Set reminder</string>
-    <string name="reminder_card_line">%1$s · on the days above · tap to change</string>
     <string name="reminder_card_off">Off · tap to set a time</string>
     <string name="reminder_card_hint">Tap the reminder to change its time and type.</string>
     <string name="alarm_slide">Slide to mark done</string>
@@ -671,12 +650,12 @@
     <string name="alarm_need_full_screen">Show alarms full screen</string>
     <string name="alarm_need_full_screen_desc">An alarm fills the screen, even when the phone is locked.</string>
     <string name="alarm_overlay">Show over other apps</string>
-    <string name="alarm_overlay_desc">Optional · lets an alarm open over other apps</string>
+    <string name="alarm_overlay_desc">Optional. Opens the alarm if your phone blocks it.</string>
     <string name="alarm_lock_screen">Lock screen &amp; pop-ups</string>
     <string name="alarm_lock_screen_desc">Turn both on in Asusual’s app info</string>
     <string name="alarm_battery">Battery</string>
     <string name="alarm_battery_desc">Set to “Don’t restrict” so alarms aren’t stopped</string>
-    <string name="alarm_use_notification">Use a notification instead</string>
+    <string name="alarm_use_notification">Use a notification</string>
     <string name="alarms_sound_section">Sound</string>
     <string name="alarm_sound">Alarm sound</string>
     <string name="alarm_vibrate">Vibrate</string>
@@ -690,18 +669,10 @@
     <string name="alarm_sound_playing">Playing</string>
     <string name="alarm_sound_choose">Choose from phone</string>
     <string name="alarm_sound_choose_desc">Any sound on your phone</string>
-    <string name="reminder_card_fix">Alarm · %1$s · tap to fix</string>
-    <string name="reminder_card_fix_notification">Notification · %1$s · tap to fix</string>
-    <string name="reminder_fix_notifications">notifications are off</string>
-    <string name="reminder_fix_exact">may ring late</string>
-    <string name="reminder_fix_full_screen">can’t ring full screen</string>
     <!-- 1.6.2: More → Reminders & alarms (design 2026-11-09) -->
     <string name="reminders_alarms">Reminders &amp; alarms</string>
     <string name="reminders_section">Reminders</string>
     <string name="allow_asusual_to">Allow Asusual to</string>
-    <string name="extra_phone_settings">Extra phone settings</string>
-    <string name="extra_phone_settings_desc">Only needed on some phones</string>
-    <string name="extra_phone_settings_text">Some phones stop alarms on their own. Android can’t tell us if these are on, so check them once.</string>
     <string name="notification_sound">Notification sound</string>
     <string name="notification_sound_desc">Change it in your phone’s settings</string>
     <string name="reminders_all_allowed">Notifications and alarms allowed</string>
@@ -731,26 +702,245 @@
     <string name="icon_scripture">Scripture</string>
     <!-- Ask first, then Undo (2026-11-11) -->
     <string name="action_clear">Clear</string>
-    <string name="action_remove">Remove</string>
     <string name="archive_habit_title">Archive %1$s?</string>
     <string name="archive_habit_text">It leaves Today, widgets and reminders. Its days and notes stay, and you can restore it from Manage habits.</string>
     <string name="habit_archived">%1$s archived</string>
     <string name="habit_restored">%1$s restored</string>
     <string name="habit_deleted">%1$s deleted</string>
-    <string name="sample_remove_title">Remove sample data?</string>
-    <string name="sample_remove_text">The sample habits are deleted with their days and notes. Your own habits stay.</string>
-    <string name="sample_data_removed">Sample data removed</string>
     <string name="clear_suggestions_title">Clear suggestion history?</string>
     <string name="clear_suggestions_text">Writing suggestions stop learning from the notes you’ve written so far. Your notes stay.</string>
     <string name="drive_disconnect_title">Disconnect Google Drive?</string>
     <string name="drive_disconnect_text">Automatic backups stop. Your backups stay in Drive.</string>
     <string name="about_open_source_line">No ads · no tracking · GPL v3</string>
     <string name="line_pair">%1$s · %2$s</string>
-    <string name="skipped_at">Skipped at %1$s</string>
-    <string name="amount_done">%1$s done</string>
     <string name="backups_export_hint">Not backed up yet · export a copy</string>
-    <string name="backups_connect_hint">Not backed up yet · connect Google Drive</string>
-    <string name="amount_to_go">%1$s to go</string>
-    <string name="done_yesterday">Done yesterday</string>
-    <string name="last_done_on">Last done %1$s</string>
+    <string name="backups_connect_hint">Google Drive not connected</string>
+    <!-- Flexible goals, pause, timer, limits, share and Health Connect (design 2026-12-24). -->
+    <string name="today_lower">today</string>
+    <string name="this_week_lower">this week</string>
+    <string name="add_habit">Add habit</string>
+    <string name="pick_days">Pick days</string>
+    <string name="any_days">Any days</string>
+    <string name="fewer_days">Fewer days</string>
+    <string name="more_days">More days</string>
+    <string name="week_progress">%1$d of %2$d this week</string>
+    <string name="week_ratio">%1$d of %2$d</string>
+    <string name="week_extra">%1$s · %2$d extra</string>
+    <string name="done_for_this_week">Done for this week</string>
+    <string name="week_streak">week streak</string>
+    <string name="streak_weeks_short">%1$dw</string>
+    <string name="every_day_lower">every day</string>
+    <string name="weekdays_lower">weekdays</string>
+    <string name="weekends_lower">weekends</string>
+    <string name="legend_free">Free</string>
+    <string name="mark_free_lower">free day</string>
+    <string name="mark_paused_lower">paused</string>
+    <string name="mark_before_start_lower">before the start</string>
+    <string name="since_date">Since %1$s</string>
+    <string name="log_before_start">Tap a day before the start to log it</string>
+    <string name="pause">Pause</string>
+    <string name="pause_desc">Holiday or illness. Your streak stays safe.</string>
+    <string name="pause_title">Pause %1$s</string>
+    <string name="pause_text">No reminders. Paused days don’t count.</string>
+    <string name="pause_3_days">For 3 days</string>
+    <string name="pause_week">For a week</string>
+    <string name="pause_2_weeks">For 2 weeks</string>
+    <string name="pause_until_resume">Until I resume</string>
+    <string name="pause_until_resume_desc">Resume it from the habit</string>
+    <string name="pause_pick_date">Pick a date</string>
+    <string name="pause_pick_date_desc">Opens the calendar</string>
+    <string name="back_on">Back on %1$s</string>
+    <string name="habit_paused_until">%1$s paused until %2$s</string>
+    <string name="habit_paused">%1$s paused</string>
+    <string name="habit_resumed">%1$s resumed</string>
+    <string name="paused">Paused</string>
+    <string name="paused_until">Paused until %1$s</string>
+    <string name="paused_desc">Paused days don’t count</string>
+    <string name="resume">Resume</string>
+    <string name="everything_paused">Everything is paused</string>
+    <string name="everything_paused_until">Enjoy the break. Your habits come back on %1$s, or resume one from Habits.</string>
+    <string name="everything_paused_open">Enjoy the break. Resume a habit from Habits when you’re ready.</string>
+    <string name="timer">Timer</string>
+    <string name="timer_line">Timer · %1$s of %2$s</string>
+    <string name="timer_running">running</string>
+    <string name="timer_goal_reached">goal reached</string>
+    <string name="timer_stop">Stop</string>
+    <string name="timer_stop_for">Stop the timer for %1$s</string>
+    <string name="timer_of">of %1$s</string>
+    <string name="channel_timer">Timer</string>
+    <string name="channel_timer_desc">Shows the running timer, without a sound</string>
+    <string name="add_time">Add time</string>
+    <string name="change_time">Change %1$s</string>
+    <string name="remove_time">Remove %1$s</string>
+    <string name="reminder_hint_several">Tap a time to change it. Later ones skip if it’s done.</string>
+    <string name="limit_hint">The ring fills towards the limit. At or under it is done.</string>
+    <string name="limit_goal">At most %1$s</string>
+    <string name="limit_nothing">Nothing yet · at most %1$s</string>
+    <string name="limit_progress">%1$s of at most %2$s</string>
+    <string name="limit_over">%1$s · at most %2$s</string>
+    <string name="limit_left">%1$s left</string>
+    <string name="limit_over_by">%1$s over</string>
+    <string name="limit_note_hint">How’s it going?</string>
+    <string name="part_morning">Morning</string>
+    <string name="part_afternoon">Afternoon</string>
+    <string name="part_evening">Evening</string>
+    <string name="part_any_time">Any time</string>
+    <string name="share_habit">Share %1$s</string>
+    <string name="health_fill">Fill in from Health Connect</string>
+    <string name="health_sub">Asusual only reads what you pick here.</string>
+    <string name="health_reads_only">%1$s · reads only</string>
+    <string name="health_manual_wins">What you log by hand always wins.</string>
+    <string name="health_steps">Steps</string>
+    <string name="health_steps_desc">From your phone or watch</string>
+    <string name="health_sleep">Sleep</string>
+    <string name="health_sleep_desc">Hours asleep last night</string>
+    <string name="health_exercise">Exercise</string>
+    <string name="health_exercise_desc">Minutes of any workout</string>
+    <string name="health_off">Off</string>
+    <string name="health_off_desc">Log it yourself</string>
+    <string name="health_allow_steps">Allow steps in Health Connect</string>
+    <string name="health_allow_sleep">Allow sleep in Health Connect</string>
+    <string name="health_allow_exercise">Allow exercise in Health Connect</string>
+    <string name="health_from">From Health Connect</string>
+    <string name="today_none_title">Nothing here yet</string>
+    <string name="today_none_text">Add a habit and it shows up here every day it’s due.</string>
+    <string name="habits_none_title">No habits yet</string>
+    <string name="habits_none_text">Start with one small thing you want to do most days.</string>
+    <string name="insights_none_title">Not enough to show yet</string>
+    <string name="insights_none_text">Log a few days and your patterns appear here.</string>
+    <string name="on_this_phone">On this phone</string>
+    <string name="on_this_phone_meta">Some phones need these</string>
+    <string name="alarm_setup_text">Turn these on so alarms ring on time, even when the phone is locked.</string>
+    <string name="alarm_sound_hint">Tap one to hear it.</string>
+    <string name="alarm_in_call">Ringing softly while you’re on a call</string>
+    <string name="alarm_need_notifications_short">Shows the reminder and its buttons</string>
+    <string name="alarm_need_exact_short">So Android doesn’t ring them late</string>
+    <string name="alarm_need_full_screen_short">Fills the screen, even when locked</string>
+    <string name="alarm_battery_short">Set to “Don’t restrict”</string>
+    <plurals name="week_must_do">
+        <item quantity="one">%1$d to go, %2$d day left</item>
+        <item quantity="other">%1$d to go, %2$d days left</item>
+    </plurals>
+    <plurals name="any_days_unit">
+        <item quantity="one">day a week</item>
+        <item quantity="other">days a week</item>
+    </plurals>
+    <plurals name="any_days_hint">
+        <item quantity="one">Any %1$d day you like, %2$s to %3$s.</item>
+        <item quantity="other">Any %1$d days you like, %2$s to %3$s.</item>
+    </plurals>
+    <plurals name="until_done">
+        <item quantity="one">until you’ve done %1$d</item>
+        <item quantity="other">until you’ve done %1$d</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="one">%1$d-week streak</item>
+        <item quantity="other">%1$d-week streak</item>
+    </plurals>
+    <plurals name="best_streak_weeks">
+        <item quantity="one">Best streak · %1$d week</item>
+        <item quantity="other">Best streak · %1$d weeks</item>
+    </plurals>
+    <plurals name="week_count">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="best_days">
+        <item quantity="one">Best %1$d day</item>
+        <item quantity="other">Best %1$d days</item>
+    </plurals>
+    <plurals name="best_weeks">
+        <item quantity="one">Best %1$d week</item>
+        <item quantity="other">Best %1$d weeks</item>
+    </plurals>
+    <plurals name="heatmap_weeks">
+        <item quantity="one">%1$s: %2$d-week streak, best %3$d, last %4$d weeks</item>
+        <item quantity="other">%1$s: %2$d-week streak, best %3$d, last %4$d weeks</item>
+    </plurals>
+    <!-- Connected apps, How to use, the Journal's prompt and Today's lines (design 2026-12-24, 13 to 15). -->
+    <string name="connected_apps">Connected apps</string>
+    <string name="google_drive">Google Drive</string>
+    <string name="health_connect">Health Connect</string>
+    <string name="connected_backups">Backups · %1$s</string>
+    <string name="not_connected">Not connected</string>
+    <string name="connected_health_unused">Connected, no habit uses it yet</string>
+    <string name="health_steps_lower">steps</string>
+    <string name="health_sleep_lower">sleep</string>
+    <string name="health_exercise_lower">exercise</string>
+    <string name="welcome_apps_drive">Back up every day</string>
+    <string name="welcome_apps_health">Fills in steps and sleep</string>
+    <string name="action_connect">Connect</string>
+    <string name="connected">Connected</string>
+    <string name="how_to_use_asusual">How to use Asusual</string>
+    <string name="how_to_line">Swipe, hold, notes and more</string>
+    <string name="how_to">How to use</string>
+    <string name="how_on_today">On Today</string>
+    <string name="how_tap_desc">Done in one tap. Tap again to undo.</string>
+    <string name="how_hold_desc">Log part of it, like 15 of 20 pages</string>
+    <string name="how_note_desc">Hold the card and write how it went</string>
+    <string name="path_two">%1$s › %2$s</string>
+    <string name="how_past">Fix a past day</string>
+    <string name="how_past_desc">Tap any day in %1$s</string>
+    <string name="how_reminders">More than one reminder</string>
+    <string name="how_reminders_desc">%1$s under the habit’s reminder</string>
+    <string name="how_break">Take a break</string>
+    <string name="how_break_desc">%1$s. Your streak stays safe.</string>
+    <string name="how_your_data">Your data</string>
+    <string name="how_back_up">Back up</string>
+    <string name="how_back_up_desc">%1$s, to Google Drive</string>
+    <string name="how_back_up_file_desc">%1$s, to a file</string>
+    <string name="how_health_desc">Turn it on in a Measure habit</string>
+    <string name="journal_prompt_title">How did today go?</string>
+    <string name="journal_prompt_line">%1$d marked, no note yet</string>
+    <string name="journal_prompt_write">Write</string>
+    <string name="journal_write_about">Write about</string>
+    <string name="journal_write_about_sub">Marked today, no note yet</string>
+    <string name="journal_not_today">Not today</string>
+    <string name="duration_h_min">%1$s %2$s %3$d min</string>
+    <string name="duration_min">%1$d min</string>
+    <plurals name="connected_health_reads">
+        <item quantity="one">Reads %1$s for %2$d habit</item>
+        <item quantity="other">Reads %1$s for %2$d habits</item>
+    </plurals>
+
+    <!-- 2.0.0: extras, limits, CSV import (design 2026-12-24) -->
+    <string name="count_it_as">Count it as</string>
+    <string name="count_it_as_text">You can change this any time.</string>
+    <string name="limit">Limit</string>
+    <string name="count_target_desc">At least this much, like 20 pages</string>
+    <string name="count_limit_desc">At most this much, like 2 cups</string>
+    <string name="extras_title">Back up, steps and alarms</string>
+    <string name="extras_title_steps">Steps and alarms</string>
+    <string name="extras_title_backup">Back up and alarms</string>
+    <string name="extras_line">All optional. Turn on what helps, whenever you like.</string>
+    <string name="extras_sheet_text">Turn on what helps. Nothing here is needed.</string>
+    <string name="extras_not_now">Not now</string>
+    <string name="extras_set_up">Set up</string>
+    <string name="extras_all_set">All set</string>
+    <string name="extras_alarms">Alarms</string>
+    <string name="extras_alarms_line">On time, even when locked</string>
+    <string name="extras_later">You can find these later in More.</string>
+    <string name="ai_instructions">Copy instructions for AI</string>
+    <string name="ai_instructions_short">Copy instructions</string>
+    <string name="ai_instructions_desc">Paste into any AI chat with your old data</string>
+    <string name="ai_instructions_copied">Copied. What you paste goes to that AI’s company.</string>
+    <string name="csv_counts">%1$s and %2$s</string>
+    <string name="csv_add_title">Add %1$s?</string>
+    <string name="csv_add_text">From %1$s. Days you’ve already logged, and their notes, stay as they are.</string>
+    <string name="csv_added">Added %1$s</string>
+    <string name="csv_nothing_new">Everything in this file is already here</string>
+    <string name="csv_unreadable_title">Couldn’t read this file</string>
+    <string name="csv_unreadable_text">Asusual reads CSV with date, habit and status columns, like 2026-11-15, Read, done. Status is done, partial or skip.</string>
+    <string name="action_add">Add</string>
+    <string name="action_ok">OK</string>
+    <!-- Goes to an AI, which reads the column names in English. -->
+    <string name="ai_instructions_text" translatable="false">Turn my habit tracking data below into a CSV file for the Asusual app.\n\nThe first line must be exactly:\ndate,habit,status,amount,target,unit,note\n\nThen one line per habit per day:\n- date: YYYY-MM-DD\n- habit: the habit\'s name, always spelled the same way\n- status: done, partial or skip\n- amount, target, unit: only for habits I measure, like 15,20,pages. Leave them empty otherwise.\n- note: what I wrote about that day, or empty. Put it in double quotes if it has a comma, and double any quote inside it.\n\nLeave out days that aren\'t in my data. Don\'t guess or make anything up.\nReply with the CSV in one code block, so I can save it as a .csv file. After it, list any lines you couldn\'t read.\n\nMy data:\n</string>
+    <plurals name="csv_day_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="csv_rows_failed">
+        <item quantity="one">%1$d row couldn’t be read</item>
+        <item quantity="other">%1$d rows couldn’t be read</item>
+    </plurals>
 </resources>
