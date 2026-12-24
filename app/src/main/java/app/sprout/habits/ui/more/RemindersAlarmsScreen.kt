@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.sprout.habits.R
 import app.sprout.habits.data.Settings
 import app.sprout.habits.data.SettingsRepository
@@ -32,8 +31,7 @@ import app.sprout.habits.notify.AlarmNeed
 import app.sprout.habits.notify.Notifications
 import app.sprout.habits.ui.alarm.AlarmSetupState
 import app.sprout.habits.ui.alarm.CardRowPadding
-import app.sprout.habits.ui.alarm.ExtraPhoneSettingsRow
-import app.sprout.habits.ui.alarm.ExtraPhoneSettingsSheet
+import app.sprout.habits.ui.alarm.phoneRows
 import app.sprout.habits.ui.alarm.SetupLinkRow
 import app.sprout.habits.ui.alarm.permissionRows
 import app.sprout.habits.ui.alarm.rememberAlarmSetup
@@ -43,8 +41,8 @@ import kotlinx.coroutines.launch
 
 /**
  * More → Reminders & alarms (more-reminders-alarms-screen.png), built like Backup & restore:
- * Reminders (Default reminder), Allow Asusual to (the switches with the real state, then Extra
- * phone settings) and Sound (Alarm sound, Vibrate, Notification sound ↗).
+ * Reminders (Default reminder), Allow Asusual to (the switches with the real state), On this phone
+ * (what some phone makers add) and Sound (Alarm sound, Vibrate, Notification sound ↗).
  * No status card: the switches show the state.
  */
 @Composable
@@ -54,7 +52,6 @@ fun RemindersAlarmsScreen(settings: Settings, repository: SettingsRepository, on
     val state = rememberAlarmSetup()
     var pickingSound by remember { mutableStateOf(false) }
     var pickingReminder by remember { mutableStateOf(false) }
-    var extra by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         TopBar(stringResource(R.string.reminders_alarms), onBack)
@@ -72,8 +69,10 @@ fun RemindersAlarmsScreen(settings: Settings, repository: SettingsRepository, on
             }
 
             SectionLabel(stringResource(R.string.allow_asusual_to))
-            val allow = permissionRows(state, CardRowPadding) + listOf(@Composable { ExtraPhoneSettingsRow(CardRowPadding) { extra = true } })
-            SettingsGroup(*allow.asCardRows())
+            SettingsGroup(*permissionRows(state, CardRowPadding).asCardRows())
+
+            SectionLabel(stringResource(R.string.on_this_phone), meta = stringResource(R.string.on_this_phone_meta))
+            SettingsGroup(*phoneRows(state, CardRowPadding).asCardRows())
 
             SectionLabel(stringResource(R.string.alarms_sound_section))
             SettingsGroup(
@@ -109,7 +108,6 @@ fun RemindersAlarmsScreen(settings: Settings, repository: SettingsRepository, on
             onDismiss = { pickingSound = false },
         )
     }
-    if (extra) ExtraPhoneSettingsSheet(state, onDismiss = { extra = false })
 }
 
 private fun List<@Composable () -> Unit>.asCardRows(): Array<@Composable ColumnScope.() -> Unit> =
