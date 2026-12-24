@@ -1,7 +1,9 @@
 package app.sprout.habits.ui.components
 
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -54,7 +56,11 @@ fun <T> Segments(
                         inactiveContainerColor = Color.Transparent,
                     ),
                     icon = { if (on) Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(IconSizeTiny)) },
-                ) { Text(label, style = AsusualType.label, maxLines = 1) }
+                ) {
+                    // As wide as its labels: the whole label's width. The row asks for the least a label
+                    // can do with, which for Japanese is one character ("スコア" was cut to "スコ").
+                    Text(label, if (fill) Modifier else Modifier.width(IntrinsicSize.Max), style = AsusualType.label, maxLines = 1)
+                }
             }
         }
     }

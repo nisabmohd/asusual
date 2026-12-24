@@ -1,9 +1,12 @@
 package app.sprout.habits.ui
 
+import androidx.compose.ui.graphics.Color
 import app.sprout.habits.data.Settings
 import app.sprout.habits.notify.RunningTimer
 import app.sprout.habits.ui.theme.ThemeSettings
 import app.sprout.habits.ui.theme.currentAccent
+import app.sprout.habits.ui.theme.inkOnContainerTile
+import app.sprout.habits.ui.theme.seedColorScheme
 import app.sprout.habits.ui.today.showsExtras
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -23,6 +26,16 @@ class ThemeAndTimerTest {
         assertEquals(12f, currentAccent(38f), 0f)
         assertEquals(345f, currentAccent(330f), 0f)
         assertEquals(345f, currentAccent(150f), 0f)
+    }
+
+    @Test fun inkOnATileInAContainerCardCanAlwaysBeRead() {
+        // The app's own accents keep the container's ink, light and dark.
+        listOf(155f, 192f, 215f, 275f, 345f, 12f).forEach { hue ->
+            listOf(false, true).forEach { dark -> seedColorScheme(hue, dark).let { assertEquals(it.onPrimaryContainer, it.inkOnContainerTile) } }
+        }
+        // A phone's dynamic dark colours: a bright container with near-black ink over dark cards.
+        val phone = seedColorScheme(215f, dark = true).copy(primaryContainer = Color(0xFF7591CF), onPrimaryContainer = Color(0xFF00102B))
+        assertEquals(phone.onSurface, phone.inkOnContainerTile)
     }
 
     @Test fun theTimerEndsAtTheMidnightAfterItsDay() {

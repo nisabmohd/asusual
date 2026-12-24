@@ -10,7 +10,7 @@ description: Build Asusual and check every feature on the emulator with the smok
    JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:testPlayDebugUnitTest :app:assemblePlayDebug
    ```
 2. Make sure an emulator or phone is connected (`adb devices`). If none: `~/Library/Android/sdk/emulator/emulator -avd Medium_Phone_API_36.1` in the background, then `adb wait-for-device`.
-3. Run the smoke suite. It uninstalls, installs a fresh debug build (since 2.0.0 that is empty: `.SampleDataActivity` fills it, and the suite still has to learn that, see `TODO.md`), and runs one check per feature:
+3. Run the smoke suite. It uninstalls, installs a fresh debug build (empty since 2.0.0; the suite walks Get started, then fills it with `.SampleDataActivity`), and runs one check per feature, then the user journeys in `tools/verify/flows.py`:
    ```sh
    python3 tools/verify/smoke.py            # everything
    python3 tools/verify/smoke.py today      # only checks whose name contains "today"
@@ -18,6 +18,9 @@ description: Build Asusual and check every feature on the emulator with the smok
    ```
 4. For a failure, look at the screen before guessing: `adb exec-out screencap -p > /tmp/s.png` and read it, or list labels with `python3 -c "import sys; sys.path.insert(0,'tools/verify'); import device as d; print([n.label for n in d.dump() if n.label])"`.
 5. For UI changes also check dark mode (`adb shell cmd uimode night yes`) and the largest text (`adb shell settings put system font_scale 2.0`, plus More → Text size → Largest). Reset both afterwards.
+
+## Component tests
+`./gradlew :app:connectedFossDebugAndroidTest` on a test emulator (`ANDROID_SERIAL`), on Android 8 and 15. Whole screens are in `app/src/androidTest/.../ui/screens`: extend `ScreenTest`, which gives an empty in-memory database, real settings, the timer and Undo, and a week in which today is always the fourth day. Pass it `StandardTestDispatcher()` for a screen that swaps its whole content while data comes in (`JournalScreenTest`); the default redraws at once. `HealthDataTest` (Android 14+) allows Health Connect on its real screen, writes records and reads them back; the write permissions are only in `src/debug/AndroidManifest.xml`. `MigrationTest` takes a version 5 database to 6.
 
 ## Groups added in 1.5.0
 `alarm_` and `notification_buttons` (1.6.0: need a rootable emulator such as Sprout_API_35 for sqlite3; skipped elsewhere; run with animations off), `widget` and `launcher` (they clear the launcher's home screen; test emulator only; the midnight check needs `adb root`), `drive` (uses the debug `DriveStateActivity`; toggles airplane mode), `link` (asusual:// links and the launcher shortcuts). Run one group with `python3 tools/verify/smoke.py drive`.

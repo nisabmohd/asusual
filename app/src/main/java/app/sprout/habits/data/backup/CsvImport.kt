@@ -46,7 +46,8 @@ class CsvImport(
             today: LocalDate = LocalDate.now(),
             zone: ZoneId = ZoneId.systemDefault(),
         ): CsvImport? {
-            val rows = rows(text)
+            // Without the mark Windows programs put first: a quote after it wouldn't open a quoted field.
+            val rows = rows(text.removePrefix("\uFEFF"))
             val headerAt = rows.indexOfFirst { row -> row.map(::key).containsAll(REQUIRED) }
             if (headerAt < 0) return null
             val header = rows[headerAt].map(::key)

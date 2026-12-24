@@ -74,7 +74,7 @@ Every sheet is `AsusualSheet` and is built from the same pieces, in `ui/componen
 | Habit chip (Filter by habit sheet) | 40dp tall, 12dp corners, the 28dp tile (8dp corners, 16dp icon) centred 6dp from the left, 12dp right, chips 8dp apart both ways (`HabitChip*` in `HabitFilterSheet.kt`) |
 | Empty state (every screen) | 96dp tile, 28dp corners, 44dp icon; 24dp to the title, 8dp to the line, 24dp to the button; 52dp at the sides; centred (`EmptyState`, `Empty*`) |
 | Days a week stepper | − and + are 48dp header buttons, 4dp in; the number (`titleNumber`) 8dp before "days a week" (`body`) (`TimesPerWeek` in `EditHabitScreen.kt`) |
-| Reminder times row | 32dp chips in 48dp touch rows, 8dp apart, 16dp at the sides and 8dp above and below |
+| Reminder times row (every time, the first one included) | 32dp chips in 48dp touch rows, 8dp apart, 16dp at the sides and 8dp above and below |
 | Icon tile row (How to use, the extras sheet, Write about, About's connected apps) | 40dp tile with a 20dp icon, 12dp to the text, at least 68dp tall (`TileRow`); a 40dp pill on the right in a 48dp touch target |
 | Timer pill | 40dp like Undo's, tinted while it runs; the running bar is 16dp tall (`TimerBarHeight`) |
 | Week done check (Done for this week) | 16dp circle, 12dp check, 6dp before the text |

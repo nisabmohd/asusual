@@ -28,6 +28,8 @@ App palette `seedColorScheme(h, dark)` in `ui/theme/Color.kt`. Green has fixed b
 | error | #B82832 | #F9949B | | |
 | errorContainer | #FCD9DB | #62282C | | |
 
+A small card-coloured tile or button on a primaryContainer card uses `ColorScheme.inkOnContainerTile`: onPrimaryContainer, or onSurface when the contrast is under 4.5 (some phones' dynamic colours in dark).
+
 Dark is the "lifted" set: cards are lighter than the page. A Done card is filled with the habit's `soft` in light and `mid` in dark (`HabitColors.done`).
 
 Colours that can't follow the accent (`res/values*/colors.xml`):

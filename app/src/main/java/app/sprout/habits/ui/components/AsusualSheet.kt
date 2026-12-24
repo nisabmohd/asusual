@@ -18,6 +18,9 @@ import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space4
 import app.sprout.habits.ui.theme.Space8
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -38,7 +41,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
 import app.sprout.habits.ui.theme.AsusualType
@@ -198,7 +200,10 @@ val SheetActionGap = 20.dp
 val SheetBottomGap = 16.dp
 
 /** The bottom of every sheet: [SheetBottomGap] above the gesture bar or the 3-button bar. */
-fun Modifier.sheetBottomPadding(): Modifier = this.padding(bottom = SheetBottomGap).navigationBarsPadding()
+@Composable
+fun Modifier.sheetBottomPadding(): Modifier =
+    // Only below: sideways the sheet is centred and doesn't reach the system's bar at the side.
+    this.padding(bottom = SheetBottomGap).windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
 
 /**
  * Every sheet's header: the left-aligned title (`title`, 22 sp) and an optional muted line under

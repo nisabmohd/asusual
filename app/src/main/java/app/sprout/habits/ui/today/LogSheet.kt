@@ -113,7 +113,8 @@ fun LogSheet(
     LaunchedEffect(sheet.habitId, sheet.day) {
         if (sheet.focusNote) {
             delay(300)
-            noteFocus.requestFocus()
+            // On a very slow phone the field may not be there yet; then a tap on it does the same.
+            runCatching { noteFocus.requestFocus() }
         }
     }
 

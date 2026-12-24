@@ -376,8 +376,14 @@ internal fun PickStep(suggestions: List<Habit>, picked: MutableList<Int>, own: M
     }
     if (adding) {
         OwnHabitSheet(ownHabit("", own.size), onAdd = { name ->
-            if (name !in own) own.add(name)
-            ownOff.remove(name)
+            // A name that is already in the list ticks that one, instead of a second habit called the same.
+            val suggested = suggestions.indexOfFirst { it.name.equals(name, ignoreCase = true) }
+            val same = own.firstOrNull { it.equals(name, ignoreCase = true) }
+            when {
+                suggested >= 0 -> if (suggested !in picked) picked.add(suggested)
+                same != null -> ownOff.remove(same)
+                else -> own.add(name)
+            }
             adding = false
         }, onDismiss = { adding = false })
     }

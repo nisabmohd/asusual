@@ -161,7 +161,8 @@ class WriteNoteViewModel(
     /**
      * The habit a new note starts on when none was chosen (Add note on Today and in the Journal):
      * the one logged last on [date] (Done, Partial or Skip) that has no note yet, else the first
-     * habit due that day.
+     * habit due that day without a note, else any habit without one. Only when every habit has its
+     * note does it open one that is written, the first due.
      */
     private suspend fun suggestedHabit(date: LocalDate): Long {
         val day = date.toEpochDay()
@@ -170,8 +171,11 @@ class WriteNoteViewModel(
         val logged = repository.observeEntries(day, day).first()
             .filter { it.habitId in active }
             .sortedByDescending { it.loggedAt ?: 0L }
-        logged.firstOrNull { repository.getNote(it.habitId, day) == null }?.let { return it.habitId }
-        return (habits.firstOrNull { it.isDue(date) } ?: habits.firstOrNull())?.id ?: 0L
+        val noted = repository.observeNotes().first().filter { it.date == day }.map { it.habitId }.toSet()
+        logged.firstOrNull { it.habitId !in noted }?.let { return it.habitId }
+        // Due habits first, both in the user's order.
+        val inOrder = habits.sortedByDescending { it.isDue(date) }
+        return (inOrder.firstOrNull { it.id !in noted } ?: inOrder.firstOrNull())?.id ?: 0L
     }
 
     fun setText(text: String) = _form.update { it.copy(text = text) }

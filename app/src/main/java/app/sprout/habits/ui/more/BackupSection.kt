@@ -1,5 +1,9 @@
 package app.sprout.habits.ui.more
 
+import kotlinx.coroutines.delay
+import app.sprout.habits.ui.components.confirm
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.ClipData
@@ -51,12 +55,25 @@ class FileBackupActions(
     val copyInstructions: () -> Unit,
 )
 
+/** How long the check stays after copying the instructions. */
+private const val COPIED_MS = 2_000L
+
 /** The two import rows, the same in every build. */
 internal fun importRows(files: FileBackupActions): Array<@Composable ColumnScope.() -> Unit> = arrayOf(
     { SettingsRow(stringResource(R.string.import_from_file), stringResource(R.string.import_desc), onClick = files.import) { Chevron() } },
     {
-        SettingsRow(stringResource(R.string.ai_instructions), stringResource(R.string.ai_instructions_desc), onClick = files.copyInstructions) {
-            Icon(painterResource(R.drawable.ic_copy), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
+        // A check in place of the copy icon for a moment, so it is clear the tap worked.
+        var copies by remember { mutableIntStateOf(0) }
+        var copied by remember { mutableStateOf(false) }
+        LaunchedEffect(copies) {
+            if (copies == 0) return@LaunchedEffect
+            copied = true
+            delay(COPIED_MS)
+            copied = false
+        }
+        val haptics = LocalHapticFeedback.current
+        SettingsRow(stringResource(R.string.ai_instructions), stringResource(R.string.ai_instructions_desc), onClick = { haptics.confirm(); copies++; files.copyInstructions() }) {
+            Icon(painterResource(if (copied) R.drawable.ic_check else R.drawable.ic_copy), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
         }
     },
 )

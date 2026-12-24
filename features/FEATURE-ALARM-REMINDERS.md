@@ -6,7 +6,8 @@ Designs: `design/alarm-1-new-habit-reminder.png`, `design/alarm-2-reminder-sheet
 
 ## 1. New habit / Edit habit: Reminder card
 - The Reminder section has one card: a habit tile with an alarm icon, the time ("6:30 AM", 16sp SemiBold), a subtitle, and the on/off switch.
-- Subtitle: "<Notification|Alarm> · on the days above · tap to change".
+- Subtitle: "<Notification|Alarm> · every day" (or its days, or "until you've done 3"; off: "Off · tap to set a time").
+- While it is on, every time is a chip under the card, the first one included, with + Add time (5 in all). ✕ on the only one turns the reminder off (2.0.0).
 - Tapping the card (not the switch) opens the reminder sheet. The switch turns the reminder on or off.
 - When the reminder is off, the subtitle is "Off · tap to set a time".
 

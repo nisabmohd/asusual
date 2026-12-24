@@ -8,7 +8,7 @@ New:
 - **Log earlier days.** Tap a day before a habit's start, in Habits → Week or on its calendar, and the habit starts from that day.
 - **Pause.** Edit habit → Pause, for a few days, until a date or until you resume it. Paused days don't count, don't end the streak and don't remind.
 - **Timer.** Habits in minutes or hours can be timed from the press-and-hold sheet. It keeps going with the app closed, with a Stop button on the card and in the notification.
-- **Several reminders.** Up to five times a day for one habit. Later ones stay quiet once it's done or skipped.
+- **Several reminders.** Up to five times a day for one habit, each one a chip. Later ones stay quiet once it's done or skipped.
 - **Limits.** "At most 2 cups": staying at or under the limit counts as done, going over ends the streak.
 - **Morning, Afternoon, Evening.** Today groups habits by their first reminder when the day has at least two of those parts.
 - **Health Connect** (Android 14 and later). Steps, sleep or exercise can fill in a measured habit. Asusual only reads what you pick, and never replaces what you logged yourself.
@@ -43,6 +43,15 @@ Fixed:
 - Spinning the time wheel quickly could close the time sheet. A drag that starts on the wheel now never moves or closes it, and quick flicks in any sheet's list don't either. Pulling the title or the handle down still closes it.
 - Opening a link to a habit while another habit was open showed the old one.
 - Opening Today, or another tab, from a widget, an alarm or a link while a habit's page was open stayed on that page.
+- The circles on the Today widget did nothing in the published app.
+- Add note opened a note already written when nothing was logged that day. It now starts on a habit without one.
+- A backup file saved again by some Windows programs, such as Notepad, was refused.
+- With dynamic color in the dark theme, icons and buttons on the coloured cards could be too dark to see.
+- With the phone sideways, the time sheet's button was off the screen and its wheel showed the wrong time.
+- With the phone sideways and 3-button navigation, buttons at the right edge were partly under the system's.
+- "Score" was cut off in Japanese on Insights.
+- German: streaks read naturally ("11 Tage in Folge").
+- Insights showed 0% when every habit was archived, instead of saying there's nothing yet.
 
 For contributors:
 

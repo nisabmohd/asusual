@@ -71,6 +71,7 @@ import app.sprout.habits.ui.theme.SmallButtonHeight
 import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space8
 import app.sprout.habits.ui.theme.TouchTarget
+import app.sprout.habits.ui.theme.inkOnContainerTile
 
 /** What the extras card and sheet need; Drive and Health Connect are each left out where they don't exist. */
 class Extras(
@@ -93,7 +94,7 @@ internal fun showsExtras(settings: Settings, now: Long): Boolean =
 @Composable
 private fun extrasTitle(extras: Extras) = stringResource(
     when {
-        !extras.drive.enabled -> R.string.extras_title_steps
+        !extras.drive.enabled -> if (extras.health.available) R.string.extras_title_steps else R.string.extras_alarms
         !extras.health.available -> R.string.extras_title_backup
         else -> R.string.extras_title
     },
@@ -121,7 +122,7 @@ fun ExtrasCard(extras: Extras) {
         }
         Row(Modifier.fillMaxWidth().padding(top = Space8), horizontalArrangement = Arrangement.End) {
             CardAction(stringResource(R.string.extras_not_now), Color.Transparent, ink, extras.onHide)
-            CardAction(stringResource(R.string.extras_set_up), colors.surfaceContainerLowest, ink) { open = true }
+            CardAction(stringResource(R.string.extras_set_up), colors.surfaceContainerLowest, colors.inkOnContainerTile) { open = true }
         }
     }
     if (open) ExtrasSheet(extras, onDismiss = { open = false; extras.onHide() })
@@ -134,7 +135,7 @@ private fun ExtraIcon(@DrawableRes icon: Int) {
         Modifier.size(ExtraIconSize).background(colors.primaryContainer, CircleShape).padding(BorderThick).background(colors.surfaceContainerLowest, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(IconSizeChip))
+        Icon(painterResource(icon), contentDescription = null, tint = colors.inkOnContainerTile, modifier = Modifier.size(IconSizeChip))
     }
 }
 

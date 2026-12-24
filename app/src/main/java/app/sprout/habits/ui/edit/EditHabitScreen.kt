@@ -443,9 +443,13 @@ private fun EditHabitContent(
                 if (form.reminderOn) {
                     Card(groupedShape(1, 2)) {
                         ReminderTimes(
-                            form.extraTimes,
-                            onOpen = { i -> endTyping(); type = form.reminderType; editingTime = i + 1 },
-                            onRemove = { minutes -> haptics.tick(); edit { it.withTimes(it.times - minutes) } },
+                            form.times,
+                            onOpen = { i -> endTyping(); type = form.reminderType; editingTime = i },
+                            onRemove = { minutes ->
+                                haptics.tick()
+                                // Without its only time the reminder is off; the time stays for the next switch on.
+                                edit { if (it.extraTimes.isEmpty()) it.copy(reminderOn = false) else it.withTimes(it.times - minutes) }
+                            },
                             onAdd = { endTyping(); type = form.reminderType; editingTime = form.times.size },
                         )
                     }
@@ -533,8 +537,7 @@ private fun EditHabitContent(
         // The Reminder sheet (alarm-2-reminder-sheet.png): the time wheel, then Notification / Alarm.
         TimePickerSheet(
             title = stringResource(R.string.reminder),
-            // A new time starts four hours after the last one, as long as that is still today.
-            initialMinutes = if (adding) (form.times.last() + 4 * 60).coerceAtMost(23 * 60) else form.times[editingTime],
+            initialMinutes = if (adding) nextReminderTime(form.times) else form.times[editingTime],
             onApply = { minutes ->
                 needsNotifications(true)
                 val index = editingTime
@@ -629,10 +632,10 @@ private fun TimesPerWeek(times: Int, weekStart: DayOfWeek, onChange: (Int) -> Un
     )
 }
 
-/** The later reminder times as chips, each with a ✕, and Add time while there are fewer than five in all. */
+/** Every reminder time as a chip with a ✕, the first one included, and Add time while there are fewer than five. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ReminderTimes(extra: List<Int>, onOpen: (Int) -> Unit, onRemove: (Int) -> Unit, onAdd: () -> Unit) {
+private fun ReminderTimes(times: List<Int>, onOpen: (Int) -> Unit, onRemove: (Int) -> Unit, onAdd: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     FlowRow(
         // The chips are 32 dp in 48 dp touch rows: with 8 dp around them the 16 dp padding looks right.
@@ -640,13 +643,13 @@ private fun ReminderTimes(extra: List<Int>, onOpen: (Int) -> Unit, onRemove: (In
         horizontalArrangement = Arrangement.spacedBy(ItemGap),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        extra.forEachIndexed { i, minutes ->
+        times.forEachIndexed { i, minutes ->
             val time = TodayViewModel.formatTime(minutes)
             Box(Modifier.heightIn(min = TouchTarget), contentAlignment = Alignment.Center) {
                 CustomRangeChip(time, stringResource(R.string.change_time, time), stringResource(R.string.remove_time, time), onOpen = { onOpen(i) }, onClear = { onRemove(minutes) })
             }
         }
-        if (extra.size < MAX_TIMES - 1) {
+        if (times.size < MAX_TIMES) {
             Row(
                 Modifier
                     .minimumInteractiveComponentSize()
@@ -788,3 +791,12 @@ private fun colorName(hue: Int) = stringResource(
         else -> R.string.color_color
     },
 )
+
+/**
+ * Where a new time starts: four hours after the last one, as long as that is still today, and never
+ * on a time the habit already has (it would be dropped as a repeat).
+ */
+internal fun nextReminderTime(times: List<Int>): Int {
+    val later = (times.last() + 4 * 60).coerceAtMost(23 * 60)
+    return if (later !in times) later else (23 downTo 0).map { it * 60 }.first { it !in times }
+}

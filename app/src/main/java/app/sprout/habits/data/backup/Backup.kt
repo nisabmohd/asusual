@@ -23,7 +23,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 
 /**
@@ -261,10 +260,10 @@ class BackupManager(
         }
 
         /** Reads and checks a backup file without touching the database. */
-        @OptIn(ExperimentalSerializationApi::class)
         fun parse(input: InputStream): BackupFile {
             val backup = try {
-                json.decodeFromStream(BackupFile.serializer(), input)
+                // Windows editors put a mark in front of the text, which isn't JSON.
+                json.decodeFromString(BackupFile.serializer(), input.readBytes().decodeToString().removePrefix("\uFEFF"))
             } catch (e: SerializationException) {
                 throw BackupException(BackupException.Reason.NOT_ASUSUAL, "This isn't an Asusual backup file.", e)
             } catch (e: IllegalArgumentException) {

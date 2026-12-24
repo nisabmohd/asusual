@@ -110,7 +110,7 @@
     <string name="overall">Gesamt</string>
     <string name="previous_week">Vorherige Woche</string>
     <string name="next_week">Nächste Woche</string>
-    <string name="week_complete_past">%1$d %% in dieser Woche geschafft</string>
+    <string name="week_complete_past">%1$d %% in jener Woche geschafft</string>
     <string name="week_complete">%1$d %% diese Woche geschafft</string>
     <string name="edit_day">%1$s bearbeiten</string>
     <string name="mark_description">%1$s, %2$s: %3$s</string>
@@ -396,7 +396,7 @@
     <string name="widget_all_logged">Alles eingetragen</string>
     <string name="widget_habits_done_today">%1$d von %2$d Gewohnheiten heute erledigt</string>
     <string name="streak_empty">Füge eine Gewohnheit hinzu, um ihre Serie zu sehen.</string>
-    <string name="day_streak">Tage Serie</string>
+    <string name="day_streak">Tage in Folge</string>
     <string name="last_7_days">Letzte 7 Tage</string>
     <string name="pick_a_habit">Gewohnheit wählen</string>
     <string name="language_system">Systemstandard</string>
@@ -453,8 +453,8 @@
         <item quantity="other">Letzte %1$d Wochen</item>
     </plurals>
     <plurals name="heatmap_description">
-        <item quantity="one">%1$s: %2$d Tag Serie, Bestwert %3$d, letzte %4$d Wochen</item>
-        <item quantity="other">%1$s: %2$d Tage Serie, Bestwert %3$d, letzte %4$d Wochen</item>
+        <item quantity="one">%1$s: %2$d Tag in Folge, Bestwert %3$d, letzte %4$d Wochen</item>
+        <item quantity="other">%1$s: %2$d Tage in Folge, Bestwert %3$d, letzte %4$d Wochen</item>
     </plurals>
     <plurals name="notes_count_label">
         <item quantity="one">Notiz</item>
@@ -487,8 +487,8 @@
         <item quantity="other">%1$d von %2$d Tagen</item>
     </plurals>
     <plurals name="streak_days">
-        <item quantity="one">%1$d Tag Serie</item>
-        <item quantity="other">%1$d Tage Serie</item>
+        <item quantity="one">%1$d Tag in Folge</item>
+        <item quantity="other">%1$d Tage in Folge</item>
     </plurals>
     <plurals name="best_streak_days">
         <item quantity="one">Beste Serie · %1$d Tag</item>
@@ -718,7 +718,7 @@
     <string name="week_ratio">%1$d von %2$d</string>
     <string name="week_extra">%1$s · %2$d extra</string>
     <string name="done_for_this_week">Für diese Woche geschafft</string>
-    <string name="week_streak">Wochen Serie</string>
+    <string name="week_streak">Wochen in Folge</string>
     <string name="streak_weeks_short">%1$d W</string>
     <string name="every_day_lower">jeden Tag</string>
     <string name="weekdays_lower">werktags</string>
@@ -825,8 +825,8 @@
         <item quantity="other">bis du %1$d geschafft hast</item>
     </plurals>
     <plurals name="streak_weeks">
-        <item quantity="one">%1$d Woche Serie</item>
-        <item quantity="other">%1$d Wochen Serie</item>
+        <item quantity="one">%1$d Woche in Folge</item>
+        <item quantity="other">%1$d Wochen in Folge</item>
     </plurals>
     <plurals name="best_streak_weeks">
         <item quantity="one">Beste Serie · %1$d Woche</item>
@@ -845,8 +845,8 @@
         <item quantity="other">Beste: %1$d Wochen</item>
     </plurals>
     <plurals name="heatmap_weeks">
-        <item quantity="one">%1$s: %2$d Woche Serie, Bestwert %3$d, letzte %4$d Wochen</item>
-        <item quantity="other">%1$s: %2$d Wochen Serie, Bestwert %3$d, letzte %4$d Wochen</item>
+        <item quantity="one">%1$s: %2$d Woche in Folge, Bestwert %3$d, letzte %4$d Wochen</item>
+        <item quantity="other">%1$s: %2$d Wochen in Folge, Bestwert %3$d, letzte %4$d Wochen</item>
     </plurals>
     <string name="connected_apps">Verbundene Apps</string>
     <string name="google_drive">Google Drive</string>

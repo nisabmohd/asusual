@@ -32,6 +32,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Surface
@@ -163,7 +168,8 @@ fun AsusualNavHost(
         NavHost(
             navController,
             startDestination = TodayRoute,
-            modifier = Modifier.fillMaxSize(),
+            // Sideways, 3-button navigation and the camera cutout are at the sides: no screen goes under them.
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             // Between tabs: the new one fades in quickly over the old one, which stays opaque under
             // it, so the page never blinks (the other way round on back). Into and out of a page opened from a tab: Material's
             // shared-axis motion, a short slide with a fade, reversed on back.

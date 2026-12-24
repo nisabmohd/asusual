@@ -5,6 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /**
  * The Green accent, the default (design 2026-12-24): the logo's own #2B6F52, with the values of
@@ -230,3 +231,20 @@ fun habitColors(hue: Float, dark: Boolean): HabitColors = if (dark) {
         done = tone(hue, 55, 92),
     )
 }
+
+/**
+ * The ink for a small tile or button in the card colour that sits on a primaryContainer card:
+ * onPrimaryContainer, as on the card around it, or onSurface where that can't be read. Some phones'
+ * dynamic colours have a bright primaryContainer with near-black ink in the dark theme, and that
+ * ink disappeared on the dark tile.
+ */
+val ColorScheme.inkOnContainerTile: Color
+    get() = if (contrast(onPrimaryContainer, surfaceContainerLowest) >= READABLE) onPrimaryContainer else onSurface
+
+private fun contrast(a: Color, b: Color): Float {
+    val (dark, light) = listOf(a.luminance(), b.luminance()).sorted()
+    return (light + 0.05f) / (dark + 0.05f)
+}
+
+/** The contrast text needs (WCAG AA). */
+private const val READABLE = 4.5f

@@ -40,6 +40,7 @@ These come on top of `docs/SPACING.md` and `docs/TYPOGRAPHY.md`. Follow them in 
 | Secondary button, tonal action | secondaryContainer tone(h,22,87) | onSecondaryContainer tone(h,30,16) |
 | Icon button, −/+ step buttons, tracks | surfaceContainerHigh tone(h,16,91) | onSurface |
 | Selected nav pill, icon tiles on tinted rows | primaryContainer tone(h,60,90) | onPrimaryContainer tone(h,62,17) |
+| Small tile or button in the card colour on a primaryContainer card | surfaceContainerLowest | `inkOnContainerTile`: onPrimaryContainer, or onSurface where that can't be read (dynamic color in the dark theme) |
 | Destructive | errorContainer | error |
 
 Habit colours (`hab()`) are only for a habit's own content: its tile, progress, the Needs-focus tile, the alarm ringing screen's background, tile and slide bar. Buttons always use the roles above, even on a habit-coloured screen.
@@ -86,7 +87,7 @@ From the design review of December 2026, for every screen, old and new.
 
 ## 15. Segmented controls: one style
 - Outlined, 40 dp tall, 20 dp corners. The selected part is secondaryContainer with a 16 dp check icon in front of its label.
-- This covers Week/Overall, Check off/Measure, Pick days/Any days, Done/Partial/Skip and Score/Streak. It is `Segments`; there's no filled-pill variant.
+- This covers Week/Overall, Check off/Measure, Pick days/Any days, Done/Partial/Skip and Score/Streak. It is `Segments`; there's no filled-pill variant. A label is never cut, in any language (`SegmentsTest`).
 
 ## 16. Navigation bar
 - The selected tab uses the Solar **Bold Duotone** version of its icon inside the primaryContainer pill, with a SemiBold label. The other tabs use Solar Linear.

@@ -31,9 +31,9 @@ def screen(fn):
     return fn
 
 
-def save(name):
+def save(name, wait=1.2):
     """Saves the screen as design/<name>.png once the UI has settled."""
-    time.sleep(1.2)
+    time.sleep(wait)
     with open(os.path.join(DESIGN, name + ".png"), "wb") as f:
         f.write(d.subprocess.run([d.ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
     print("saved", name)
@@ -675,7 +675,7 @@ def habit_editor():
     flexible_data()
     link("habit/3")
     d.tap("Edit habit")
-    d.scroll_to("Any days")
+    d.scroll_to("Tap the reminder", contains=True)
     save("new-habit-any-days")
     d.scroll_to("Pause")
     d.tap("Pause")
@@ -704,6 +704,18 @@ def habit_editor():
     d.scroll_to("Add time")
     save("new-habit-several-reminders")
     d.back()
+    alarm_permissions(True, True, True)
+    seed([dict(WAKE, reminderMinutes=390, reminderType="ALARM")])
+    link("habit/1")
+    d.tap("Edit habit")
+    d.scroll_to("Add time")
+    save("alarm-1-new-habit-reminder")
+    d.tap("6:30", contains=True)
+    time.sleep(1.5)
+    save("alarm-2-reminder-sheet")
+    d.back()
+    d.back()
+    alarm_permissions_reset()
 
 
 @screen
@@ -827,8 +839,9 @@ def import_csv():
 
     d.nav("More")
     d.tap("Backups", contains=True)
-    d.tap("Copy instructions for AI")
-    save("import-instructions-copied")
+    row = d.find("Copy instructions for AI")
+    d.shell(f"input tap {row.center[0]} {row.center[1]}")
+    save("import-instructions-copied", wait=0.3)  # the check stays for two seconds
     time.sleep(5)
     pick("old-habits.csv")
     save("import-csv-sheet")

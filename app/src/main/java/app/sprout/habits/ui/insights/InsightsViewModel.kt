@@ -103,7 +103,7 @@ data class InsightsUi(
     val byWeek: Boolean,
     val columns: List<DayColumnUi>,
     val rates: List<HabitRateUi>,
-    /** False until the first log: there is nothing to show yet. */
+    /** False until the first log of a habit that isn't archived: there is nothing to show yet. */
     val hasAnything: Boolean = true,
 )
 
@@ -261,7 +261,7 @@ class InsightsViewModel(
         // With nothing down, the lowest habit, as long as there is more than one to pick from.
         val focus = dropped?.let { (id, _) -> rates.firstOrNull { it.id == id } } ?: rates.filter { it.scheduledDays > 0 }.takeIf { it.size > 1 }?.last()
         return InsightsUi(
-            hasAnything = entries.isNotEmpty(),
+            hasAnything = allHabits.any { byHabit[it.id] != null },
             thisWeek = thisWeek,
             rangeLabel = if (thisWeek) strings(R.string.this_week) else chipRangeLabel(from, to, today),
             from = from,

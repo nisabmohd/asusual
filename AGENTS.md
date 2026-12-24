@@ -56,7 +56,7 @@ The app was called Sprout until 1.5.0 (2026-11-01), then Weft until 1.6.3 (2026-
 ## Code
 
 - A habit tile is `HabitTile` and a partial ring is `ProgressRing` (`ui/components/HabitTile.kt`, sizes `HabitTileSize` 44dp / `HabitTileCorner` 14dp / `HabitTileIconSize` 22dp, `ProgressRingSize` 40dp / `ProgressRingStroke` 4dp). Never hand-build either; grouped lists use `ui/components/Grouping.kt`.
-- New UI gets a component test in `app/src/androidTest` and a smoke check; new logic gets a unit test.
+- New UI gets a component test in `app/src/androidTest` (a whole screen extends `ScreenTest`) and a smoke check; a new flow gets a journey in `tools/verify/flows.py`; new logic gets a unit test.
 - Pure logic goes in `domain/` with unit tests. Scoring and streak rules are easy to get subtly wrong, so change the tests first.
 - UI state classes are immutable, lazy lists use stable keys, swipe state lives inside the card, and statistics run off the main thread.
 - Query only what the screen shows (the visible week or month).

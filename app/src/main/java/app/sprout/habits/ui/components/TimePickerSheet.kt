@@ -1,5 +1,10 @@
 package app.sprout.habits.ui.components
 
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import app.sprout.habits.ui.theme.ItemGap
 import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space8
@@ -112,6 +117,15 @@ fun TimePickerSheet(
 
     AsusualSheet(onDismissRequest = onDismiss) {
         SheetHeader(title, line)
+        // Sideways there isn't room for everything: the wheel keeps its height and scrolls with the
+        // rows under it, starting on the picked time, and the button stays on screen.
+        val scroll = rememberScrollState()
+        val wheelHeight = with(LocalDensity.current) { (WheelRow * VISIBLE_ROWS).roundToPx() }
+        LaunchedEffect(scroll, wheelHeight) {
+            val room = snapshotFlow { scroll.viewportSize }.first { it > 0 }
+            if (room < wheelHeight) scroll.scrollTo((wheelHeight - room) / 2)
+        }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(scroll)) {
         Column(Modifier.padding(horizontal = SheetSidePadding)) {
             // Drags in the wheel area belong to the wheels: the sheet must not move or close when a
             // wheel runs past its first or last row, when the drag starts between the columns, or when
@@ -138,6 +152,7 @@ fun TimePickerSheet(
         }
         // Rows under the wheel run edge to edge, like every ChoiceRow.
         below?.invoke()
+        }
         AsusualButton(
             applyLabel ?: stringResource(R.string.set_time),
             ButtonRole.Primary,
