@@ -16,7 +16,7 @@ cd asusual
 
 In Android Studio the active build variant is **playDebug** (Build → Select Build Variant). Each flavor adds its own folders: `src/drive` (Google Drive backup, play and github), `src/play` (Play updates and review), and the stand-ins `src/noDrive` / `src/noPlay` for builds without them. Files in a folder the active variant doesn't use show "Unresolved reference" in the editor; that's expected, and switching the variant (e.g. to fossDebug) makes those files the active ones.
 
-Debug builds fill an empty database with sample habits and two weeks of history, so every screen has something to show. Release builds never do this.
+A fresh install starts empty. To fill it with the habits from the designs and two weeks of history, run `adb shell am start -n app.sprout.habits/.SampleDataActivity` (debug builds only).
 
 ## Test
 
@@ -65,7 +65,7 @@ Asusual ships in English, Hindi, Spanish, German, French, Portuguese (Brazil) an
 
 ## Pull requests
 
-Keep each pull request to one change, explain what it does and why, and include a screenshot for anything visual. CI runs the unit tests and builds both flavors on every pull request.
+Keep each pull request to one change, explain what it does and why, and include a screenshot for anything visual. CI runs the unit tests and builds the foss and play flavors on every pull request.
 
 ## Releases
 

@@ -1,5 +1,58 @@
 # Changelog
 
+## 2.0.0
+
+New:
+
+- **Days a week.** A habit can ask for 1 to 6 days a week on any days, like "3 days a week". A day without it is free, not a skip, and the score and streak go by the week ("4-week streak"). Once the goal is reached, the habit waits under "Done for this week" and stops reminding.
+- **Log earlier days.** Tap a day before a habit's start, in Habits → Week or on its calendar, and the habit starts from that day.
+- **Pause.** Edit habit → Pause, for a few days, until a date or until you resume it. Paused days don't count, don't end the streak and don't remind.
+- **Timer.** Habits in minutes or hours can be timed from the press-and-hold sheet. It keeps going with the app closed, with a Stop button on the card and in the notification.
+- **Several reminders.** Up to five times a day for one habit. Later ones stay quiet once it's done or skipped.
+- **Limits.** "At most 2 cups": staying at or under the limit counts as done, going over ends the streak.
+- **Morning, Afternoon, Evening.** Today groups habits by their first reminder when the day has at least two of those parts.
+- **Health Connect** (Android 14 and later). Steps, sleep or exercise can fill in a measured habit. Asusual only reads what you pick, and never replaces what you logged yourself.
+- **Share your streak.** A picture of a habit's streak and its last eight weeks, without your notes.
+- **How did today go?** The Journal offers to write about today's habits that have no note yet. "Not today" puts it away until tomorrow.
+- **How to use Asusual,** in More: every gesture and where to find things.
+- **Bring your old data.** Import from file reads CSV too: date, habit and status are enough. It adds to what you have, shows what it will add first, and one Undo takes it all out. "Copy instructions for AI" gives any AI chat what it needs to turn another app's data into that file.
+- **Connected apps.** Google Drive and Health Connect in About, and for the first days one card on Today that offers backup, steps and alarms. "Not now" puts it away for good.
+
+Changed:
+
+- **Green is the default colour,** the logo's, with calmer greys around it. Your own choice stays. There are six accents, each with its name; Plum is now Rose.
+- **No sample habits.** Get started is shorter (one page and two steps, with Skip on both), and Today starts with your own habits, or tells you how to add one. Habits already on your phone stay.
+- Restoring or importing a backup can be undone.
+- Set up alarms has one Allow button that goes through what's missing.
+- A running timer stops at midnight, and its time counts for the day it started.
+- New habit's Reminder card no longer warns about alarms. What's missing is in Set up alarms and in More → Reminders & alarms.
+- Tabs answer the tap at once, and show their content the first time you open them.
+- The week widget leaves more room for habit names.
+- Share on a habit's page sits with Edit, Archive and Delete at the top.
+- One look for every switch between choices, the selected tab has a filled icon, and with more than eight habits the score is one bar.
+- The line under each habit on Today is shorter: the goal, the reminder time, the amount so far, or when it was done. Streaks are on Habits and on the habit's page.
+- Cards on Today sort by what's left: not done, started, done, skipped.
+- Dark theme: cards are lighter than the page, so they stand out.
+- Screens with nothing on them yet say what will be there and how to start.
+- Alarm settings some phones need (Show over other apps, lock screen, battery) are right on Reminders & alarms and in Set up alarms, not in a sheet of their own.
+- An alarm during a call says it's ringing softly.
+- Messages with Undo use the app's colours.
+
+Fixed:
+
+- Spinning the time wheel quickly could close the time sheet. A drag that starts on the wheel now never moves or closes it, and quick flicks in any sheet's list don't either. Pulling the title or the handle down still closes it.
+- Opening a link to a habit while another habit was open showed the old one.
+- Opening Today, or another tab, from a widget, an alarm or a link while a habit's page was open stayed on that page.
+
+For contributors:
+
+- Room version 6 (`MIGRATION_5_6`): `timesPerWeek`, `atMost`, `pauses`, `healthSource` and `extraReminders` on `habit`, `fromHealth` on `entry`; all in the JSON backup, and older backups still import.
+- `HabitHistory` in `domain/Stats.kt` holds the rules for weeks, limits and pauses (`FlexibleGoalsTest`). `ui/today/TodayLine.kt` writes Today's lines (`TodayLineTest`).
+- Health Connect uses the platform API of Android 14, so there is no new library. New permissions: `READ_STEPS`, `READ_SLEEP`, `READ_EXERCISE`.
+- `EmptyState`, `TileRow`, `ChoiceLinkRow`, `Segments`, `RoundCheck` and `AppLogo` are new shared pieces.
+- CSV import is `data/backup/CsvImport.kt` (`CsvImportTest`). It reads the app's own CSV export.
+- The sample habits moved to debug builds: `adb shell am start -n app.sprout.habits/.SampleDataActivity` fills an empty app. `HabitRepository` no longer has `onUserChange`.
+
 ## 1.6.6
 
 Fixed:

@@ -2,31 +2,44 @@
 
 Open work, roughly in priority order. Pick one, open an issue to say you're on it, and follow [`AGENTS.md`](AGENTS.md).
 
-## 1.6.2 (branch `release-1.6.2`, bug fixes; merged when the user decides)
+## 2.0.0 (branch `release-2.0.0`, design round 2026-12-24)
 
-### Build (design in, 2026-11-08: `features/FEATURE-ALARM-REMINDERS.md` 7–10)
-- [x] **Set up alarms sheet** (`alarm-9a/b/c-setup-sheet-*.png`): switches that show the real state and re-check on resume; the phone-maker rows only on ColorOS / OnePlus / Oppo / Realme, Xiaomi, Vivo, Huawei, Samsung; Use a notification instead / Done. The optional **Show over other apps** switch on those phones (`SYSTEM_ALERT_WINDOW`, user-approved 2026-11-08): when on and the full-screen alarm is blocked on a locked phone, Asusual opens the ringing screen itself. Opens from the Reminder sheet when Alarm is picked and something's missing, from the Reminder card warning, and from More → Alarms.
-- [x] **Reminder card warning** (`alarm-10-reminder-card-warning.png`): names the most important missing piece (notifications > exact alarms > full screen).
-- [x] **More → Alarms row + Alarms screen** (`more-alarms-row.png`, `more-alarms-screen.png`): status card, Needed, On some phones, Sound (Alarm sound, Vibrate on by default; DataStore `alarmVibrate`).
-- [x] **Alarm sound sheet** (`alarm-11-sound-sheet.png`): Asusual (default), Asusual · Soft, Phone's alarm sound, Choose from phone (Android's sound picker; the picked one becomes a fourth row). About 4 s of preview on the alarm stream. DataStore `alarmSound`, in the backup; `AlarmSoundService` and its `Ringtone` fallback read it; a picked sound that's gone falls back to Asusual.
-- [x] **Two Asusual tones in `res/raw`** Done: our own, drawn by `tools/alarm_tones.py` (AAC .m4a, ~15 KB each), so nothing to credit.
-- [x] Recapture the seven screens from the app when built, and update the docs (`docs/` reminders skill, README if shown).
+Built from `asusual-design-changes-2026-12-24.zip` (all three versions of that day); what changed and the rules are in [`DESIGN-CHANGES.md`](DESIGN-CHANGES.md). Not committed or released yet.
 
-### Built from the third 2026-11-08 design (`features/FEATURE-ALARM-REMINDERS.md` 11–12)
-- [x] **More → Notifications row + sheet** (`more-notifications-row.png`, `notifications-setup-sheet.png`): "All set" / "1 thing to allow"; Notifications, Alarms & reminders, Battery ↗ (some phones), Sound and style ↗ ("Android's notification settings"), Done.
-- [x] **Ringing screen over another app** (section 12): same full screen; Open Asusual without an unlock step; closing returns to the app underneath; Back = Dismiss when unlocked; in a call no screen and a quiet ring.
-- [x] Recapture `more-notifications-row`, `notifications-setup-sheet` and `more-alarms-row` from the app.
+| # | Feature | Design | Build |
+|---|---|---|---|
+| 1 | Days a week ("3 days a week" on any days) | in | done |
+| 2 | Every N days | removed by the designer | not planned |
+| 3 | Pause a habit | in | done |
+| 4 | Timer in the amount sheet | in | done |
+| 5 | Several reminders (up to 5) | in | done |
+| 6 | Limit habits ("At most") | in | done |
+| 7 | Morning / Afternoon / Evening / Any time on Today | in | done |
+| 8 | Share picture of a streak | in | done |
+| 9 | App lock | rejected by the designer | not planned |
+| 10 | Health Connect (Android 14+, reads only) | in | done |
+| 11 | Log days before a habit's start | in | done |
+| 12 | Import from CSV, with Copy instructions for AI | in | done |
+| 13 | Connected apps in About, the "Back up, steps and alarms" card on Today, How to use | in | done |
+| 14 | Journal prompt "How did today go?" | in | done |
+| 15 | Today's lines and card order | in | done |
+| 16 | Get started in two steps, no sample habits | in | done |
+| 17 | Green by default, six named accents, calmer greys | in | done |
+| - | Empty states, On this phone, lifted dark colours, one segmented control, filled nav icons | in | done |
 
-### Bugs
-- [x] **Alarm screen "2 of 2": the slider stayed on the right** (user, 2026-11-08). The slider's position wasn't reset when the next alarm took the screen; it is now keyed per habit. The next alarm's card is also posted silently while the ringing screen shows, so its banner no longer covers Open Asusual.
-- [x] **"Snooze 10 m…" cut off at a large text size** (user, 2026-11-08): every button label now shrinks to fit (down to 12sp, `ButtonLabelMinSize`).
-- [ ] **OnePlus: alarms never open full screen, locked or not; only the notification shows** (still seen 2026-11-08 with every switch on). 1.6.2: with Show over other apps on, Asusual opens the ringing screen itself, locked or in use, waiting until its overlay is drawn (Android 15+ ignores one that isn't yet) and trying twice. Check on the phone. Before: phone in use → the heads-up card; screen off or locked → the ringing screen. To find out on the phone (which build, Play or GitHub; OxygenOS / Android version):
-  - Settings → Apps → Asusual → **Full screen notifications** (Android 14+). The Play build loses `USE_FULL_SCREEN_INTENT` unless the Play Console declaration is accepted; `Notifications.canUseFullScreen()` would be false.
-  - OxygenOS / ColorOS app settings: **Lock screen** notifications, **Banners / floating**, **Pop-up windows** (blocks activities started from the background), battery **Allow background activity**.
-  - `adb shell dumpsys notification` for the alarm: is the full-screen intent there and was it suppressed?
-  - Fix in 1.6.2: the setup sheet (notifications, alarms, full screen, and the phone-maker rows that open the right settings page). Plus the optional Show over other apps fallback.
-- [x] **Reminder sheet: the full-screen line never refreshes.** `canFullScreen` in `EditHabitScreen.kt` is a plain `remember`, unlike `exactAlarms` (re-read on resume), so after allowing it the sheet still says "Allow full-screen alarms in settings". Fixed by the setup sheet.
-- [x] **Only one missing permission is shown at a time** (exact alarms first, full screen after), and notifications are asked only on "Set reminder". Fixed by the setup sheet.
+### Before release
+- [ ] **Check it in the app,** then commit (the maintainer). Version 2.0.0 (34), `CHANGELOG.md` and the store's "What's new" (`34.txt`) are written.
+- [ ] **The extras sheet with a real Google account** (release build): Today → Set up → Connect, then Backups should say it backed up.
+- [ ] **Health Connect with real data:** a phone with steps or sleep in Health Connect. On the emulator only the permission flow and a filled-in amount from test data were checked.
+- [ ] **Play Console → App content → Health apps declaration** for reading steps, sleep and exercise; Play can hold the release without it. The answers are in [`docs/PLAY-DATA-SAFETY.md`](docs/PLAY-DATA-SAFETY.md). Update the privacy policy on the developer's site too (`PRIVACY.md` is done).
+- [ ] **Timer on a real phone:** an hour with the app closed, and the notification on ColorOS.
+- [ ] **An alarm during a call:** the card says "Ringing softly while you're on a call".
+- [ ] **Smoke suite:** not run and not extended for this round (user, 2026-12-24). `tools/verify/smoke.py` needs work before it can pass: it expects the sample habits on a fresh install (start `.SampleDataActivity` instead), "Skip for now", three Get started steps, the old Extra phone settings sheet and the Reminder card's warning.
+- [ ] **Translations** of the new texts (de, es, fr, hi, ja, pt-BR) read by a native speaker.
+- [ ] README and store screenshots (`docs/screenshots/`, `release/`), if the new screens should be in them.
+
+## Later, only if many ask
+- [ ] A direct import for one app, such as Loop. The CSV import covers every app through a spreadsheet or an AI chat.
 
 ## Testing (on a real phone)
 - [ ] **Alarm reminders (Android 14+, Play build):** ring full screen with the phone locked (slide = Done), silenced by the power button in a pocket, and with Do Not Disturb on (the alarm channel bypasses it). After the full-screen intent declaration in Play Console, check Play kept `USE_FULL_SCREEN_INTENT` (Settings → Apps → Asusual → Full screen notifications). The emulator covers every other case (smoke `alarm_*`).

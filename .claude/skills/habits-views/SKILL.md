@@ -17,3 +17,6 @@ description: The Habits tab (Week marks, Overall heatmap) and Habit detail (stat
 - The three stat cards in habit detail must stay one line each on a 360dp-wide phone (`adb shell wm density 480` on the emulator): 12dp padding, the value shrinks to fit, the cards share one height.
 - The 7 day columns and heatmap month labels are in `CappedFontScale`; month labels drop the first (partial) month if the next starts within 3 columns.
 - Days before a habit was created don't count (`Habit.firstDay()`).
+- Marks FREE, PAUSED and BEFORE_START (2026-12-24) come from `HabitHistory.mark`; `DayMark.editable(isFuture)` says what can be tapped. Logging a BEFORE_START day moves `createdAt` back (`HabitRepository.startBy`).
+- Any-days habits count weeks: check `weekly` before choosing a streak plural. Rules and tests: `FlexibleGoalsTest`.
+- The share picture is drawn in `ui/detail/ShareStreak.kt` on a 440-wide grid and shared through `ShareProvider` (its own class: the GitHub build has a FileProvider too).

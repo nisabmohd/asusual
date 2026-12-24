@@ -61,7 +61,9 @@ Designs: `alarm-7-two-alarms-1-of-2.png`, `alarm-8-two-alarms-2-of-2.png`.
 ## 7. Set up alarms sheet (`alarm-9a/b/c-setup-sheet-*.png`)
 Plain language, short, and built like the app's other sheets.
 
-- Title "Set up alarms" (no subtitle).
+**Changed 2026-12-24:** a muted line under the title ("Turn these on so alarms ring on time, even when the phone is locked."), shorter lines on the rows, then **On this phone** ("Some phones need these") with Show over other apps, Lock screen & pop-ups ↗ and Battery ↗, and at the bottom Use a notification | Allow (Allow goes through what is missing; opened from Today's card it is Not now | Allow), or only Done when nothing is missing. The Extra phone settings row and sheet (7b) are gone. The rest of this section still holds.
+
+- Title "Set up alarms".
 - Rows with the app switch and a line saying what each is for (on = allowed, off = missing; tapping opens that system page; the switch updates on return, `ON_RESUME`) (user, 2026-11-11):
   - **Send notifications** · "For reminders. Tap to choose banners, sound and lock screen." Every phone. Tapping asks for the permission (13+) or opens Asusual's notification settings, where the person picks how they show. No separate Banner toggle (user, 2026-11-11, like Instagram); while banners are off it says "Banners are off, so reminders won't pop up. Tap to turn them on."
   - **Ring alarms on time** · "Without this, Android may ring them a few minutes late." (exact alarms, Android 12+)
@@ -72,15 +74,15 @@ Plain language, short, and built like the app's other sheets.
 - Bottom `AsusualButton`: secondary **Use a notification instead** while a switch is off, primary **Done** when all three are on.
 - Opens when Alarm is picked and something is missing, and from the Reminder card warning.
 
-## 7b. Extra phone settings sheet (`extra-phone-settings-sheet.png`, opened from Reminders & alarms or Set up alarms)
+## 7b. Extra phone settings sheet (removed 2026-12-24; its rows are "On this phone", see 7 and 10)
 - Title, plus one muted line: "Some phones stop alarms on their own. Android can't tell us if these are on, so check them once."
 - **Show over other apps** switch ("Optional · lets an alarm open over other apps", `SYSTEM_ALERT_WINDOW`, the real state). It's optional: it's never counted, never blocks Done and never triggers a warning. Android 11+ opens the list of apps (Android ignores the app named in the public intent); Asusual tries AOSP's per-app page first.
 - **Lock screen & pop-ups** ↗ ("Turn both on in Asusual's app info") and **Battery** ↗ ("Set to "Don't restrict" so alarms aren't stopped"). They open Asusual's app info and never show a state.
 - Primary **Done**.
 
-## 8. Reminder card warning (`alarm-10-reminder-card-warning.png`)
-- If a habit's reminder is an Alarm and a switch is off, the card's second line turns error colour: "Alarm · can't ring full screen · tap to fix". Name the most important missing piece: notifications > on the minute > full screen.
-- Tapping the card opens Set up alarms.
+## 8. Reminder card (no warning since 2.0.0)
+- (2.0.0) The Reminder card no longer warns when an alarm can't ring properly; More → Reminders & alarms does. Set up alarms ends with Use a notification | Allow.
+- Tapping the card opens the Reminder sheet; picking Alarm there opens Set up alarms while something is missing.
 
 ## 9. Alarm sound sheet (`alarm-11-sound-sheet.png`, `ChoiceSheet`, opened from Reminders & alarms › Alarm sound)
 - Title "Alarm sound". `ChoiceRow`s:
@@ -88,7 +90,7 @@ Plain language, short, and built like the app's other sheets.
   - **Asusual · Soft** (if we ship it)
   - **Phone's alarm sound** (the phone's sound name)
 - Below the list, the "Help translate Asusual"-style card **Choose from phone** ↗ opens Android's sound picker. The picked sound then appears as a ChoiceRow.
-- Tapping a row selects it and plays about 4 seconds ("Playing" with `volume-loud` in primary). Closing the sheet stops it. There's no button, as in the other ChoiceSheets.
+- Tapping a row selects it and plays about 4 seconds ("Playing" with `volume-loud` in primary). Closing the sheet stops it. Since 2026-12-24: "Tap one to hear it." under the title, Choose from phone ↗ as a row of the list, and a Done button.
 
 ## 10. More → Reminders & alarms (`more-reminders-alarms-row.png`, `more-reminders-alarms-screen.png`)
 - **One row** in General replaces both "Notifications" (which used to open Android's settings with "System settings" as its value) and a separate Alarms row. It reads "Reminders & alarms", then a chevron.
@@ -97,7 +99,7 @@ Plain language, short, and built like the app's other sheets.
   - Never "All set" or "N things to allow".
 - It opens one simple screen, "Reminders & alarms", built like Backup & restore. Everything about reminders lives here:
   - **Reminders**: Default reminder › 9:00 AM ("For new habits"). This **moves here from More → General**, so General is Language, Week starts on, then Reminders & alarms.
-  - **Allow Asusual to**: Send notifications / Ring alarms on time / Show alarms full screen (switches with a line each, see 7), then **Extra phone settings** ↗ (opens 7b).
+  - **Allow Asusual to**: Send notifications / Ring alarms on time / Show alarms full screen (switches with a line each, see 7), then a section **On this phone** ("Some phones need these"): Show over other apps, Lock screen & pop-ups ↗, Battery ↗ (2026-12-24).
   - **Sound**: Alarm sound › Asusual (opens the sound sheet), Vibrate ("When an alarm rings", on by default), Notification sound ↗ ("Change it in your phone's settings").
   - There's no status card and no "Needed / On some phones" split. The switches show the state.
 - `NotificationSetupSheet` is no longer needed. More opens the screen.
@@ -119,7 +121,7 @@ Plain language, short, and built like the app's other sheets.
 - It is used for **every** reminder, notification or alarm: schedule with `AlarmManager.setAlarmClock()` for alarms and `setExactAndAllowWhileIdle()` for notification reminders.
 - If it's off, fall back to `setAndAllowWhileIdle()`. Reminders still come, but can be a few minutes late in Doze. Check `canScheduleExactAlarms()` on each app start and listen for `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` to reschedule.
 - Possible rename (not decided): "Remind at the exact time" / "Otherwise reminders can be a few minutes late".
-- Built since 1.6.0: `ReminderScheduler` uses `setExactAndAllowWhileIdle` (alarms `setAlarmClock`) and falls back to a 1-minute window when exact alarms aren't allowed.
+- Built since 1.6.0: `ReminderScheduler` uses `setExactAndAllowWhileIdle` (alarms `setAlarmClock`) and falls back to a 10-minute window when exact alarms aren't allowed.
 
 ## Platform notes
 - Use `AlarmManager.setAlarmClock()` (exact, shown in the status bar). On Android 12+ this needs `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM`. If it isn't granted, picking Alarm opens Set up alarms (section 7).

@@ -40,6 +40,8 @@ The feature graphic is made by `python3 tools/feature_graphic.py <folder of raw 
 
 ## What's new (Play Console, 500 characters max)
 
+2.0.0 (versionCode 34): use fastlane/metadata/android/en-US/changelogs/34.txt.
+
 1.6.5 (versionCode 32). If 1.6.4 never went out on Play, use the second block, so people coming from Weft hear about the name:
 
 ```

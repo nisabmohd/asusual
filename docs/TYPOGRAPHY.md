@@ -5,15 +5,15 @@ Weights are only **Regular (400)** and **SemiBold (600)**. Line height: about 1.
 
 | Style | Font | Size | Weight | Colour | Use it for (and nothing else) |
 | --- | --- | --- | --- | --- | --- |
-| `display` | Lexend* | 40sp | SemiBold | text | Big input numbers: amount stepper "15", the widget streak "11", the Welcome headline |
+| `display` | Lexend* | 40sp | SemiBold | text | Big input numbers: amount stepper "15", the widget streak "11" |
 | `screenTitle` | Lexend* | 28sp | SemiBold | text | Tab titles (Today, Habits, Journal, Insights, More), the habit name in habit detail, hero numbers "40%" / "87%", the middle row of the time wheel ("9", "00", "AM") |
 | `title` | Lexend* | 22sp | SemiBold | text | Top-bar titles (New habit, New note, About), sheet and dialog titles, stat values ("13 days"), the reminder time "9:00 AM", the time wheel's other rows (muted) |
-| `cardTitle` | Lexend* | 16sp | SemiBold | text | Habit names in every card and row, **section headers above a group** (text colour: "Today", "Yesterday", "Habit breakdown", "Notes", "Backup & restore", "Icon", "Days"; see Grouping in SPACING.md, 2026-10-19), card titles ("Habits per day", "Theme", the sample banner's "These are sample habits", About's "Free and open source"), list row titles, the week range "21 – 27 Sep" |
+| `cardTitle` | Lexend* | 16sp | SemiBold | text | Habit names in every card and row, **section headers above a group** (text colour: "Today", "Yesterday", "Habit breakdown", "Notes", "Backup & restore", "Icon", "Days"; see Grouping in SPACING.md, 2026-10-19), card titles ("Habits per day", "Theme", the extras card's "Back up, steps and alarms", About's "Free and open source"), list row titles, the week range "21 – 27 Sep" |
 | `body` | Lexend* | 16sp | Regular | text | Note text, paragraphs, text fields |
 | `supporting` | Lexend* | 14sp | Regular | muted | The line under a cardTitle ("15 / 20 pages", "7 of 7 days · 2-day streak", "Best streak · 6 days"), **all trailing text on cards** ("Every day", "4-day streak", note time "9:12 AM", "2 notes", "Best: Tuesday"), descriptions |
 | `label` | Lexend* | 14sp | SemiBold | depends | Buttons, chips, segmented buttons, the date line under a tab title (muted), summary values ("31 done · 5 partial", muted), **main trailing value** ("100%", text colour), calendar day numbers |
-| `caption` | Lexend* | 12sp | Regular / SemiBold | muted | Helper text under fields, legends, field labels ("Name", "Target"; SemiBold), nav bar labels, font descriptions, small labels inside rings ("75%"; SemiBold), "today" under "1/7" |
-| `tiny` | Lexend* | 11sp | SemiBold | muted | Weekday names (Mon…Sun, M…S), heatmap month labels, the % inside the Today partial ring (text colour) |
+| `caption` | Lexend* | 12sp | Regular / SemiBold | muted | Helper text under fields, legends, field labels ("Name", "Target"; SemiBold), nav bar labels, font descriptions, labels inside rings ("75%"; SemiBold, shrinking to fit), accent names, "today" under "1/7" |
+| `tiny` | Lexend* | 11sp | SemiBold | muted | Weekday names (Mon…Sun, M…S), heatmap month labels |
 
 \* Every style uses the font chosen in More → Font (Lexend by default), titles included (user, 2026-10-19: "if I change font then it must change consistently"). Until then titles were always Outfit. Only the Font sheet (each font drawn in itself) and the home-screen widgets (Android only allows system fonts there) differ.
 
@@ -30,9 +30,11 @@ Weights are only **Regular (400)** and **SemiBold (600)**. Line height: about 1.
 - Note cards (Journal, habit detail): the name `cardTitle`, the outcome · time line `supporting` muted, the note `body` (design 2026-11-11b).
 - (Not an exception: design 2026-11-11 asked for 15 / 13 / 14sp on the info rows and note cards; they use `cardTitle`, `supporting` and `body` like every card, user 2026-11-11: "looks so small".)
 
+Numbers that count while you look at them (the timer, the amount sheet, a chip's time) add `.tabular()`: the same style with digits of equal width.
+
 ## Rules that keep screens consistent
 1. **Every habit card or row** (Today, Week, Overall, Journal, habit detail, Insights → By habit, filter sheet, the info rows) uses: `cardTitle` for the name, `supporting` for the line under it, `supporting` for plain trailing text, or `label` (text colour) when the trailing text is the main value.
-2. **Section labels** above a group of cards are always `label` in muted colour, 4dp from the left edge of the cards. Never 16sp, never 22sp, never primary colour.
+2. **Section headers** above a group of cards are always `cardTitle` in the text colour, 4dp from the left edge of the cards. Never 22sp, never primary colour.
 3. **Inside a card**, its own title is `cardTitle`. A card never contains a `title` or `screenTitle`, except stat cards, whose value uses `title`.
 4. **Never mix sizes on one line**, except a hero number followed by its unit ("87%" `screenTitle` + "average" `supporting`).
 5. **No coloured text** except primary text buttons ("See all", "Clear", "This week") and the error colour (Delete). Habit colours are only for icons, fills and marks, never for text.

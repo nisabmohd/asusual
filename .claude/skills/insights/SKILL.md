@@ -14,7 +14,7 @@ description: The Insights tab (summary card, Patterns, weekly rhythm bars, habit
 
 **Verify:** `python3 tools/verify/smoke.py insights`.
 
-**Filters (shared with Journal):** no line under the title. `FilterChipRow` (scrolls sideways) holds the single-select `RangeChip`s (Insights: This week, 7 days, 30 days; Journal: All, 7 days, 30 days), a `CustomRangeChip` in the default's place while a range from the date sheet is on, and `HabitFilterChip` last. `HeaderIconButton(active)` tints the button and adds a plain 8 dp dot. The Journal opens on All and each tab keeps its own range. Up to 14 days the chart has a bar per weekday (8–14 days add both weeks together), longer one bar per week ("Habits per week", labelled with the day the week starts).
+**Filters (shared with Journal):** no line under the title. `FilterChipRow` (scrolls sideways) holds `DefaultRangeChip` (Insights only: This week), a `CustomRangeChip` in the default's place while a range from the date sheet is on, and `HabitFilterChip` last. `HeaderIconButton(active)` tints the button and adds a plain 8 dp dot. The Journal opens on All and each tab keeps its own range. Up to 14 days the chart has a bar per weekday (8–14 days add both weeks together), longer one bar per week ("Habits per week", labelled with the day the week starts).
 
 **Score:** `domain/Scoring.kt` `dayCredit`: a logged Skip is left out, a past scheduled day with no entry counts as 0 (it still shows as a Skip mark). Otherwise one Done in an otherwise empty week reads 100%.
 

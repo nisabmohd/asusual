@@ -14,4 +14,7 @@ description: Creating, editing, reordering, archiving and deleting habits, and h
 
 **Pitfalls**
 - Day toggles are 44 dp circles inside 48 dp touch boxes; the day name is the TalkBack label, the single letter is hidden.
-- One reminder per habit (`reminderMinutes`); turning it on asks for the notification permission.
+- Turning a reminder on asks for the notification permission.
+- Several reminder times: the form's `times` are always sorted; the first is `reminderMinutes`, the rest `extraReminders` ("780,1080").
+- At most hides Any days: `HabitForm.weekly` is false for a limit even if `anyDays` was left on.
+- Pause and Resume act at once and close the editor; they don't save other edits in the form.

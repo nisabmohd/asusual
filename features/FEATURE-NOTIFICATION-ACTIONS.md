@@ -9,7 +9,7 @@ Design: `design/notifications.png`.
 | --- | --- |
 | Check-off habit (e.g. Vitamins) | **Done** · **Dismiss** |
 | Measured habit (e.g. Read, 20 pages) | **Done** · **+5 pages** · **Dismiss** |
-| Note reminder ("Stay calm · how did today go?") | **Add note** · **Done** · **Skip** |
+| Note reminder ("Stay calm · how did today go?") | **Add note** · **Done** |
 
 - **Done**: marks today Done (a measured habit is set to its goal), cancels the notification, and updates Today and the widgets.
 - **+N <unit>**: adds the habit's step (the same step as + on the amount sheet). The notification updates its text ("You're at 20 of 20 pages today"). Once the goal is reached, the habit is Done and the notification goes away.

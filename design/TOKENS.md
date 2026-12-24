@@ -1,51 +1,51 @@
 # Design tokens (extracted from `Habit Tracker UI.html`)
 
-The designs are in `Habit Tracker UI.html` in this folder: open it in a browser to see every screen as a 390 dp wide artboard.
+The designs are the PNGs in this folder, one per screen.
 
 ## Colors
-`tone(h, s, l)` = `hsl(h s% l%)`. Default accent hue = **38** (Amber) (user, 2026-11-02; 1.5.1 briefly made it Rose 345; 150 green before 1.2). Installs keep the hue they saved, except Green (150), which is read as Rose.
+`tone(h, s, l)` = `hsl(h s% l%)`. Default accent hue = **155** (Green, the logo; design 2026-12-24). It was Rust 12 from 1.6.2 and Amber 38 before. Installs keep the hue they saved; Amber is read as Rust, Plum (330) and the first Green (150) as Rose.
 
-Accents (More → Appearance, shown when Dynamic color is off): Rose 345, Teal 192, Blue 215, Purple 275, Plum 330, Rust 12, Amber 38 (Rose in Green's place, user 2026-11-02). Blue is the logo's colour; the design and store captures use it.
+Accents (More → Appearance, shown when Dynamic color is off), in order: **Green 155**, Teal 192, Blue 215, Purple 275, Rose 345, Rust 12. The design captures use Green.
 
-App palette `seedColorScheme(h, dark)` in `ui/theme/Color.kt`. Surfaces and roles are Asusual's original ones (the user rejected Burrow's in 1.5.1: "I want old UI"); primary, the containers, error and scrim are the richer 1.5.1 tones. With Dynamic color on (Android 12+), the system's wallpaper scheme replaces all of it; habit colours never change.
+App palette `seedColorScheme(h, dark)` in `ui/theme/Color.kt`. Green has fixed brand values; Rust keeps primary #9E442E and primaryContainer #FCDCD4 in light. With Dynamic color on (Android 12+) the wallpaper scheme replaces all of it; habit colours never change.
 
-| Role | Used for | Light | Dark |
-| --- | --- | --- | --- |
-| background / surface | the page | tone(h,30,96) | tone(h,14,7) |
-| surfaceContainerLowest | cards, rows, note cards | tone(h,40,99) | tone(h,14,5) |
-| surfaceContainerLow | | tone(h,40,99) | tone(h,12,12) |
-| surfaceContainer | the nav bar | tone(h,32,93) | tone(h,14,15) |
-| surfaceContainerHigh | icon buttons, tiles, tracks, the skipped card, today's column | tone(h,28,91) | tone(h,12,18) |
-| surfaceContainerHighest | | tone(h,24,88) | tone(h,12,22) |
-| surfaceVariant | | tone(h,28,91) | tone(h,12,18) |
-| primary / secondary | | tone(h,55,40) | tone(h,86,82) |
-| onPrimary / onSecondary | | #ffffff | tone(h,60,17) |
-| primaryContainer | hero, Welcome panel | tone(h,88,91) | tone(h,40,27) |
-| onPrimaryContainer | | tone(h,62,19) | tone(h,90,92) |
-| secondaryContainer | selected chips and pills | tone(h,34,87) | tone(h,14,25) |
-| onSecondaryContainer | | tone(h,30,17) | tone(h,40,90) |
-| onBackground / onSurface | text | tone(h,15,11) | tone(h,10,93) |
-| onSurfaceVariant | muted text | tone(h,8,36) | tone(h,8,68) |
-| outline / outlineVariant | | tone(h,8,60) / tone(h,14,84) | tone(h,8,45) / tone(h,8,28) |
-| error / errorContainer / onErrorContainer | | tone(356,64,44) / tone(356,86,92) / tone(356,60,22) | tone(356,90,78) / tone(356,42,27) / tone(356,90,92) |
+| Role | Light | Dark | Green light | Green dark |
+| --- | --- | --- | --- | --- |
+| background | hsl(h 18% 96%) | hsl(h 8% 7%) | #F3F7F5 | #101312 |
+| card (surfaceContainerLowest) | hsl(h 30% 99%) | hsl(h 7% 12%) | #FCFDFD | #1C211F |
+| surfaceContainer (nav bar) | hsl(h 20% 93%) | hsl(h 7% 14%) | #EAF1EE | #212624 |
+| surfaceContainerHigh | hsl(h 16% 91%) | hsl(h 6% 19%) | #E4ECE9 | #2E3331 |
+| primary | hsl(h 55% 38%) | hsl(h 60% 78%) | #2B6F52 | #92D3B5 |
+| onPrimary | #FFFFFF | hsl(h 60% 15%) | #FFFFFF | #0F3D2A |
+| primaryContainer | hsl(h 60% 90%) | hsl(h 30% 24%) | #D6EBE0 | #2B5040 |
+| onPrimaryContainer | hsl(h 62% 17%) | hsl(h 60% 90%) | #104630 | #D6F5E8 |
+| secondaryContainer | hsl(h 22% 87%) | hsl(h 10% 24%) | #D7E5DF | #37433E |
+| onSecondaryContainer | hsl(h 30% 16%) | hsl(h 30% 90%) | #1D352B | #DEEDE7 |
+| onSurface (text) | hsl(h 12% 11%) | #E9E4E2 | #191F1D | #E9E4E2 |
+| onSurfaceVariant (muted) | hsl(h 7% 36%) | hsl(h 6% 68%) | #55625D | #A9B2AE |
+| outline | hsl(h 7% 60%) | hsl(h 5% 45%) | #92A09A | #6D7874 |
+| outlineVariant | hsl(h 10% 84%) | hsl(h 6% 25%) | #D2DAD7 | #3C4440 |
+| error | #B82832 | #F9949B | | |
+| errorContainer | #FCD9DB | #62282C | | |
+
+Dark is the "lifted" set: cards are lighter than the page. A Done card is filled with the habit's `soft` in light and `mid` in dark (`HabitColors.done`).
 
 Colours that can't follow the accent (`res/values*/colors.xml`):
-- Launch screen (`asusual_bg`) and the widgets' loading screen (`widget_bg`) follow the system. On Android 12+ they are `system_neutral1_10` / `system_neutral1_900` and Glance's `widgetBackground` (`system_accent2_50` / `system_accent2_800`). Below 12 there are no system colours, so they use the logo's blue (hue 215): page tone(215,30,96) / tone(215,14,7), widget tone(215,34,87) / tone(215,14,25).
-- Widgets below Android 12 use `seedColorScheme(LOGO_HUE = 215)`. On 12+ they use the wallpaper colours.
-- Launcher shortcuts use the logo's blue: primaryContainer tone(215,88,91) with onPrimaryContainer tone(215,62,19).
+- Launch screen (`asusual_bg`) and the widgets' loading screen (`widget_bg`) follow the system on Android 12+ (`system_neutral1_10` / `system_neutral1_900`, Glance's `widgetBackground`). Below 12, and always for the launcher shortcuts, they are the Green values above.
+- Widgets below Android 12 use `seedColorScheme(LOGO_HUE)`. On 12+ they use the wallpaper colours.
 - The launcher icon background is the logo's green `#2B6F52` (`asusual_primary`).
 
 Habit palette `hab(hue, dark)`:
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| solid | tone(h,48,40) | tone(h,50,66) |
-| soft | tone(h,55,92) | tone(h,22,19) |
-| mid | tone(h,48,82) | tone(h,30,30) |
+| solid | tone(h,48,40) | tone(h,42,66) |
+| soft | tone(h,55,92) | tone(h,20,18) |
+| mid | tone(h,48,82) | tone(h,24,22) |
 | on | #ffffff | tone(h,40,12) |
-| ink | tone(h,50,24) | tone(h,60,84) |
+| ink | tone(h,50,24) | tone(h,50,85) |
 
-Habit card: bg = skip ? hi : card; progress fill = done ? mid : soft; icon tile = done ? solid : partial ? mid : skip ? card : soft.
+Habit card: bg = skip ? hi : card; progress fill = done ? done : soft; icon tile = done ? solid : partial ? mid : skip ? card : soft.
 
 Sample habit hues: sun 38, book 215, drop 192, calm 275, dumbbell 12, pill 95, leaf 150, pen 330.
 
