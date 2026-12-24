@@ -18,5 +18,10 @@
             android:name=".DriveStateActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Fills the app with the designs' habits, for screenshots. -->
+        <activity
+            android:name=".SampleDataActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

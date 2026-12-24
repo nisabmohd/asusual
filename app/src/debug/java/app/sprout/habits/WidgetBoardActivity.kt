@@ -58,7 +58,10 @@ class WidgetBoardActivity : Activity() {
             )
         }
         val streakIds = mutableListOf<Int>()
-        fun widget(receiver: Class<*>, widthDp: Float, heightDp: Float, label: String): View {
+        fun widget(receiver: Class<*>, cellWidth: Float, cellHeight: Float, label: String): View {
+            // As a launcher tells it: the cell less the 8 dp Android keeps free on each side.
+            val widthDp = cellWidth - 16f
+            val heightDp = cellHeight - 16f
             val id = host.allocateAppWidgetId().also(ids::add)
             val provider = ComponentName(this, receiver)
             // The size goes with the bind, so the widget's first draw is already at this size.
@@ -85,7 +88,7 @@ class WidgetBoardActivity : Activity() {
             // A label TalkBack and the capture script can find the widget by.
             return FrameLayout(this).apply {
                 contentDescription = label
-                addView(view, FrameLayout.LayoutParams(dp(widthDp), dp(heightDp)))
+                addView(view, FrameLayout.LayoutParams(dp(cellWidth), dp(cellHeight)))
             }
         }
         // Five widgets, all at sizes where nothing is cut: Today, This week (five habits) and the

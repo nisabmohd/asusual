@@ -4,6 +4,9 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import app.sprout.habits.R
 
+/** The fixed habit color choices, in the order the design shows them. */
+val HABIT_HUES = listOf(275, 215, 192, 150, 95, 38, 12, 330)
+
 /** The icon picker's groups, in the order the sheet shows them. */
 enum class IconGroup(@StringRes val label: Int) {
     HEALTH(R.string.icon_group_health),

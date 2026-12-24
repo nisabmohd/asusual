@@ -2,7 +2,7 @@ package app.sprout.habits.ui
 
 import app.sprout.habits.TestStrings
 import app.sprout.habits.data.Habit
-import app.sprout.habits.data.SampleData
+import app.sprout.habits.data.StarterHabits
 import app.sprout.habits.data.TrackType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -10,7 +10,7 @@ import org.junit.Test
 
 /** Get started's rules: the suggestions, your own habits, the practice habit and the goal lines. */
 class GetStartedTest {
-    private val suggestions = welcomeSuggestions(TestStrings)
+    private val suggestions = StarterHabits.all(TestStrings)
 
     @Test fun fiveSuggestionsInTheAppLanguage() =
         assertEquals(listOf("Wake up at 7", "Read", "Drink water", "Workout", "Evening journal"), suggestions.map { it.name })
@@ -19,9 +19,6 @@ class GetStartedTest {
         assertTrue(suggestions.any { it.trackType == TrackType.CHECK })
         assertTrue(suggestions.any { it.trackType == TrackType.AMOUNT })
     }
-
-    @Test fun suggestionsAreSampleHabits() =
-        assertTrue(SampleData.habits(TestStrings).map { it.name }.containsAll(suggestions.map { it.name }))
 
     @Test fun ownHabitIsCheckOffEveryDayTrimmed() {
         val h = ownHabit("  Stretch  ", 0)
@@ -57,7 +54,7 @@ class GetStartedTest {
     @Test fun goalLines() {
         assertEquals("20 pages", goalLine(suggestions[1], TestStrings))
         assertEquals("Once a day", goalLine(suggestions[0], TestStrings))
-        val walk = SampleData.habits(TestStrings).first { it.daysMask != Habit.EVERY_DAY }
+        val walk = suggestions[0].copy(daysMask = 0b0011111)
         assertEquals("Weekdays", goalLine(walk, TestStrings))
         assertEquals("30 min · Weekdays", goalLine(walk.copy(trackType = TrackType.AMOUNT, target = 30.0, unit = "min"), TestStrings))
     }

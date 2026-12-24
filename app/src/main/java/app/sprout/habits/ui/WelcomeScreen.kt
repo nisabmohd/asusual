@@ -1,7 +1,28 @@
 package app.sprout.habits.ui
 
+import app.sprout.habits.data.HABIT_HUES
+import app.sprout.habits.ui.components.AppLogo
+import app.sprout.habits.ui.components.RoundCheck
+import app.sprout.habits.ui.theme.WelcomeLogoSize
+import app.sprout.habits.ui.theme.WelcomeLogoShape
+import app.sprout.habits.ui.theme.CardGap
+import app.sprout.habits.ui.theme.CheckCircleSize
+import app.sprout.habits.ui.theme.TileTextGap
+import app.sprout.habits.ui.theme.HabitCardPadding
+import app.sprout.habits.ui.theme.ChipHeight
+import app.sprout.habits.ui.theme.ChipShape
+import app.sprout.habits.ui.theme.BorderThin
+import app.sprout.habits.ui.theme.IconSizeChip
+import app.sprout.habits.ui.theme.IconLabelGap
+import app.sprout.habits.ui.today.HabitCardShape
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.border
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import kotlinx.coroutines.flow.first
 import app.sprout.habits.ui.theme.FieldShape
-import app.sprout.habits.ui.theme.HabitCardCorner
 import app.sprout.habits.ui.theme.HabitCardMinHeight
 import app.sprout.habits.ui.theme.IconSizeSmall
 import app.sprout.habits.ui.theme.IconSizeTiny
@@ -13,7 +34,6 @@ import app.sprout.habits.ui.theme.Space12
 import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space20
 import app.sprout.habits.ui.theme.Space24
-import app.sprout.habits.ui.theme.Space32
 import app.sprout.habits.ui.theme.Space4
 import app.sprout.habits.ui.theme.Space8
 import app.sprout.habits.ui.theme.TouchTarget
@@ -62,7 +82,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -78,7 +97,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -90,7 +108,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import app.sprout.habits.AppContainer
 import app.sprout.habits.R
 import app.sprout.habits.Strings
@@ -98,7 +115,7 @@ import app.sprout.habits.data.Entry
 import app.sprout.habits.data.EntryStatus
 import app.sprout.habits.data.Habit
 import app.sprout.habits.data.HabitIcon
-import app.sprout.habits.data.SampleData
+import app.sprout.habits.data.StarterHabits
 import app.sprout.habits.data.TrackType
 import app.sprout.habits.domain.DayOutcome
 import app.sprout.habits.domain.displayUnit
@@ -126,21 +143,19 @@ import app.sprout.habits.ui.today.TodayViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 /*
- * Get started (2026-10-25, after Burrow's Welcome): the pitch, then two steps in one screen with
- * dots on top. Step 1 picks habits (five of the sample habits as suggestions, plus your own from a sheet); step 2 is a
- * practice card that teaches swipe, tap and hold, where hold logs part of it (Partial) and takes a
- * note, shown as the Journal shows it. Nothing is
- * saved until "Go to Today": picked habits then replace the sample habits; with none picked the
- * sample habits stay, with their banner, as before.
+ * Get started (design 2026-12-24, 21): what Asusual is on one screen, then two steps with dots on
+ * top. Step 1 picks habits (five suggestions, plus your own from a sheet); step 2 is a practice card
+ * that teaches swipe, tap and hold, where hold logs part of it (Partial) and takes a note, shown as
+ * the Journal shows it. Both have Skip. Nothing is saved until the end; with nothing picked, Today
+ * opens on its empty state. Backup, Health Connect and alarms are offered later, on Today.
  */
 
 private const val STEPS = 2
-private val HUES = listOf(275, 215, 192, 150, 95, 38, 12, 330)
 
 @Composable
 fun WelcomeScreen(container: AppContainer, onDone: suspend () -> Unit) {
     val strings = rememberStrings()
-    val suggestions = remember(strings) { welcomeSuggestions(strings) }
+    val suggestions = remember(strings) { StarterHabits.all(strings) }
     // Indexes into suggestions, and the user's own habits by name. Kept across rotation.
     var page by rememberSaveable { mutableIntStateOf(0) }
     val picked = rememberSaveable(saver = intListSaver()) { mutableStateListOf() }
@@ -149,6 +164,16 @@ fun WelcomeScreen(container: AppContainer, onDone: suspend () -> Unit) {
     val scope = rememberCoroutineScope()
     var finishing by remember { mutableStateOf(false) }
 
+    fun finish(habits: List<Habit>) {
+        if (finishing) return
+        finishing = true
+        scope.launch {
+            val now = System.currentTimeMillis()
+            habits.forEach { container.repository.saveHabit(it.copy(createdAt = now)) }
+            onDone()
+        }
+    }
+
     fun chosen(): List<Habit> = picked.sorted().map { suggestions[it] } +
         own.filter { it !in ownOff }.mapIndexed { i, name -> ownHabit(name, i) }
 
@@ -156,39 +181,28 @@ fun WelcomeScreen(container: AppContainer, onDone: suspend () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().background(colors.background).safeDrawingPadding()) {
         if (page > 0) {
-            Row(Modifier.fillMaxWidth().padding(start = Space16, top = Space8, end = Space16), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(start = Space16, top = Space8, end = Space4), verticalAlignment = Alignment.CenterVertically) {
                 HeaderIconButton(R.drawable.ic_arrow_back, stringResource(R.string.action_back), onClick = { page-- })
+                Spacer(Modifier.weight(1f))
+                // From the picks: nothing to start with. From the practice: with what was picked.
+                TextButton(onClick = { finish(if (page == 1) emptyList() else chosen()) }, modifier = Modifier.heightIn(min = TouchTarget)) {
+                    Text(stringResource(R.string.welcome_skip), style = AsusualType.label)
+                }
             }
             StepDots(page - 1, Modifier.align(Alignment.CenterHorizontally).padding(top = Space4, bottom = Space16))
         }
-        AnimatedContent(page, Modifier.weight(1f), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "welcome") { p ->
+        AnimatedContent(page, Modifier.weight(1f).fillMaxWidth(), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "welcome") { p ->
             when (p) {
                 0 -> Pitch()
                 1 -> PickStep(suggestions, picked, own, ownOff)
                 else -> PracticeStep(practiceHabit(chosen(), suggestions), strings)
             }
         }
-        Row(Modifier.fillMaxWidth().padding(Space16), horizontalArrangement = Arrangement.spacedBy(Space12)) {
+        Box(Modifier.fillMaxWidth().padding(Space16)) {
             when (page) {
-                0 -> BottomButton(stringResource(R.string.welcome_start), Modifier.fillMaxWidth()) { page = 1 }
-                1 -> {
-                    FilledTonalButton(onClick = { picked.clear(); ownOff.clear(); ownOff.addAll(own); page = 2 }, modifier = Modifier.weight(1f).height(LargeButtonHeight)) {
-                        Text(stringResource(R.string.welcome_skip), style = AsusualType.cardTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    BottomButton(stringResource(R.string.welcome_continue), Modifier.weight(1f), enabled = chosen().isNotEmpty()) { page = 2 }
-                }
-                else -> BottomButton(stringResource(R.string.welcome_go), Modifier.fillMaxWidth(), enabled = !finishing) {
-                    finishing = true
-                    val habits = chosen()
-                    scope.launch {
-                        if (habits.isNotEmpty()) {
-                            SampleData.remove(container.repository, container.settings)
-                            val now = System.currentTimeMillis()
-                            habits.forEach { container.repository.saveHabit(it.copy(createdAt = now)) }
-                        }
-                        onDone()
-                    }
-                }
+                0 -> BottomButton(stringResource(R.string.welcome_start)) { page = 1 }
+                1 -> BottomButton(stringResource(R.string.welcome_continue), enabled = chosen().isNotEmpty()) { page = 2 }
+                else -> BottomButton(stringResource(R.string.welcome_go), enabled = !finishing) { finish(chosen()) }
             }
         }
         if (page == 0) {
@@ -204,17 +218,14 @@ fun WelcomeScreen(container: AppContainer, onDone: suspend () -> Unit) {
 }
 
 @Composable
-private fun BottomButton(text: String, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick = onClick, enabled = enabled, modifier = modifier.height(LargeButtonHeight)) {
+private fun BottomButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(LargeButtonHeight)) {
         Text(text, style = AsusualType.cardTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** Step 1's five suggestions, check-off and measured: Wake up at 7, Read, Drink water, Workout, Evening journal. */
-internal fun welcomeSuggestions(strings: Strings): List<Habit> = SampleData.habits(strings).slice(listOf(0, 1, 2, 4, 7))
-
 /** A habit the user typed: check off, every day, the next colour in turn. */
-internal fun ownHabit(name: String, index: Int) = Habit(name = name.trim(), icon = HabitIcon.TODO.key, colorHue = HUES[index % HUES.size])
+internal fun ownHabit(name: String, index: Int) = Habit(name = name.trim(), icon = HabitIcon.TODO.key, colorHue = HABIT_HUES[index % HABIT_HUES.size])
 
 /** The practice card's habit: the first picked one you can measure (to show Partial), else the first picked, else Read. */
 internal fun practiceHabit(chosen: List<Habit>, suggestions: List<Habit>): Habit =
@@ -222,7 +233,7 @@ internal fun practiceHabit(chosen: List<Habit>, suggestions: List<Habit>): Habit
 
 // ---- The pitch ----
 
-/** The logo, a panel of what Asusual looks like in use, the promise. */
+/** The logo, a peek at Today, the promise, and three things worth knowing about. */
 @Composable
 internal fun Pitch() {
     val colors = MaterialTheme.colorScheme
@@ -231,58 +242,86 @@ internal fun Pitch() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space16),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(Modifier.padding(vertical = Space24), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space12)) {
-            HabitTile(R.drawable.ic_asusual, colors.primaryContainer, colors.onPrimaryContainer)
+        Row(Modifier.padding(top = Space24, bottom = Space16), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space12)) {
+            AppLogo(WelcomeLogoSize, WelcomeLogoShape)
             Text(stringResource(R.string.app_name), style = AsusualType.title, color = colors.onBackground)
         }
-        val read = SampleData.habits(strings)[1]
+        val wake = StarterHabits.wake(strings)
+        val read = StarterHabits.read(strings)
+        val vitamins = StarterHabits.vitamins(strings)
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(SheetCorner)).background(colors.primaryContainer).padding(Space20),
-            verticalArrangement = Arrangement.spacedBy(Space12),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(SheetCorner)).background(colors.primaryContainer).padding(Space16),
+            verticalArrangement = Arrangement.spacedBy(CardGap),
         ) {
-            // A partial card: the fill and the ring both at 75%.
-            PreviewCard(Modifier.fillMaxWidth().rotate(-1.5f), fill = 0.75f, hue = read.colorHue.toFloat()) {
-                HabitTile(HabitIcon.fromKey(read.icon).drawable, read.colorHue.toFloat())
-                Column(Modifier.weight(1f).padding(horizontal = Space12)) {
-                    Text(read.name, style = AsusualType.cardTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(TodayViewModel.amountOf(read, 15.0, strings), style = AsusualType.supporting, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val wakeColors = habitColors(wake.colorHue.toFloat())
+            PeekCard(wake.name, stringResource(R.string.done_at, TodayViewModel.formatTime(6 * 60 + 52)), fill = 1f, fillColor = wakeColors.done, tile = {
+                HabitTile(HabitIcon.fromKey(wake.icon).drawable, wakeColors.solid, wakeColors.on)
+            }) {
+                Box(Modifier.size(CheckCircleSize).background(wakeColors.solid, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = wakeColors.on, modifier = Modifier.size(IconSizeSmall))
                 }
+            }
+            // A partial card: the fill and the ring both at 75%.
+            PeekCard(read.name, TodayViewModel.amountOf(read, 15.0, strings), fill = 0.75f, fillColor = habitColors(read.colorHue.toFloat()).soft, tile = {
+                HabitTile(HabitIcon.fromKey(read.icon).drawable, habitColors(read.colorHue.toFloat()).mid, habitColors(read.colorHue.toFloat()).ink)
+            }) {
                 ProgressRing(0.75f, read.colorHue.toFloat(), stringResource(R.string.percent, 75))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(Space12)) {
-                val wake = SampleData.habits(strings)[0]
-                PreviewCard(Modifier.weight(1f).rotate(1f), column = true) {
-                    habitColors(wake.colorHue.toFloat()).let { HabitTile(R.drawable.ic_check, it.solid, it.on) }
-                    Spacer(Modifier.height(Space12))
-                    Text(wake.name, style = AsusualType.cardTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(R.string.done_at, TodayViewModel.formatTime(6 * 60 + 52)), style = AsusualType.supporting, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                // The streak card is Vitamins (user, 2026-11-09).
-                val vitamins = SampleData.habits(strings)[5]
-                PreviewCard(Modifier.weight(1f).rotate(2f), column = true) {
-                    HabitTile(HabitIcon.fromKey(vitamins.icon).drawable, vitamins.colorHue.toFloat())
-                    Spacer(Modifier.height(Space12))
-                    Text(pluralStringResource(R.plurals.streak_days, 11, 11), style = AsusualType.cardTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(vitamins.name, style = AsusualType.supporting, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            PeekCard(
+                pluralStringResource(R.plurals.streak_days, 11, 11),
+                stringResource(R.string.line_pair, vitamins.name, pluralStringResource(R.plurals.days_a_week, 3, 3)),
+                tile = { HabitTile(HabitIcon.fromKey(vitamins.icon).drawable, vitamins.colorHue.toFloat()) },
+            )
         }
-        Spacer(Modifier.height(Space32))
-        Text(stringResource(R.string.welcome_title), style = AsusualType.display, color = colors.onBackground, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(Space12))
+        Spacer(Modifier.height(Space24))
+        Text(stringResource(R.string.welcome_title), style = AsusualType.screenTitle, color = colors.onBackground, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(Space8))
         Text(stringResource(R.string.welcome_body), style = AsusualType.body, color = colors.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space8))
+        Spacer(Modifier.height(Space16))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ItemGap, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+            FeatureChip(R.drawable.ic_sym_alarm, stringResource(R.string.extras_alarms))
+            FeatureChip(R.drawable.ic_nav_journal, stringResource(R.string.journal_title))
+            FeatureChip(R.drawable.ic_sym_favorite, stringResource(R.string.health_connect))
+        }
         Spacer(Modifier.height(Space16))
     }
 }
 
-/** A white card in the pitch panel; [fill] tints part of it in the habit's soft colour, like a partial habit card. */
+/** A Today card in the panel, only to look at: [fill] of it in [fillColor]. */
 @Composable
-private fun PreviewCard(modifier: Modifier, fill: Float = 0f, hue: Float = 0f, column: Boolean = false, content: @Composable () -> Unit) {
+private fun PeekCard(
+    title: String,
+    line: String,
+    fill: Float = 0f,
+    fillColor: Color = Color.Transparent,
+    tile: @Composable () -> Unit,
+    trailing: @Composable () -> Unit = {},
+) {
     val colors = MaterialTheme.colorScheme
-    Box(modifier.clip(RoundedCornerShape(HabitCardCorner)).background(colors.surfaceContainerLowest)) {
-        if (fill > 0f) Box(Modifier.matchParentSize()) { Box(Modifier.fillMaxHeight().fillMaxWidth(fill).background(habitColors(hue).soft)) }
-        if (column) Column(Modifier.padding(Space16)) { content() }
-        else Row(Modifier.fillMaxWidth().padding(Space12), verticalAlignment = Alignment.CenterVertically) { content() }
+    Box(Modifier.fillMaxWidth().clip(HabitCardShape).background(colors.surfaceContainerLowest)) {
+        if (fill > 0f) Box(Modifier.matchParentSize()) { Box(Modifier.fillMaxHeight().fillMaxWidth(fill).background(fillColor)) }
+        Row(Modifier.fillMaxWidth().heightIn(min = HabitCardMinHeight).padding(HabitCardPadding), verticalAlignment = Alignment.CenterVertically) {
+            tile()
+            Column(Modifier.weight(1f).padding(horizontal = TileTextGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
+                Text(title, style = AsusualType.cardTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line, style = AsusualType.supporting, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            trailing()
+        }
+    }
+}
+
+/** An outlined chip that only names something; not a button. */
+@Composable
+private fun FeatureChip(@DrawableRes icon: Int, label: String) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.heightIn(min = ChipHeight).border(BorderThin, colors.outlineVariant, ChipShape).padding(horizontal = Space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(IconLabelGap),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(IconSizeChip))
+        Text(label, style = AsusualType.label, color = colors.onSurface)
     }
 }
 
@@ -303,7 +342,7 @@ private fun StepDots(current: Int, modifier: Modifier) {
 @Composable
 private fun ColumnScope.StepHeading(step: Int, title: Int, line: Int) {
     val colors = MaterialTheme.colorScheme
-    Text(stringResource(R.string.welcome_step_of, step, STEPS), style = AsusualType.label, color = colors.primary)
+    Text(stringResource(R.string.welcome_step_of, step, STEPS), style = AsusualType.label, color = colors.onSurfaceVariant)
     Spacer(Modifier.height(Space4))
     Text(stringResource(title), style = AsusualType.screenTitle, color = colors.onBackground)
     Spacer(Modifier.height(Space8))
@@ -312,7 +351,7 @@ private fun ColumnScope.StepHeading(step: Int, title: Int, line: Int) {
 }
 
 /**
- * Step 1: the suggestions and the user's own habits as one group of rows, each with a checkbox,
+ * Step 1: the suggestions and the user's own habits as one group of rows, each with a round check,
  * and a last row "Add your own habit" that opens the Your own habit sheet.
  */
 @Composable
@@ -418,7 +457,7 @@ private fun PickRow(habit: Habit, line: String, on: Boolean, shape: RoundedCorne
     Row(
         Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainerLowest)
             .toggleable(on, role = Role.Checkbox) { haptics.toggle(it); onChange(it) }
-            .heightIn(min = HabitCardMinHeight).padding(start = Space12, end = Space8, top = Space12, bottom = Space12),
+            .heightIn(min = HabitCardMinHeight).padding(start = Space12, end = Space16, top = Space12, bottom = Space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HabitTile(HabitIcon.fromKey(habit.icon).drawable, habit.colorHue.toFloat())
@@ -426,7 +465,7 @@ private fun PickRow(habit: Habit, line: String, on: Boolean, shape: RoundedCorne
             Text(habit.name, style = AsusualType.cardTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(line, style = AsusualType.supporting, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Checkbox(checked = on, onCheckedChange = null)
+        RoundCheck(on)
     }
 }
 

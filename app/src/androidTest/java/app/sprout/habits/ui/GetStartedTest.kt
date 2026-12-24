@@ -1,5 +1,6 @@
 package app.sprout.habits.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.sprout.habits.ResourceStrings
+import app.sprout.habits.data.StarterHabits
 import app.sprout.habits.ui.theme.AsusualTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,12 +32,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Get started's two steps: picking habits (and adding your own) and the practice card. */
+@SuppressLint("UnrememberedMutableState") // each test composes once
 @RunWith(AndroidJUnit4::class)
 class GetStartedTest {
     @get:Rule val rule = createComposeRule()
 
     private val strings = ResourceStrings(InstrumentationRegistry.getInstrumentation().targetContext)
-    private val suggestions = welcomeSuggestions(strings)
+    private val suggestions = StarterHabits.all(strings)
 
     @Test fun pickStepListsFiveSuggestionsAndAddYourOwn() {
         rule.setContent { AsusualTheme { PickStep(suggestions, mutableStateListOf(), mutableStateListOf(), mutableStateListOf()) } }
