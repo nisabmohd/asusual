@@ -57,14 +57,16 @@ def font(size, weight):
 
 def headline(d, lines, f):
     """Centred lines; the parts between * are in [KEY]."""
-    y = HEAD_Y
+    # On one baseline, so a comma or a word with tall letters sits where it should; the first
+    # line's capitals start at HEAD_Y.
+    y = HEAD_Y - f.getbbox("H", anchor="ls")[1]
     for line in lines:
         parts = [(t, i % 2 == 1) for i, t in enumerate(line.split("*")) if t]
         width = sum(d.textlength(t, font=f) for t, _ in parts)
         assert width <= W - 120, f"headline line too long: {line!r}"
         x = (W - width) / 2
         for t, key in parts:
-            d.text((x, y), t, font=f, fill=KEY if key else TITLE, anchor="lt")
+            d.text((x, y), t, font=f, fill=KEY if key else TITLE, anchor="ls")
             x += d.textlength(t, font=f)
         y += HEAD_LINE
 
