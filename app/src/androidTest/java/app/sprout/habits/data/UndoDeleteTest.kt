@@ -72,7 +72,7 @@ class UndoDeleteTest {
         val read = repository.saveHabit(Habit(name = "Read", icon = "book", colorHue = 215, createdAt = 0))
         val plan = CsvImport.read(
             "date,habit,status,note\n2026-11-01,Read,done,from the file\n2026-11-02,Read,done,\n2026-11-01,Run,done,",
-            listOf(repository.getHabit(read)!!), emptyList(), emptyList(), HABIT_HUES,
+            listOf(repository.getHabit(read)!!), emptyList(), emptyList(), HABIT_HUES, today = java.time.LocalDate.of(2026, 11, 20),
         )!!
         val day = java.time.LocalDate.of(2026, 11, 1).toEpochDay()
         val mine = Entry(read, day, EntryStatus.SKIP, loggedAt = 5)
