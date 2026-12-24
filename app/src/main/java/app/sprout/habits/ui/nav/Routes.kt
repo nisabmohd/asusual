@@ -21,4 +21,5 @@ import kotlinx.serialization.Serializable
 @Serializable data object BackupRoute
 @Serializable data object RemindersAlarmsRoute
 @Serializable data object AboutRoute
+@Serializable data object HowToRoute
 @Serializable data object LicencesRoute

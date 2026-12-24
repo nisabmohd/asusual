@@ -18,14 +18,16 @@ import app.sprout.habits.data.AsusualDatabase
 /** Holds the app's long-lived objects. The only dependency "graph" in the app. */
 class AppContainer(private val context: Context) {
     private val database by lazy { AsusualDatabase.create(context) }
-    val repository by lazy { HabitRepository(database) { settings.hideSampleBanner() } }
+    val repository by lazy { HabitRepository(database) }
     val settings by lazy { SettingsRepository(context) }
     val reminders by lazy { ReminderScheduler(context, repository) }
     val reminderNotifier by lazy { ReminderNotifier(context, repository) { alarmRinger.queue.value.isNotEmpty() } }
     val alarmRinger by lazy { app.sprout.habits.notify.AlarmRinger(context, repository, settings) }
     val notificationUndo by lazy { app.sprout.habits.notify.NotificationUndo(context) }
+    val habitTimer by lazy { app.sprout.habits.notify.HabitTimer(context, repository, settings, notificationUndo) }
+    val health by lazy { app.sprout.habits.data.HealthConnect(context, repository) }
     val widgets by lazy { WidgetUpdater(context, repository, settings) }
-    val backup by lazy { BackupManager(repository, settings) }
+    val backup by lazy { BackupManager(repository, settings, onReplace = { habitTimer.stop() }) }
     val drive by lazy { DriveBackup(context, backup, settings) }
     val strings: Strings = ResourceStrings(context)
     val updates by lazy { UpdateManager(context, settings) }
