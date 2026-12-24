@@ -1,5 +1,6 @@
 package app.sprout.habits.data.backup
 
+import app.sprout.habits.data.HABIT_HUES
 import app.sprout.habits.data.Entry
 import app.sprout.habits.data.EntryStatus
 import app.sprout.habits.data.Habit
@@ -9,7 +10,11 @@ import app.sprout.habits.data.Note
 import app.sprout.habits.data.SettingsRepository
 import app.sprout.habits.ui.theme.ThemeSettings
 import kotlinx.coroutines.flow.first
+import app.sprout.habits.data.HealthSource
 import app.sprout.habits.data.TrackType
+import app.sprout.habits.domain.encodePauses
+import app.sprout.habits.domain.parsePauses
+import app.sprout.habits.domain.reminderTimes
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.LocalDate
@@ -65,6 +70,12 @@ data class HabitDto(
     val createdAt: Long,
     /** "notification" or "alarm" (1.6.0); absent in older backups, which means notification. */
     val reminderType: String = "notification",
+    /** 1.7.0; absent in older backups. */
+    val extraReminders: List<Int> = emptyList(),
+    val timesPerWeek: Int? = null,
+    val atMost: Boolean = false,
+    val pauses: String = "",
+    val healthSource: String = "NONE",
 )
 
 @Serializable
@@ -76,6 +87,7 @@ data class EntryDto(
     val amount: Double = 0.0,
     /** Epoch millis; absent in backups made before 0.3.0. */
     val loggedAt: Long? = null,
+    val fromHealth: Boolean = false,
 )
 
 @Serializable
@@ -111,6 +123,8 @@ class BackupException(
 class BackupManager(
     private val repository: HabitRepository,
     private val settings: SettingsRepository,
+    /** Before other data takes its place: a running timer belongs to a habit that may be gone. */
+    private val onReplace: () -> Unit = {},
 ) {
 
     suspend fun createBackup(now: Long = System.currentTimeMillis()): BackupFile {
@@ -121,10 +135,10 @@ class BackupManager(
                 HabitDto(
                     it.id, it.name, it.icon, it.colorHue, it.trackType.name, it.target, it.unit, it.durationUnit.name, it.step, it.daysMask,
                     it.reminderMinutes, it.askForNote, it.showOnWidget, it.sortOrder, it.archived, it.createdAt,
-                    it.reminderType.name.lowercase(),
+                    it.reminderType.name.lowercase(), it.reminderTimes().drop(1), it.timesPerWeek, it.atMost, it.pauses, it.healthSource.name,
                 )
             },
-            entries = entries.map { EntryDto(it.habitId, LocalDate.ofEpochDay(it.date).toString(), it.status.name, it.amount, it.loggedAt) },
+            entries = entries.map { EntryDto(it.habitId, LocalDate.ofEpochDay(it.date).toString(), it.status.name, it.amount, it.loggedAt, it.fromHealth) },
             notes = notes.map { NoteDto(it.id, it.habitId, LocalDate.ofEpochDay(it.date).toString(), it.text, it.updatedAt) },
             settings = settings.settings.first().let {
                 SettingsDto(
@@ -147,12 +161,15 @@ class BackupManager(
 
     fun encode(backup: BackupFile): String = json.encodeToString(BackupFile.serializer(), backup)
 
-    /** Replaces everything in the database with [backup]. Validates first; on error nothing changes. */
-    suspend fun restore(backup: BackupFile) {
+    /**
+     * Replaces everything in the database with [backup]. Validates first; on error nothing changes.
+     * Returns what was there before, for Undo.
+     */
+    suspend fun restore(backup: BackupFile): BackupFile {
         val (habits, entries, notes) = toDatabase(backup)
+        val before = createBackup()
+        onReplace()
         repository.replaceAll(habits, entries, notes)
-        // The restored habits replace the sample ones; their ids may match, so forget them.
-        settings.setSampleHabitIds(emptySet())
         backup.settings?.let { dto ->
             val current = settings.settings.first()
             settings.restore(
@@ -171,7 +188,17 @@ class BackupManager(
                 ),
             )
         }
+        return before
     }
+
+    /** What the CSV in [text] would add to the data as it is now, or null if none of it can be read. */
+    suspend fun readCsv(text: String): CsvImport? {
+        val (habits, entries, notes) = repository.snapshot()
+        return CsvImport.read(text, habits, entries, notes, HABIT_HUES)
+    }
+
+    /** Adds [plan]; the result undoes it. */
+    suspend fun add(plan: CsvImport): suspend () -> Unit = repository.addImport(plan)
 
     /** One row per logged day, with its note if there is one. Dates are ISO; opens in any spreadsheet. */
     suspend fun exportCsv(out: OutputStream) {
@@ -212,13 +239,19 @@ class BackupManager(
                     askForNote = it.askForNote, showOnWidget = it.showOnWidget, sortOrder = it.sortOrder,
                     archived = it.archived, createdAt = it.createdAt,
                     reminderType = if (it.reminderType.equals("alarm", ignoreCase = true)) ReminderType.ALARM else ReminderType.NOTIFICATION,
+                    extraReminders = it.extraReminders.filter { m -> m in 0 until 24 * 60 }.joinToString(","),
+                    timesPerWeek = it.timesPerWeek?.coerceIn(1, 6),
+                    atMost = it.atMost,
+                    // Read and written back, so a damaged value is dropped instead of kept.
+                    pauses = encodePauses(parsePauses(it.pauses)),
+                    healthSource = enumOr(it.healthSource, HealthSource.NONE),
                 )
             }
             val ids = habits.mapTo(HashSet()) { it.id }
             if (ids.size != habits.size) throw BackupException(BackupException.Reason.DAMAGED, "This backup is damaged and can't be imported.")
             val entries = backup.entries
                 .filter { it.habitId in ids }
-                .map { Entry(it.habitId, parseDate(it.date), enumOr(it.status, EntryStatus.DONE), if (it.habitId in legacyHours) it.amount / 60 else it.amount, it.loggedAt) }
+                .map { Entry(it.habitId, parseDate(it.date), enumOr(it.status, EntryStatus.DONE), if (it.habitId in legacyHours) it.amount / 60 else it.amount, it.loggedAt, it.fromHealth) }
                 .distinctBy { it.habitId to it.date }
             val notes = backup.notes
                 .filter { it.habitId in ids }

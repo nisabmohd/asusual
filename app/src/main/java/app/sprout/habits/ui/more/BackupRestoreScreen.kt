@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.ui.components.PendingUndoHost
 import app.sprout.habits.ui.theme.BorderThick
 import app.sprout.habits.ui.theme.IconSizeChip
 import app.sprout.habits.ui.theme.IconSizeSmall
@@ -75,6 +76,7 @@ fun BackupRestoreScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val message: (String) -> Unit = { msg -> scope.launch { snackbar.showSnackbar(msg) } }
+    PendingUndoHost(snackbar)
     val files = rememberFileBackup(backup, repository, message)
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -114,9 +116,7 @@ private fun FileBackupContent(settings: Settings, repository: SettingsRepository
     }
 
     SectionLabel(stringResource(R.string.restore))
-    SettingsCard {
-        SettingsRow(stringResource(R.string.import_from_file), stringResource(R.string.import_desc), onClick = files.import) { Chevron() }
-    }
+    SettingsGroup(*importRows(files))
 
     SectionLabel(stringResource(R.string.export_section))
     SettingsCard {

@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.ui.components.LocalPendingUndo
 import app.sprout.habits.ui.theme.Space12
 import app.sprout.habits.ui.theme.Space24
 import app.sprout.habits.ui.theme.Space32
@@ -7,21 +8,14 @@ import app.sprout.habits.ui.theme.Space48
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,9 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import app.sprout.habits.R
 import app.sprout.habits.ui.components.SheetTitleInset
 import app.sprout.habits.ui.components.SheetSidePadding
@@ -99,6 +90,7 @@ fun DriveBackupContent(
     var accountSheet by remember { mutableStateOf(false) }
     var frequencySheet by remember { mutableStateOf(false) }
     var formatSheet by remember { mutableStateOf(false) }
+    val undo = LocalPendingUndo.current
     var restoreSheet by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmDisconnect by remember { mutableStateOf(false) }
@@ -151,7 +143,11 @@ fun DriveBackupContent(
         waiting = null
         val token = drive.tokenFrom(result.data)
         when {
-            token != null -> run(step, token)
+            token != null -> {
+                // The sheet is gone if the activity was recreated under Google's screen.
+                if (step == DriveStep.LIST) restoreSheet = true
+                run(step, token)
+            }
             // Google Drive left unticked on Google's screen: say what's needed.
             drive.driveRefused(result.data) -> { done(); if (step == DriveStep.LIST) restoreSheet = false; onMessage(context.getString(R.string.drive_refused)) }
             // Backed out of Google's screen: nothing to say.
@@ -205,7 +201,7 @@ fun DriveBackupContent(
         SectionLabel(stringResource(R.string.backup_to_file))
         SettingsGroup(
             { SettingsRow(stringResource(R.string.export_to_file), stringResource(R.string.export_anywhere_desc), onClick = { formatSheet = true }) { Chevron() } },
-            { SettingsRow(stringResource(R.string.import_from_file), stringResource(R.string.import_desc), onClick = files.import) { Chevron() } },
+            *importRows(files),
         )
     } else {
         val failed = settings.lastBackupError != null && !backingUp
@@ -266,7 +262,7 @@ fun DriveBackupContent(
                     start(DriveStep.LIST)
                 }) { Chevron() }
             },
-            { SettingsRow(stringResource(R.string.import_from_file), stringResource(R.string.import_short_desc), onClick = files.import) { Chevron() } },
+            *importRows(files),
         )
 
         SectionLabel(stringResource(R.string.backup_other))
@@ -342,10 +338,10 @@ fun DriveBackupContent(
             onDismiss = { restoreSheet = false; backups = null },
             onRestore = { picked, file ->
                 restoreSheet = false
-                scope.launch {
+                undo.launch {
                     try {
-                        backup.restore(file)
-                        onMessage(context.getString(R.string.drive_restored_from, shortDate(picked.createdAt)))
+                        val before = backup.restore(file)
+                        undo.offer(context.getString(R.string.drive_restored_from, shortDate(picked.createdAt))) { backup.restore(before) }
                     } catch (e: BackupException) {
                         onMessage(context.backupError(e))
                     } catch (_: android.database.sqlite.SQLiteException) {
@@ -470,7 +466,7 @@ private fun backupTime(at: Long): String {
     return dayLine(at, R.string.drive_time_today, R.string.drive_time_yesterday, R.string.drive_time_date, timeOnOtherDays = true)
 }
 
-private fun android.content.Context.driveMessage(result: DriveResult): String = getString(
+internal fun android.content.Context.driveMessage(result: DriveResult): String = getString(
     when (result) {
         DriveResult.DONE -> R.string.drive_backed_up
         DriveResult.NO_BACKUP -> R.string.drive_no_backup

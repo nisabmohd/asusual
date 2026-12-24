@@ -3,6 +3,7 @@ package app.sprout.habits.data
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.sprout.habits.data.backup.CsvImport
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -13,7 +14,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Deleting habits (Delete habit, Remove sample data) and Undo putting them back exactly. */
+/** Deleting a habit and Undo putting them back exactly. */
 @RunWith(AndroidJUnit4::class)
 class UndoDeleteTest {
     private lateinit var db: AsusualDatabase
@@ -64,6 +65,28 @@ class UndoDeleteTest {
         repository.setArchived(id, true)
         assertTrue(repository.observeHabits().first().isEmpty())
         repository.setArchived(id, false)
+        assertEquals(listOf("Read"), repository.observeHabits().first().map { it.name })
+    }
+
+    @Test fun aCsvAddsAroundADayLoggedMeanwhileAndUndoTakesOutOnlyItsOwn() = runBlocking {
+        val read = repository.saveHabit(Habit(name = "Read", icon = "book", colorHue = 215, createdAt = 0))
+        val plan = CsvImport.read(
+            "date,habit,status,note\n2026-11-01,Read,done,from the file\n2026-11-02,Read,done,\n2026-11-01,Run,done,",
+            listOf(repository.getHabit(read)!!), emptyList(), emptyList(), HABIT_HUES,
+        )!!
+        val day = java.time.LocalDate.of(2026, 11, 1).toEpochDay()
+        val mine = Entry(read, day, EntryStatus.SKIP, loggedAt = 5)
+        repository.setEntry(mine)
+
+        val undo = repository.addImport(plan)
+        assertEquals(mine, repository.getEntry(read, day))
+        assertNull(repository.getNote(read, day))
+        assertEquals(EntryStatus.DONE, repository.getEntry(read, day + 1)?.status)
+        assertEquals(listOf("Read", "Run"), repository.observeHabits().first().map { it.name })
+
+        undo()
+        assertEquals(mine, repository.getEntry(read, day))
+        assertNull(repository.getEntry(read, day + 1))
         assertEquals(listOf("Read"), repository.observeHabits().first().map { it.name })
     }
 }
