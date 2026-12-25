@@ -754,6 +754,11 @@ def timer():
     d.shell("cmd statusbar collapse")
     dark(False)
     d.shell(f"am force-stop {d.PACKAGE}; rm {prefs}")
+    # Timer and Undo together, on a habit in hours.
+    seed([dict(READ, name="Study", unit="hour", target=1, step=0.25)], [(1, 0, "PARTIAL", 0.12)])
+    d.long_press("Study")
+    save("amount-sheet-timer-undo")
+    d.back()
 
 
 @screen

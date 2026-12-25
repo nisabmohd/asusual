@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.edit
 
+import app.sprout.habits.ui.components.confirm
 import app.sprout.habits.ui.components.SheetActionGap
 import app.sprout.habits.data.HABIT_HUES
 import app.sprout.habits.ui.components.Segments
@@ -246,7 +247,7 @@ private fun EditHabitContent(
                 color = colors.onBackground,
                 modifier = Modifier.weight(1f).padding(start = TopBarTitleGap),
             )
-            HeaderIconButton(R.drawable.ic_check, stringResource(R.string.action_save), primary = true, enabled = form.canSave, onClick = onSave)
+            HeaderIconButton(R.drawable.ic_check, stringResource(R.string.action_save), primary = true, enabled = form.canSave) { haptics.confirm(); onSave() }
         }
 
         Column(
@@ -556,13 +557,12 @@ private fun EditHabitContent(
                         stringResource(R.string.reminder_type_notification),
                         stringResource(R.string.reminder_type_notification_desc),
                         selected = type == ReminderType.NOTIFICATION,
-                    ) { haptics.tick(); type = ReminderType.NOTIFICATION }
+                    ) { type = ReminderType.NOTIFICATION }
                     ChoiceRow(
                         stringResource(R.string.reminder_type_alarm),
                         stringResource(R.string.reminder_type_alarm_desc),
                         selected = type == ReminderType.ALARM,
                     ) {
-                        haptics.tick()
                         type = ReminderType.ALARM
                         // Everything an alarm still needs, in one sheet over this one.
                         if (!alarmSetup.allSet) settingUpAlarms = true

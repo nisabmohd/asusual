@@ -160,29 +160,27 @@ fun JournalScreen(
         }
         val shown = state
         if (shown != null && shown.days.isEmpty()) {
-            // Nothing to list: centred in the space between the chips and Add note (journal-empty.png).
-            Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = FabListEndPadding), contentAlignment = Alignment.Center) {
-                if (shown.hasNotes) {
-                    val picked = shown.options.filter { it.habitId in shown.filter }
-                    val one = picked.singleOrNull()
-                    EmptyState(
-                        icon = one?.icon ?: R.drawable.ic_nav_journal,
-                        hue = one?.hue,
-                        title = when {
-                            shown.from != null && picked.isNotEmpty() -> stringResource(R.string.journal_empty_filters)
-                            shown.from != null -> stringResource(R.string.journal_empty_range, shown.dateLabel)
-                            one != null -> stringResource(R.string.journal_empty_one_habit, one.name)
-                            else -> pluralStringResource(R.plurals.journal_empty_n_habits, picked.size, picked.size)
-                        },
-                        text = if (one != null && shown.from == null) stringResource(R.string.journal_empty_one_habit_text, one.name)
-                            else stringResource(R.string.journal_empty_earlier),
-                        action = stringResource(R.string.journal_show_all),
-                        actionRole = ButtonRole.Secondary,
-                        onAction = viewModel::showAllNotes,
-                    )
-                } else {
-                    EmptyState(R.drawable.ic_nav_journal, stringResource(R.string.journal_empty), stringResource(R.string.journal_empty_hint))
-                }
+            if (shown.hasNotes) {
+                val picked = shown.options.filter { it.habitId in shown.filter }
+                val one = picked.singleOrNull()
+                EmptyState(
+                    icon = one?.icon ?: R.drawable.ic_nav_journal,
+                    modifier = Modifier.weight(1f),
+                    hue = one?.hue,
+                    title = when {
+                        shown.from != null && picked.isNotEmpty() -> stringResource(R.string.journal_empty_filters)
+                        shown.from != null -> stringResource(R.string.journal_empty_range, shown.dateLabel)
+                        one != null -> stringResource(R.string.journal_empty_one_habit, one.name)
+                        else -> pluralStringResource(R.plurals.journal_empty_n_habits, picked.size, picked.size)
+                    },
+                    text = if (one != null && shown.from == null) stringResource(R.string.journal_empty_one_habit_text, one.name)
+                        else stringResource(R.string.journal_empty_earlier),
+                    action = stringResource(R.string.journal_show_all),
+                    actionRole = ButtonRole.Secondary,
+                    onAction = viewModel::showAllNotes,
+                )
+            } else {
+                EmptyState(R.drawable.ic_nav_journal, stringResource(R.string.journal_empty), stringResource(R.string.journal_empty_hint), Modifier.weight(1f))
             }
         } else LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),

@@ -159,9 +159,7 @@ fun InsightsScreen(viewModel: InsightsViewModel, weekStart: java.time.DayOfWeek,
             }
         }
         if (!ui.hasAnything) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                EmptyState(R.drawable.ic_nav_insights, stringResource(R.string.insights_none_title), stringResource(R.string.insights_none_text))
-            }
+            EmptyState(R.drawable.ic_nav_insights, stringResource(R.string.insights_none_title), stringResource(R.string.insights_none_text), Modifier.weight(1f))
             return@Column
         }
         LazyColumn(

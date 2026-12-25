@@ -1,5 +1,8 @@
 package app.sprout.habits.ui.note
 
+import app.sprout.habits.ui.components.tick
+import app.sprout.habits.ui.components.confirm
+import androidx.compose.ui.platform.LocalHapticFeedback
 import app.sprout.habits.ui.components.ActionRowHeight
 import app.sprout.habits.ui.theme.CardPadding
 import app.sprout.habits.ui.theme.HabitCardCorner
@@ -128,6 +131,7 @@ fun WriteNoteScreen(viewModel: WriteNoteViewModel, weekStart: DayOfWeek, writing
     LaunchedEffect(viewModel) { viewModel.done.collect { onClose() } }
     if (!form.loaded) return
 
+    val haptics = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
     var pickingHabit by remember { mutableStateOf(false) }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
@@ -183,7 +187,7 @@ fun WriteNoteScreen(viewModel: WriteNoteViewModel, weekStart: DayOfWeek, writing
                 HeaderIconButton(R.drawable.ic_delete, stringResource(R.string.action_delete), danger = true) { confirmDelete = true }
                 Spacer(Modifier.width(ItemGap))
             }
-            HeaderIconButton(R.drawable.ic_check, stringResource(R.string.action_save), primary = true, enabled = form.canSave, onClick = viewModel::save)
+            HeaderIconButton(R.drawable.ic_check, stringResource(R.string.action_save), primary = true, enabled = form.canSave) { haptics.confirm(); viewModel.save() }
         }
 
         val noteCard: @Composable (Modifier, Modifier) -> Unit = { cardModifier, fieldModifier ->
@@ -289,6 +293,7 @@ private fun HabitPickerSheet(
     onDismiss: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
     // Fully open right away so every habit is visible; the list scrolls if there are many.
     AsusualSheet(onDismissRequest = onDismiss) {
         SheetHeader(stringResource(R.string.choose_habit))
@@ -302,7 +307,7 @@ private fun HabitPickerSheet(
                         .heightIn(min = ActionRowHeight)
                         .clip(RoundedCornerShape(Space16))
                         .background(if (selected) c.soft else colors.surfaceContainerLowest)
-                        .selectable(selected, role = Role.RadioButton) { onPick(h.id) }
+                        .selectable(selected, role = Role.RadioButton) { if (!selected) haptics.tick(); onPick(h.id) }
                         .padding(horizontal = Space12),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

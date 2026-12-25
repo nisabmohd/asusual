@@ -1,5 +1,8 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.ui.components.stepTick
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.BoxWithConstraints
 import app.sprout.habits.ui.components.Segments
 import app.sprout.habits.ui.components.AppLogo
 import app.sprout.habits.ui.theme.RowLogoSize
@@ -307,33 +310,42 @@ fun MoreScreen(
 private fun AccentPicker(selectedHue: Float, onSelect: (Float) -> Unit) {
     val haptics = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.padding(horizontal = Space8, vertical = Space12), verticalArrangement = Arrangement.spacedBy(Space8)) {
-        Text(stringResource(R.string.accent), style = AsusualType.cardTitle, modifier = Modifier.padding(start = Space8))
-        Row(Modifier.fillMaxWidth().selectableGroup()) {
-            ACCENTS.forEach { (hue, name) ->
-                val scheme = seedColorScheme(hue, false)
-                val on = hue == selectedHue
-                Column(
-                    Modifier.weight(1f).clip(FieldShape).selectable(on, role = Role.RadioButton) { if (!on) haptics.tick(); onSelect(hue) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Space4),
-                ) {
-                    Box(
-                        Modifier.size(AccentRingSize).then(if (on) Modifier.border(AccentRingStroke, scheme.primary, CircleShape) else Modifier),
-                        contentAlignment = Alignment.Center,
+    val ring = AccentRingSize - AccentSwatchSize
+    Column(Modifier.padding(vertical = Space12), verticalArrangement = Arrangement.spacedBy(Space8)) {
+        Text(stringResource(R.string.accent), style = AsusualType.cardTitle, modifier = Modifier.padding(horizontal = Space16))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // The first swatch starts and the last one ends at the card's padding, like the rows around
+            // them. On a narrow phone they shrink, so the ring always has room and stays round.
+            val width = maxWidth - Space16 * 2
+            val gaps = ACCENTS.size - 1
+            val size = minOf(AccentSwatchSize, (width - ring * gaps) / ACCENTS.size)
+            val cell = minOf((width - size) / gaps, size + Space16 * 2)
+            Row(Modifier.padding(start = Space16 - (cell - size) / 2).selectableGroup()) {
+                ACCENTS.forEach { (hue, name) ->
+                    val scheme = seedColorScheme(hue, false)
+                    val on = hue == selectedHue
+                    Column(
+                        Modifier.width(cell).clip(FieldShape).selectable(on, role = Role.RadioButton) { if (!on) haptics.tick(); onSelect(hue) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Space4),
                     ) {
-                        Box(Modifier.size(AccentSwatchSize).background(scheme.primary, CircleShape), contentAlignment = Alignment.Center) {
-                            if (on) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(IconSizeSmall))
+                        Box(
+                            Modifier.size(size + ring).then(if (on) Modifier.border(AccentRingStroke, scheme.primary, CircleShape) else Modifier),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(Modifier.size(size).background(scheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+                                if (on) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(IconSizeSmall))
+                            }
                         }
+                        // Six names in one row: they shrink before they are cut off.
+                        val style = if (on) AsusualType.captionStrong else AsusualType.caption
+                        BasicText(
+                            stringResource(name),
+                            style = style.copy(color = if (on) colors.onSurface else colors.onSurfaceVariant),
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = NavLabelMinSize, maxFontSize = style.fontSize, stepSize = AutoSizeStep),
+                        )
                     }
-                    // Six names in one row: they shrink before they are cut off.
-                    val style = if (on) AsusualType.captionStrong else AsusualType.caption
-                    BasicText(
-                        stringResource(name),
-                        style = style.copy(color = if (on) colors.onSurface else colors.onSurfaceVariant),
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = NavLabelMinSize, maxFontSize = style.fontSize, stepSize = AutoSizeStep),
-                    )
                 }
             }
         }
@@ -342,6 +354,7 @@ private fun AccentPicker(selectedHue: Float, onSelect: (Float) -> Unit) {
 
 @Composable
 private fun TextSizeRow(scale: Float, onChange: (Float) -> Unit) {
+    val haptics = LocalHapticFeedback.current
     // Unknown saved value → show "Default"; index 0 (Small) is a real choice.
     val index = TEXT_SCALES.indexOfFirst { it.first == scale }.takeIf { it >= 0 } ?: 1
     val label = stringResource(TEXT_SCALES[index].second)
@@ -352,7 +365,13 @@ private fun TextSizeRow(scale: Float, onChange: (Float) -> Unit) {
         }
         Slider(
             value = index.toFloat(),
-            onValueChange = { onChange(TEXT_SCALES[it.roundToInt()].first) },
+            onValueChange = {
+                val next = it.roundToInt()
+                if (next != index) {
+                    haptics.stepTick()
+                    onChange(TEXT_SCALES[next].first)
+                }
+            },
             valueRange = 0f..(TEXT_SCALES.size - 1).toFloat(),
             steps = TEXT_SCALES.size - 2,
             modifier = Modifier.semantics { stateDescription = label },

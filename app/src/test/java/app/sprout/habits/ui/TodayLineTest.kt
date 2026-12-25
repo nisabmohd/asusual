@@ -7,6 +7,8 @@ import app.sprout.habits.data.Habit
 import app.sprout.habits.data.TrackType
 import app.sprout.habits.domain.DayOutcome
 import app.sprout.habits.domain.WeekGoal
+import app.sprout.habits.ui.today.LogSheetUi
+import app.sprout.habits.ui.today.sheetLine
 import app.sprout.habits.ui.today.todayLine
 import java.time.LocalDate
 import java.time.LocalTime
@@ -72,5 +74,34 @@ class TodayLineTest {
         assertEquals("1 of at most 2 cups", line(measured(2.0, "cups", atMost = true), entry = entry(EntryStatus.DONE, 1.0)))
         assertEquals("2 h 30 min · at most 2 h", line(measured(2.0, "h", atMost = true), entry = entry(EntryStatus.PARTIAL, 2.5)))
         assertEquals("30 min of at most 2 h", line(measured(2.0, "h", atMost = true), entry = entry(EntryStatus.DONE, 0.5)))
+    }
+
+    @Test
+    fun `a partly done habit in hours`() {
+        fun partial(amount: Double, target: Double, unit: String) = line(measured(target, unit), DayOutcome.PARTIAL, entry(EntryStatus.PARTIAL, amount))
+        assertEquals("7 min / 1 hour", partial(0.12, 1.0, "hour"))
+        assertEquals("30 min / 1 h 30 min", partial(0.5, 1.5, "h"))
+        assertEquals("1 h / 1 h 30 min", partial(1.0, 1.5, "h"))
+        assertEquals("1 / 2 h", partial(1.0, 2.0, "h"))
+        assertEquals("10 / 45 min", partial(10.0, 45.0, "min"))
+    }
+
+    private fun sheet(unit: String, target: Double, perUnit: Double?, atMost: Boolean = false) = LogSheetUi(
+        1, today.toEpochDay(), "Study", 0, 215f, TrackType.AMOUNT, target, unit, 0.25, true, "Today", "",
+        EntryStatus.PARTIAL, 0.0, null, "", hasEntry = true, atMost = atMost, minutesPerUnit = perUnit,
+    )
+
+    @Test
+    fun `the amount sheet says part hours in minutes`() {
+        val hour = sheet("hour", 1.0, 60.0)
+        assertEquals("7 min · 12%", sheetLine(hour, 0.12, false, TestStrings))
+        assertEquals("7 min · 12% · running", sheetLine(hour, 0.12, true, TestStrings))
+        assertEquals("hour · 0%", sheetLine(hour, 0.0, false, TestStrings))
+        assertEquals("hour · goal reached", sheetLine(hour, 1.0, true, TestStrings))
+        assertEquals("1 h 30 min · 75%", sheetLine(sheet("h", 2.0, 60.0), 1.5, false, TestStrings))
+        assertEquals("7 min · 53 min left", sheetLine(sheet("h", 1.0, 60.0, atMost = true), 0.12, false, TestStrings))
+        assertEquals("2 h 30 min · 30 min over", sheetLine(sheet("h", 2.0, 60.0, atMost = true), 2.5, false, TestStrings))
+        assertEquals("pages · 75%", sheetLine(sheet("pages", 20.0, null), 15.0, false, TestStrings))
+        assertEquals("min · 27%", sheetLine(sheet("min", 45.0, 1.0), 12.0, false, TestStrings))
     }
 }

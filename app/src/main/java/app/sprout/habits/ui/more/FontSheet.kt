@@ -8,11 +8,9 @@ import androidx.compose.ui.res.stringResource
 import app.sprout.habits.R
 import app.sprout.habits.ui.components.ChoiceRow
 import app.sprout.habits.ui.components.ChoiceSheet
-import app.sprout.habits.ui.components.tick
 import app.sprout.habits.ui.theme.BodyFont
 import app.sprout.habits.ui.theme.AsusualType
 import app.sprout.habits.ui.theme.family
-import androidx.compose.ui.platform.LocalHapticFeedback
 
 /** Each font's name (the same in every language; null = "System default") and its one-line description. */
 private val FONT_INFO: Map<BodyFont, Pair<String?, Int>> = mapOf(
@@ -32,7 +30,6 @@ private fun fontDescription(font: BodyFont): Int = FONT_INFO.getValue(font).seco
 /** Font, as a sheet like Language: every font written in itself, with an "Aa" sample. */
 @Composable
 fun FontSheet(current: BodyFont, onPick: (BodyFont) -> Unit, onDismiss: () -> Unit) {
-    val haptics = LocalHapticFeedback.current
     ChoiceSheet(title = stringResource(R.string.font), onDismiss = onDismiss) {
         FONT_INFO.keys.forEach { font ->
             val family = font.family()
@@ -43,7 +40,6 @@ fun FontSheet(current: BodyFont, onPick: (BodyFont) -> Unit, onDismiss: () -> Un
                 fontFamily = family,
                 trailing = { Text("Aa", style = AsusualType.title.copy(fontFamily = family), color = MaterialTheme.colorScheme.onSurfaceVariant) },
             ) {
-                if (current != font) haptics.tick()
                 onPick(font)
             }
         }

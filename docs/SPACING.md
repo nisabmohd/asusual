@@ -72,11 +72,11 @@ Every sheet is `AsusualSheet` and is built from the same pieces, in `ui/componen
 | Sheet and dialog corners | 28dp |
 | Filter chip | 32dp tall, 8dp corners |
 | Habit chip (Filter by habit sheet) | 40dp tall, 12dp corners, the 28dp tile (8dp corners, 16dp icon) centred 6dp from the left, 12dp right, chips 8dp apart both ways (`HabitChip*` in `HabitFilterSheet.kt`) |
-| Empty state (every screen) | 96dp tile, 28dp corners, 44dp icon; 24dp to the title, 8dp to the line, 24dp to the button; 52dp at the sides; centred (`EmptyState`, `Empty*`) |
+| Empty state (every screen) | 96dp tile, 28dp corners, 44dp icon; 24dp to the title, 8dp to the line, 24dp to the button; 52dp at the sides; the tile starts 35% down the tab on every screen, whatever the header, text or button (`EmptyTileTop`), and only moves up to stay clear of Add note (`EmptyState`, `Empty*`) |
 | Days a week stepper | − and + are 48dp header buttons, 4dp in; the number (`titleNumber`) 8dp before "days a week" (`body`) (`TimesPerWeek` in `EditHabitScreen.kt`) |
 | Reminder times row (every time, the first one included) | 32dp chips in 48dp touch rows, 8dp apart, 16dp at the sides and 8dp above and below |
 | Icon tile row (How to use, the extras sheet, Write about, About's connected apps) | 40dp tile with a 20dp icon, 12dp to the text, at least 68dp tall (`TileRow`); a 40dp pill on the right in a 48dp touch target |
-| Timer pill | 40dp like Undo's, tinted while it runs; the running bar is 16dp tall (`TimerBarHeight`) |
+| Timer pill | 40dp like Undo's, tinted while it runs; beside the name when it is alone, with Undo on a row of their own under it, half each, 8dp apart; the running bar is 16dp tall (`TimerBarHeight`) |
 | Week done check (Done for this week) | 16dp circle, 12dp check, 6dp before the text |
 | Day mark | 32dp in Week, 16dp next to text (an outcome line, a note card's name) |
 | Info row (About's Free and open source, Today's extras card in the same colours) | at least 64dp, primaryContainer, 24dp corners, the row padding (16dp sides, 12dp right of a button, 12dp top and bottom), 12dp from the tile; a 40dp white tile (14dp corners, 20dp icon); an optional 40dp white pill button, 16dp sides, `label` (`InfoRow*` in `InfoRow.kt`) |
@@ -85,7 +85,7 @@ Every sheet is `AsusualSheet` and is built from the same pieces, in `ui/componen
 | Trailing circle on a Today card (open, done, partial ring) | 40dp, 4dp stroke on the ring (`CheckCircleSize`, `ProgressRing*`) |
 | Segmented control | 40dp in a 48dp touch row, outlined, the picked part secondaryContainer with a 16dp check (`Segments`) |
 | Round check (a list to pick several from) | 26dp, 2dp outline when off (`RoundCheck`) |
-| Accent swatch | 44dp, name 4dp under it; the picked one in a 54dp ring, 3dp thick (`AccentSwatchSize`, `AccentRing*`) |
+| Accent swatch | 44dp, smaller where six and the ring don't fit (phones under about 380dp wide), first and last in line with the row padding; name 4dp under it; the picked one in a 54dp ring, 3dp thick (`AccentSwatchSize`, `AccentRing*`) |
 | Extras card icons | 36dp white circles overlapping, with a 2dp ring in the card's colour (`ExtraIcon*`) |
 | Logo | 36dp on Get started, 24dp in More's About row, 80dp on About (`AppLogo`) |
 

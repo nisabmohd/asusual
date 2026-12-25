@@ -170,7 +170,7 @@ private fun TodayContent(
  Header(state, onAddHabit) 
     }
     if (!state.loading && state.habits.isEmpty()) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { NothingToday(state, onAddHabit) }
+        NothingToday(state, onAddHabit, Modifier.weight(1f))
         return@Column
     }
     val listState = rememberLazyListState()
@@ -296,11 +296,12 @@ private fun Segments(habits: List<HabitRowUi>, modifier: Modifier = Modifier) {
 
 /** No habits at all, every habit paused, or a day with nothing due. */
 @Composable
-private fun NothingToday(state: TodayUiState, onAddHabit: () -> Unit) = when {
+private fun NothingToday(state: TodayUiState, onAddHabit: () -> Unit, modifier: Modifier) = when {
     !state.hasHabits -> EmptyState(
         R.drawable.ic_nav_habits,
         stringResource(R.string.today_none_title),
         stringResource(R.string.today_none_text),
+        modifier,
         action = stringResource(R.string.add_habit),
         onAction = onAddHabit,
     )
@@ -308,8 +309,9 @@ private fun NothingToday(state: TodayUiState, onAddHabit: () -> Unit) = when {
         R.drawable.ic_pause,
         stringResource(R.string.everything_paused),
         state.backOn?.let { stringResource(R.string.everything_paused_until, it) } ?: stringResource(R.string.everything_paused_open),
+        modifier,
     )
-    else -> EmptyState(R.drawable.ic_nav_today, stringResource(R.string.today_empty), stringResource(R.string.today_empty_hint))
+    else -> EmptyState(R.drawable.ic_nav_today, stringResource(R.string.today_empty), stringResource(R.string.today_empty_hint), modifier)
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

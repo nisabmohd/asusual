@@ -310,7 +310,7 @@ def measure_with_step():
     d.tap("Save")
     assert on_today("Deep work"), "Deep work left Today"
     line = card_line("Deep work")
-    assert line == "0.5 / 1.5 h", f"partial amount not shown on the card: {line!r}"
+    assert line == "30 min / 1 h 30 min", f"partial amount not shown on the card: {line!r}"
 
 
 @check

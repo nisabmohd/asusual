@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.IntentCompat
 import app.sprout.habits.R
@@ -35,7 +34,6 @@ import app.sprout.habits.data.AlarmSound
 import app.sprout.habits.notify.AlarmSounds
 import app.sprout.habits.ui.components.ChoiceRow
 import app.sprout.habits.ui.components.ChoiceSheet
-import app.sprout.habits.ui.components.tick
 
 /** How long tapping a sound plays it. */
 private const val PREVIEW_MS = 4_000L
@@ -49,7 +47,6 @@ private const val PREVIEW_MS = 4_000L
 @Composable
 fun AlarmSoundSheet(current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
     val preview = remember { SoundPreview() }
     DisposableEffect(Unit) { onDispose { preview.stop() } }
     var playing by remember { mutableStateOf<String?>(null) }
@@ -58,7 +55,6 @@ fun AlarmSoundSheet(current: String, onPick: (String) -> Unit, onDismiss: () -> 
     var picked by remember { mutableStateOf(current.takeIf { AlarmSounds.isPicked(it) }) }
 
     fun choose(sound: String) {
-        haptics.tick()
         onPick(sound)
         playing = sound
         preview.play(context, AlarmSounds.uri(context, sound))

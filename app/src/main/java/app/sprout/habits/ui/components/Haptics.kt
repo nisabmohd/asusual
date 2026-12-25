@@ -11,15 +11,20 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
  * - threshold: a swipe has gone far enough to count; letting go now logs it (once, going out).
  * - confirm: a change is saved (swipe released past the threshold, Save in a sheet).
  * Long-press keeps HapticFeedbackType.LongPress.
+ *
+ * Only the effects every phone has had since Android 8 (a click, a tick, the text handle's light tick,
+ * 8.1). Compose passes a type straight to the phone with no fallback, and the ones named after these
+ * actions (ToggleOn, SegmentTick, GestureThresholdActivate: Android 14; Confirm: 11) do nothing on
+ * older versions and are up to the phone's maker on newer ones.
  */
 
 fun HapticFeedback.toggle(on: Boolean) =
-    performHapticFeedback(if (on) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+    performHapticFeedback(if (on) HapticFeedbackType.VirtualKey else HapticFeedbackType.ContextClick)
 
-fun HapticFeedback.tick() = performHapticFeedback(HapticFeedbackType.SegmentTick)
+fun HapticFeedback.tick() = performHapticFeedback(HapticFeedbackType.ContextClick)
 
-fun HapticFeedback.stepTick() = performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+fun HapticFeedback.stepTick() = performHapticFeedback(HapticFeedbackType.TextHandleMove)
 
-fun HapticFeedback.threshold() = performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+fun HapticFeedback.threshold() = performHapticFeedback(HapticFeedbackType.ContextClick)
 
-fun HapticFeedback.confirm() = performHapticFeedback(HapticFeedbackType.Confirm)
+fun HapticFeedback.confirm() = performHapticFeedback(HapticFeedbackType.VirtualKey)

@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.components
 
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.clickable
 import app.sprout.habits.ui.theme.IconSizeSmall
 import app.sprout.habits.ui.theme.IconLabelGap
@@ -57,6 +58,7 @@ fun ChoiceSheet(
 
 /**
  * One option: title with an optional line under it, the radio on the right; the chosen one is tinted.
+ * Picking another one ticks here, so callers add no haptic of their own.
  * [fontFamily] draws the text in that font (the font sheet shows each font in itself).
  */
 @Composable
@@ -72,12 +74,13 @@ fun ChoiceRow(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = RowMinHeight)
             .background(if (selected) colors.surfaceContainerHigh else Color.Transparent)
-            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected, role = Role.RadioButton) { if (!selected) haptics.tick(); onClick() }
             // Edge to edge, the text at the sheet's title inset (docs/DESIGN-RULES.md → 4).
             .padding(horizontal = SheetTitleInset, vertical = Space8),
         verticalAlignment = Alignment.CenterVertically,

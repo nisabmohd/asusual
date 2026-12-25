@@ -27,7 +27,7 @@ internal fun todayLine(habit: Habit, entry: Entry?, outcome: DayOutcome, goal: W
             if (entry?.fromHealth == true) amountText(habit, entry.amount, strings)
             else doneAt(entry, strings).let { if (week != null) strings(R.string.line_pair, it, week) else it }
         DayOutcome.PARTIAL ->
-            if (measured) strings(R.string.amount_slash_goal, groupedNumber(entry?.amount ?: 0.0), "${groupedNumber(habit.target)} ${habit.displayUnit()}".trim())
+            if (measured) partialText(habit, entry?.amount ?: 0.0, strings)
             else strings(R.string.outcome_partial)
         DayOutcome.SKIP -> strings(R.string.outcome_skipped)
         DayOutcome.OPEN -> when {
@@ -38,6 +38,12 @@ internal fun todayLine(habit: Habit, entry: Entry?, outcome: DayOutcome, goal: W
             else -> TodayViewModel.goalOf(habit, strings)
         }
     }
+}
+
+/** "15 / 20 pages"; with part hours on either side, both are said in full: "7 min / 1 hour", "1 h / 1 h 30 min". */
+private fun partialText(habit: Habit, amount: Double, strings: Strings): String {
+    val parts = isPartHours(habit, amount) || isPartHours(habit, habit.target)
+    return strings(R.string.amount_slash_goal, if (parts) amountText(habit, amount, strings) else groupedNumber(amount), amountText(habit, habit.target, strings))
 }
 
 /** A limit: "Nothing yet · at most 1", "1 of at most 2 cups", over it "2 h 30 min · at most 2 h". */
@@ -51,17 +57,42 @@ private fun limitLine(habit: Habit, entry: Entry?, strings: Strings): String {
     }
 }
 
-private fun isPartHours(habit: Habit, amount: Double) = habit.minutesPerUnit() == 60.0 && amount % 1.0 != 0.0
+private fun isPartHours(habit: Habit, amount: Double) = isPartHours(amount, habit.minutesPerUnit())
+private fun isPartHours(amount: Double, minutesPerUnit: Double?) = minutesPerUnit == 60.0 && amount % 1.0 != 0.0
 
 /** "10,000 steps", "45 min", and part hours in minutes: "8 h 12 min". */
-internal fun amountText(habit: Habit, amount: Double, strings: Strings): String {
-    if (isPartHours(habit, amount)) {
-        val minutes = (amount * 60).roundToInt()
-        if (minutes < 60) return strings(R.string.duration_min, minutes)
-        if (minutes % 60 != 0) return strings(R.string.duration_h_min, formatNumber((minutes / 60).toDouble()), habit.displayUnit(), minutes % 60)
-        return "${minutes / 60} ${habit.displayUnit()}"
+internal fun amountText(habit: Habit, amount: Double, strings: Strings): String =
+    partHoursText(amount, habit.displayUnit(), habit.minutesPerUnit(), strings) ?: "${groupedNumber(amount)} ${habit.displayUnit()}".trim()
+
+/** "7 min", "8 h 12 min"; null for whole hours and every other unit. */
+private fun partHoursText(amount: Double, unit: String, minutesPerUnit: Double?, strings: Strings): String? {
+    if (!isPartHours(amount, minutesPerUnit)) return null
+    val minutes = (amount * 60).roundToInt()
+    return when {
+        minutes < 60 -> strings(R.string.duration_min, minutes)
+        minutes % 60 != 0 -> strings(R.string.duration_h_min, formatNumber((minutes / 60).toDouble()), unit, minutes % 60)
+        else -> "${minutes / 60} $unit"
     }
-    return "${groupedNumber(amount)} ${habit.displayUnit()}".trim()
+}
+
+/**
+ * Under the amount sheet's number: "pages · 75%", "min · 27% · running", "min · goal reached"; for a
+ * limit "cups · 1 left" or "cups · 1 over". Part hours are said in minutes, "0.12 / 1" is hard to
+ * picture: "7 min · 12%", "7 min · 53 min left".
+ */
+internal fun sheetLine(sheet: LogSheetUi, amount: Double, running: Boolean, strings: Strings): String {
+    val pct = if (sheet.target > 0) (amount / sheet.target * 100).roundToInt() else 0
+    fun said(value: Double) = partHoursText(value, sheet.unit, sheet.minutesPerUnit, strings)
+    return buildList {
+        (said(amount) ?: sheet.unit).takeIf { it.isNotEmpty() }?.let(::add)
+        when {
+            sheet.atMost && amount > sheet.target -> add(strings(R.string.limit_over_by, (amount - sheet.target).let { said(it) ?: formatNumber(it) }))
+            sheet.atMost -> add(strings(R.string.limit_left, (sheet.target - amount).let { said(it) ?: formatNumber(it) }))
+            running && amount >= sheet.target -> add(strings(R.string.timer_goal_reached))
+            else -> add(strings(R.string.percent, pct))
+        }
+        if (running && (sheet.atMost || amount < sheet.target)) add(strings(R.string.timer_running))
+    }.joinToString(" · ")
 }
 
 /** "Done at 6:52 AM" when it was logged on that same day; plain "Done" otherwise. */

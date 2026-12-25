@@ -1,5 +1,7 @@
 package app.sprout.habits.ui
 
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -67,6 +69,16 @@ class TimerSheetTest {
     }
 
     private fun save() = rule.onNodeWithText("Save").performScrollTo().performClick()
+
+    /** Side by side with the name they broke "Goal 1 hour · today" into three lines (user, 2026-12-25). */
+    @Test fun timerAndUndoTogetherGoUnderTheGoal() {
+        open(habitId = 1)
+        val goal = rule.onNodeWithText("Goal 45 min · today").getUnclippedBoundsInRoot()
+        val pill = rule.onNodeWithText("Timer").getUnclippedBoundsInRoot()
+        val undo = rule.onNodeWithText("Undo", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("$pill under $goal", pill.top >= goal.bottom)
+        assertTrue("$undo beside $pill", undo.left > pill.right && undo.top < pill.bottom)
+    }
 
     @Test fun savingOneHabitLeavesAnothersTimerRunning() {
         runBlocking { timer.start(1, today, 30 * 60_000L) }

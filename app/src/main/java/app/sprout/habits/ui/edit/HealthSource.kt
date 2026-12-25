@@ -44,7 +44,6 @@ import app.sprout.habits.ui.components.SheetActionGap
 import app.sprout.habits.ui.components.SheetSidePadding
 import app.sprout.habits.ui.components.TitleLineGap
 import app.sprout.habits.ui.components.sheetBottomPadding
-import app.sprout.habits.ui.components.tick
 import app.sprout.habits.ui.components.toggle
 import app.sprout.habits.ui.theme.AsusualType
 import app.sprout.habits.ui.theme.CardShape
@@ -140,7 +139,6 @@ private fun allowLine(source: HealthSource) = stringResource(
 /** What to read: Steps, Sleep, Exercise or Off. Done asks Android for the one that was picked. */
 @Composable
 fun HealthSheet(source: HealthSource, health: HealthConnect, onPick: (HealthSource) -> Unit, onDismiss: () -> Unit) {
-    val haptics = LocalHapticFeedback.current
     val ask = rememberHealthAsk(health)
     // Opened from the switch, the sheet starts on Steps.
     var picked by remember { mutableStateOf(if (source == HealthSource.NONE) HealthSource.STEPS else source) }
@@ -163,7 +161,7 @@ fun HealthSheet(source: HealthSource, health: HealthConnect, onPick: (HealthSour
             HealthSource.EXERCISE to R.string.health_exercise_desc,
             HealthSource.NONE to R.string.health_off_desc,
         ).forEach { (value, line) ->
-            ChoiceRow(sourceName(value), stringResource(line), selected = picked == value) { haptics.tick(); picked = value }
+            ChoiceRow(sourceName(value), stringResource(line), selected = picked == value) { picked = value }
         }
     }
 }

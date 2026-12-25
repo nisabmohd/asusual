@@ -114,15 +114,14 @@ fun HabitsScreen(
         
     }
     if (week?.habits?.isEmpty() == true) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            EmptyState(
-                R.drawable.ic_nav_habits,
-                stringResource(R.string.habits_none_title),
-                stringResource(R.string.habits_none_text),
-                action = stringResource(R.string.add_habit),
-                onAction = onAddHabit,
-            )
-        }
+        EmptyState(
+            R.drawable.ic_nav_habits,
+            stringResource(R.string.habits_none_title),
+            stringResource(R.string.habits_none_text),
+            Modifier.weight(1f),
+            action = stringResource(R.string.add_habit),
+            onAction = onAddHabit,
+        )
         return@Column
     }
     LazyColumn(

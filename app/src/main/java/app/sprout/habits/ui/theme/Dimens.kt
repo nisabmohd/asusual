@@ -96,7 +96,7 @@ val WelcomeLogoShape = RoundedCornerShape(10.dp)
 val RowLogoSize = 24.dp
 /** The check in a pick-several list (`RoundCheck`). */
 val RoundCheckSize = 26.dp
-/** The accent picker: 44 dp swatches, the picked one in a 3 dp ring 2 dp away from it. */
+/** The accent picker: 44 dp swatches (smaller where six don't fit), the picked one in a 3 dp ring 2 dp away from it. */
 val AccentSwatchSize = 44.dp
 val AccentRingSize = 54.dp
 val AccentRingStroke = 3.dp
@@ -159,5 +159,7 @@ val EmptyTileSize = 96.dp
 val EmptyTileShape = RoundedCornerShape(SheetCorner)
 val EmptyIconSize = 44.dp
 val EmptySidePadding = 52.dp
+/** Where the tile starts, as a part of the tab's height: the same on every tab. */
+const val EmptyTileTop = 0.35f
 /** The amount sheet's bar while the timer runs: the slider's track without its handle. */
 val TimerBarHeight = Space16
