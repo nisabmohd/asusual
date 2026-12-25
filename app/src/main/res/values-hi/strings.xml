@@ -755,6 +755,7 @@
     <string name="timer">टाइमर</string>
     <string name="timer_line">टाइमर · %2$s में से %1$s</string>
     <string name="timer_running">चल रहा है</string>
+    <string name="timer_paused">रुका हुआ</string>
     <string name="timer_goal_reached">लक्ष्य पूरा</string>
     <string name="timer_stop">रोकें</string>
     <string name="timer_stop_for">%1$s का टाइमर रोकें</string>

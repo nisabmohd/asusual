@@ -771,6 +771,7 @@
     <string name="timer">Minuteur</string>
     <string name="timer_line">Minuteur · %1$s sur %2$s</string>
     <string name="timer_running">en cours</string>
+    <string name="timer_paused">en pause</string>
     <string name="timer_goal_reached">objectif atteint</string>
     <string name="timer_stop">Arrêter</string>
     <string name="timer_stop_for">Arrêter le minuteur de %1$s</string>

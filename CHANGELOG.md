@@ -31,7 +31,7 @@ Changed:
 - Haptics use the effects every phone has, so they work before Android 14 too, and more controls have one: every pick-one list, Text size, and Save on a habit or a note.
 - Empty screens show their picture at the same height on every tab.
 - The press-and-hold sheet says part hours in minutes ("7 min · 12%" under "0.12 / 1"), and so does a partly done card on Today ("7 min / 1 hour").
-- The accent's ring stays round on narrow phones, and Timer and Undo no longer squeeze the habit's name in the press-and-hold sheet.
+- The accent's ring stays round on narrow phones, and Timer and Undo no longer squeeze the habit's name in the press-and-hold sheet: with both, the timer sits under the number, which shows the running time. Undo stops the timer too.
 - Share on a habit's page sits with Edit, Archive and Delete at the top.
 - One look for every switch between choices, the selected tab has a filled icon, and with more than eight habits the score is one bar.
 - The line under each habit on Today is shorter: the goal, the reminder time, the amount so far, or when it was done. Streaks are on Habits and on the habit's page.

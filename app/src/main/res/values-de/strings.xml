@@ -754,6 +754,7 @@
     <string name="timer">Timer</string>
     <string name="timer_line">Timer · %1$s von %2$s</string>
     <string name="timer_running">läuft</string>
+    <string name="timer_paused">pausiert</string>
     <string name="timer_goal_reached">Ziel erreicht</string>
     <string name="timer_stop">Stopp</string>
     <string name="timer_stop_for">Timer für %1$s stoppen</string>

@@ -76,7 +76,7 @@ Every sheet is `AsusualSheet` and is built from the same pieces, in `ui/componen
 | Days a week stepper | − and + are 48dp header buttons, 4dp in; the number (`titleNumber`) 8dp before "days a week" (`body`) (`TimesPerWeek` in `EditHabitScreen.kt`) |
 | Reminder times row (every time, the first one included) | 32dp chips in 48dp touch rows, 8dp apart, 16dp at the sides and 8dp above and below |
 | Icon tile row (How to use, the extras sheet, Write about, About's connected apps) | 40dp tile with a 20dp icon, 12dp to the text, at least 68dp tall (`TileRow`); a 40dp pill on the right in a 48dp touch target |
-| Timer pill | 40dp like Undo's, tinted while it runs; beside the name when it is alone, with Undo on a row of their own under it, half each, 8dp apart; the running bar is 16dp tall (`TimerBarHeight`) |
+| Timer pill | 40dp like Undo's, tinted while it runs; beside the name with the live time when it is alone; when Undo is there too, centred 12dp under the number, which is then the clock; the running bar is 16dp tall (`TimerBarHeight`) |
 | Week done check (Done for this week) | 16dp circle, 12dp check, 6dp before the text |
 | Day mark | 32dp in Week, 16dp next to text (an outcome line, a note card's name) |
 | Info row (About's Free and open source, Today's extras card in the same colours) | at least 64dp, primaryContainer, 24dp corners, the row padding (16dp sides, 12dp right of a button, 12dp top and bottom), 12dp from the tile; a 40dp white tile (14dp corners, 20dp icon); an optional 40dp white pill button, 16dp sides, `label` (`InfoRow*` in `InfoRow.kt`) |

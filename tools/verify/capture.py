@@ -758,6 +758,10 @@ def timer():
     seed([dict(READ, name="Study", unit="hour", target=1, step=0.25)], [(1, 0, "PARTIAL", 0.12)])
     d.long_press("Study")
     save("amount-sheet-timer-undo")
+    d.tap("Timer")
+    save("amount-sheet-timer-undo-running")
+    d.tap("Stop")
+    save("amount-sheet-timer-undo-resume")
     d.back()
 
 

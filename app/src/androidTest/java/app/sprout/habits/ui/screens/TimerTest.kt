@@ -2,7 +2,6 @@ package app.sprout.habits.ui.screens
 
 import android.content.Context
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -226,8 +225,8 @@ class TimerTest : ScreenTest() {
         openSheet()
         rule.onNode(hasText("Timer") and hasAnyAncestor(isDialog())).performClick()
         waitFor { timer.running.value?.baseMillis == minutes(10.0) }
-        waitForText("min · 22% · running")
-        rule.onNodeWithContentDescription("More").assertIsNotEnabled()
+        waitForText("of 45 min · running")
+        rule.onNodeWithContentDescription("More").assertDoesNotExist()
         rule.onNodeWithContentDescription("Stop").performClick()
         rule.waitForIdle()
         assertNull(timer.running.value)

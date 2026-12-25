@@ -770,6 +770,7 @@
     <string name="timer">Temporizador</string>
     <string name="timer_line">Temporizador · %1$s de %2$s</string>
     <string name="timer_running">en marcha</string>
+    <string name="timer_paused">en pausa</string>
     <string name="timer_goal_reached">objetivo cumplido</string>
     <string name="timer_stop">Detener</string>
     <string name="timer_stop_for">Detener el temporizador de %1$s</string>

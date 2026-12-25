@@ -1,5 +1,7 @@
 package app.sprout.habits.ui.today
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.AnnotatedString
 import app.sprout.habits.rememberStrings
 import app.sprout.habits.ui.components.Segments
 import app.sprout.habits.notify.LocalHabitTimer
@@ -22,7 +24,6 @@ import app.sprout.habits.ui.theme.IconSize
 import app.sprout.habits.ui.theme.IconSizeChip
 import app.sprout.habits.ui.theme.SmallButtonHeight
 import app.sprout.habits.ui.theme.Space12
-import app.sprout.habits.ui.theme.Space8
 import app.sprout.habits.ui.theme.Space20
 import app.sprout.habits.ui.theme.TileTextGap
 import app.sprout.habits.ui.components.TitleLineGap
@@ -177,9 +178,9 @@ fun LogSheet(
                 .imePadding(),
             verticalArrangement = Arrangement.spacedBy(Space20),
         ) {
-            val timerPill: (@Composable (Modifier) -> Unit)? = timer?.let {
-                { modifier ->
-                    TimerPill(elapsed, resume = stoppedAt != null, modifier) {
+            val timerPill: (@Composable () -> Unit)? = timer?.let {
+                {
+                    TimerPill(elapsed, resume = stoppedAt != null, showTime = !sheet.hasEntry) {
                         haptics.confirm()
                         if (running != null) stopTimer() else {
                             val from = stoppedAt?.takeIf { timed(it) == amount } ?: (amount * perUnit * 60_000).toLong()
@@ -191,13 +192,17 @@ fun LogSheet(
                 }
             }
             // Clears the day back to not logged; only useful when something is logged.
-            val undoPill: (@Composable (Modifier) -> Unit)? = if (!sheet.hasEntry) null else {
-                { modifier ->
+            val undoPill: (@Composable () -> Unit)? = if (!sheet.hasEntry) null else {
+                {
                     val clearLabel = if (sheet.isToday) stringResource(R.string.clear_today_entry, sheet.name) else stringResource(R.string.clear_entry_on, sheet.name, sheet.dayLabel)
                     FilledTonalButton(
-                        onClick = onUndo,
+                        onClick = {
+                            // Nothing is logged after this, so nothing goes on counting either.
+                            if (running != null) { timing = null; timer.stop() }
+                            onUndo()
+                        },
                         contentPadding = PaddingValues(horizontal = Space12),
-                        modifier = modifier.height(SmallButtonHeight).semantics { contentDescription = clearLabel },
+                        modifier = Modifier.height(SmallButtonHeight).semantics { contentDescription = clearLabel },
                         colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.surfaceContainerHigh, contentColor = colors.onSurface),
                     ) {
                         Icon(painterResource(R.drawable.ic_undo), contentDescription = null, modifier = Modifier.size(IconSizeChip))
@@ -206,21 +211,18 @@ fun LogSheet(
                     }
                 }
             }
-            // One pill sits beside the name. Two would squeeze the name and goal into a narrow column,
-            // so they get a row of their own under it, half each.
+            // One pill sits beside the name. With both, Undo keeps that place and the timer goes under the
+            // number, or the name and goal wouldn't fit (design 2026-12-25, 24 · C).
             val twoPills = timerPill != null && undoPill != null
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TileTextGap)) {
                 // The same 44 dp tile as every habit card.
                 HabitTile(sheet.icon, hc.soft, hc.ink)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-                    Text(sheet.name, style = AsusualType.title, color = colors.onSurface)
-                    Text(sheet.subtitle, style = AsusualType.supporting, color = colors.onSurfaceVariant)
+                    val lines = if (twoPills) 1 else Int.MAX_VALUE
+                    Text(sheet.name, style = AsusualType.title, color = colors.onSurface, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                    Text(sheet.subtitle, style = AsusualType.supporting, color = colors.onSurfaceVariant, maxLines = lines, overflow = TextOverflow.Ellipsis)
                 }
-                if (!twoPills) (timerPill ?: undoPill)?.invoke(Modifier)
-            }
-            if (twoPills) Row(horizontalArrangement = Arrangement.spacedBy(Space8)) {
-                timerPill(Modifier.weight(1f))
-                undoPill(Modifier.weight(1f))
+                (undoPill ?: timerPill)?.invoke()
             }
 
             // While the timer runs the goal decides: Partial until it is reached, then Done.
@@ -247,11 +249,14 @@ fun LogSheet(
                 // Whole minutes while it runs ("12" at 12:34); stopping rounds.
                 val shown = if (elapsed == null) amount else timed(elapsed / 60_000 * 60_000)
                 Column(verticalArrangement = Arrangement.spacedBy(Space12)) {
+                    // With the timer under it, the number is the clock itself and nothing can be stepped.
+                    val clock = elapsed?.takeIf { twoPills }
+                    val strings = rememberStrings()
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        StepButton(R.drawable.ic_minus, stringResource(R.string.less), enabled = elapsed == null) { setAmount(amount - step) }
+                        if (clock == null) StepButton(R.drawable.ic_minus, stringResource(R.string.less), enabled = elapsed == null) { setAmount(amount - step) }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                buildAnnotatedString {
+                                if (clock != null) AnnotatedString(clockText(clock)) else buildAnnotatedString {
                                     append(TodayViewModel.formatNumber(shown))
                                     withStyle(SpanStyle(fontSize = AsusualType.title.fontSize, color = colors.onSurfaceVariant)) {
                                         append(" / ${TodayViewModel.formatNumber(sheet.target)}")
@@ -260,10 +265,16 @@ fun LogSheet(
                                 style = AsusualType.displayNumber.tabular(),
                                 color = colors.onSurface,
                             )
-                            Text(sheetLine(sheet, shown, running = elapsed != null, rememberStrings()), style = AsusualType.label, color = colors.onSurfaceVariant)
+                            // Paused until the amount is changed by hand.
+                            val paused = twoPills && elapsed == null && stoppedAt?.let { timed(it) == amount } == true
+                            Text(
+                                if (clock != null) clockLine(sheet, shown, strings) else sheetLine(sheet, shown, running = elapsed != null, strings, paused),
+                                style = AsusualType.label, color = colors.onSurfaceVariant,
+                            )
                         }
-                        StepButton(R.drawable.ic_plus, stringResource(R.string.more), enabled = elapsed == null) { setAmount(amount + step) }
+                        if (clock == null) StepButton(R.drawable.ic_plus, stringResource(R.string.more), enabled = elapsed == null) { setAmount(amount + step) }
                     }
+                    if (twoPills) Box(Modifier.align(Alignment.CenterHorizontally)) { timerPill() }
                     if (elapsed != null) RunningBar((elapsed / (sheet.target * perUnit * 60_000)).toFloat(), hc) else {
                     val sliderSteps = (sheet.target / step).roundToInt() - 1
                     Slider(
@@ -328,9 +339,9 @@ private fun StepButton(icon: Int, label: String, enabled: Boolean = true, onClic
     }
 }
 
-/** Undo's pill for the timer: Timer, then Stop with the live time (tinted), then Resume. */
+/** Undo's pill for the timer: Timer, then Stop (tinted; the live time with [showTime], where the number doesn't have it), then Resume. */
 @Composable
-private fun TimerPill(elapsed: Long?, resume: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun TimerPill(elapsed: Long?, resume: Boolean, showTime: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val on = elapsed != null
     val stop = stringResource(R.string.timer_stop)
@@ -338,7 +349,7 @@ private fun TimerPill(elapsed: Long?, resume: Boolean, modifier: Modifier, onCli
         onClick = onClick,
         shape = CircleShape,
         contentPadding = PaddingValues(horizontal = Space12),
-        modifier = modifier.height(SmallButtonHeight).then(if (on) Modifier.semantics { contentDescription = stop } else Modifier),
+        modifier = Modifier.height(SmallButtonHeight).then(if (on) Modifier.semantics { contentDescription = stop } else Modifier),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = if (on) colors.primaryContainer else colors.surfaceContainerHigh,
             contentColor = if (on) colors.onPrimaryContainer else colors.onSurface,
@@ -347,7 +358,7 @@ private fun TimerPill(elapsed: Long?, resume: Boolean, modifier: Modifier, onCli
         Icon(painterResource(if (on) R.drawable.ic_stop else R.drawable.ic_play), contentDescription = null, modifier = Modifier.size(IconSizeChip))
         Spacer(Modifier.width(IconLabelGap))
         Text(
-            elapsed?.let { clockText(it) } ?: stringResource(if (resume) R.string.resume else R.string.timer),
+            if (elapsed != null) { if (showTime) clockText(elapsed) else stop } else stringResource(if (resume) R.string.resume else R.string.timer),
             style = AsusualType.label.tabular(),
             maxLines = 1,
         )

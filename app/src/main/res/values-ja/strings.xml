@@ -735,6 +735,7 @@
     <string name="timer">タイマー</string>
     <string name="timer_line">タイマー · %1$s / %2$s</string>
     <string name="timer_running">計測中</string>
+    <string name="timer_paused">一時停止中</string>
     <string name="timer_goal_reached">目標達成</string>
     <string name="timer_stop">停止</string>
     <string name="timer_stop_for">「%1$s」のタイマーを停止</string>

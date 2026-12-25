@@ -80,7 +80,7 @@ private fun partHoursText(amount: Double, unit: String, minutesPerUnit: Double?,
  * limit "cups · 1 left" or "cups · 1 over". Part hours are said in minutes, "0.12 / 1" is hard to
  * picture: "7 min · 12%", "7 min · 53 min left".
  */
-internal fun sheetLine(sheet: LogSheetUi, amount: Double, running: Boolean, strings: Strings): String {
+internal fun sheetLine(sheet: LogSheetUi, amount: Double, running: Boolean, strings: Strings, paused: Boolean = false): String {
     val pct = if (sheet.target > 0) (amount / sheet.target * 100).roundToInt() else 0
     fun said(value: Double) = partHoursText(value, sheet.unit, sheet.minutesPerUnit, strings)
     return buildList {
@@ -92,7 +92,14 @@ internal fun sheetLine(sheet: LogSheetUi, amount: Double, running: Boolean, stri
             else -> add(strings(R.string.percent, pct))
         }
         if (running && (sheet.atMost || amount < sheet.target)) add(strings(R.string.timer_running))
+        if (paused) add(strings(R.string.timer_paused))
     }.joinToString(" · ")
+}
+
+/** Under the running clock ("32:34"): "of 1 hour · running", then "of 1 hour · goal reached". */
+internal fun clockLine(sheet: LogSheetUi, amount: Double, strings: Strings): String {
+    val goal = partHoursText(sheet.target, sheet.unit, sheet.minutesPerUnit, strings) ?: "${groupedNumber(sheet.target)} ${sheet.unit}".trim()
+    return strings(R.string.line_pair, strings(R.string.timer_of, goal), strings(if (!sheet.atMost && amount >= sheet.target) R.string.timer_goal_reached else R.string.timer_running))
 }
 
 /** "Done at 6:52 AM" when it was logged on that same day; plain "Done" otherwise. */

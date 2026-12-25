@@ -4,6 +4,7 @@ import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -41,6 +42,7 @@ class TimerSheetTest {
     private lateinit var timer: HabitTimer
     private val today = LocalDate.now().toEpochDay()
     private var saved: Pair<EntryStatus, Double>? = null
+    private var undone = false
 
     @Before fun setUp() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -62,7 +64,7 @@ class TimerSheetTest {
                         habitId, today, "Workout", R.drawable.ic_sym_menu_book, 12f, TrackType.AMOUNT, 45.0, "min", 5.0, true, "Today",
                         "Goal 45 min · today", EntryStatus.PARTIAL, 10.0, null, "", hasEntry = true, minutesPerUnit = 1.0,
                     ),
-                    onSave = { status, amount, _ -> saved = status to amount }, onUndo = {}, onDismiss = {},
+                    onSave = { status, amount, _ -> saved = status to amount }, onUndo = { undone = true }, onDismiss = {},
                 )
             }
         }
@@ -70,14 +72,39 @@ class TimerSheetTest {
 
     private fun save() = rule.onNodeWithText("Save").performScrollTo().performClick()
 
-    /** Side by side with the name they broke "Goal 1 hour · today" into three lines (user, 2026-12-25). */
-    @Test fun timerAndUndoTogetherGoUnderTheGoal() {
+    /** Both beside the name broke "Goal 1 hour · today" into three lines (user, 2026-12-25; design 24 · C). */
+    @Test fun undoStaysInTheHeaderAndTheTimerGoesUnderTheNumber() {
         open(habitId = 1)
         val goal = rule.onNodeWithText("Goal 45 min · today").getUnclippedBoundsInRoot()
+        val line = rule.onNodeWithText("min · 22%").getUnclippedBoundsInRoot()
         val pill = rule.onNodeWithText("Timer").getUnclippedBoundsInRoot()
         val undo = rule.onNodeWithText("Undo", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        assertTrue("$pill under $goal", pill.top >= goal.bottom)
-        assertTrue("$undo beside $pill", undo.left > pill.right && undo.top < pill.bottom)
+        assertTrue("$undo beside $goal", undo.left >= goal.right && undo.top < goal.bottom)
+        assertTrue("$pill under $line", pill.top >= line.bottom)
+    }
+
+    @Test fun theNumberIsTheClockWhileItRuns() {
+        runBlocking { timer.start(1, today, 40 * 60_000L) }
+        open(habitId = 1)
+        rule.onNodeWithText("40:0", substring = true).assertExists()
+        rule.onNodeWithText("of 45 min · running").assertExists()
+        rule.onNodeWithContentDescription("More").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Stop").performScrollTo().performClick()
+        rule.onNodeWithText("min · 89% · paused").assertExists()
+        rule.onNodeWithText("Resume").assertExists()
+        // Changed by hand, it isn't where the timer stopped any more.
+        rule.onNodeWithContentDescription("Less").performScrollTo().performClick()
+        rule.onNodeWithText("min · 78%").assertExists()
+    }
+
+    @Test fun undoStopsTheTimerToo() {
+        runBlocking { timer.start(1, today, 40 * 60_000L) }
+        open(habitId = 1)
+        rule.onNodeWithText("Undo", useUnmergedTree = true).performClick()
+        rule.runOnIdle {
+            assertTrue(undone)
+            assertNull(timer.running.value)
+        }
     }
 
     @Test fun savingOneHabitLeavesAnothersTimerRunning() {

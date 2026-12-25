@@ -8,6 +8,7 @@ import app.sprout.habits.data.TrackType
 import app.sprout.habits.domain.DayOutcome
 import app.sprout.habits.domain.WeekGoal
 import app.sprout.habits.ui.today.LogSheetUi
+import app.sprout.habits.ui.today.clockLine
 import app.sprout.habits.ui.today.sheetLine
 import app.sprout.habits.ui.today.todayLine
 import java.time.LocalDate
@@ -96,6 +97,11 @@ class TodayLineTest {
         val hour = sheet("hour", 1.0, 60.0)
         assertEquals("7 min · 12%", sheetLine(hour, 0.12, false, TestStrings))
         assertEquals("7 min · 12% · running", sheetLine(hour, 0.12, true, TestStrings))
+        assertEquals("33 min · 55% · paused", sheetLine(hour, 0.55, false, TestStrings, paused = true))
+        assertEquals("of 1 hour · running", clockLine(hour, 0.54, TestStrings))
+        assertEquals("of 1 hour · goal reached", clockLine(hour, 1.0, TestStrings))
+        assertEquals("of 1 h 30 min · running", clockLine(sheet("h", 1.5, 60.0), 1.0, TestStrings))
+        assertEquals("of 1 h · running", clockLine(sheet("h", 1.0, 60.0, atMost = true), 1.2, TestStrings))
         assertEquals("hour · 0%", sheetLine(hour, 0.0, false, TestStrings))
         assertEquals("hour · goal reached", sheetLine(hour, 1.0, true, TestStrings))
         assertEquals("1 h 30 min · 75%", sheetLine(sheet("h", 2.0, 60.0), 1.5, false, TestStrings))
