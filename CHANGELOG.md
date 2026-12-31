@@ -4,7 +4,7 @@
 
 New:
 
-- **Features you turn on.** More → Features has a switch for time-of-day groups, the Journal's note prompt, limits, the timer, alarms and Health Connect. They are off on a new install, so the app starts simple. Turning one off only hides it: habits that use it keep working. An update turns on what your habits already use, and a backup brings your choices with it.
+- **Extras you turn on.** Time-of-day groups, limits, the timer and Health Connect are switches in More → Habit options, alarms in Reminders & alarms, and the Journal's note prompt in Journal. They are off on a new install, so the app starts simple. Turning one off only hides it: habits that use it keep working. An update turns on what your habits already use, and a backup brings your choices with it.
 - **Days a week.** A habit can ask for 1 to 6 days a week on any days, like "3 days a week". A day without it is free, not a skip, and the score and streak go by the week ("4-week streak"). Once the goal is reached, the habit waits under "Done for this week" and stops reminding.
 - **Log earlier days.** Tap a day before a habit's start, in Habits → Week or on its calendar, and the habit starts from that day.
 - **Pause.** Edit habit → Pause, for a few days, until a date or until you resume it. Paused days don't count, don't end the streak and don't remind.
@@ -17,10 +17,12 @@ New:
 - **How did today go?** The Journal offers to write about today's habits that have no note yet. "Not today" puts it away until tomorrow.
 - **How to use Asusual,** in More: every gesture and where to find things.
 - **Bring your old data.** Import from file reads CSV too: date, habit and status are enough. It adds to what you have, shows what it will add first, and one Undo takes it all out. "Copy instructions for AI" gives any AI chat what it needs to turn another app's data into that file.
-- **Connected apps.** Google Drive and Health Connect in About, and for the first days one card on Today that shows where to find more. "Not now" puts it away for good.
+- **Connected apps.** Google Drive and Health Connect in About, and for the first days one card on Today: "Have a look" shows all the extras in one sheet, "Not now" puts it away for good.
 
 Changed:
 
+- **A shorter New habit.** Tap the habit's icon to change it and its colour, in one sheet; the rest of the form fits on about one screen.
+- **A tidier More.** Four groups: Backup & restore, Appearance, General and Help. The first day of the week is in Habit options, and the writing suggestions are in Journal.
 - **Green is the default colour,** the logo's, with calmer greys around it. Your own choice stays. There are six accents, each with its name; Plum is now Rose.
 - **No sample habits.** Get started is shorter (one page and two steps, with Skip on both), and Today starts with your own habits, or tells you how to add one. Habits already on your phone stay.
 - Restoring or importing a backup can be undone.
@@ -40,7 +42,7 @@ Changed:
 - Dark theme: cards are lighter than the page, so they stand out.
 - Screens with nothing on them yet say what will be there and how to start.
 - Alarm settings some phones need (Show over other apps, lock screen, battery) are right on Reminders & alarms and in Set up alarms, not in a sheet of their own.
-- An alarm during a call says it's ringing softly.
+- An alarm during a call rings softly, and its banner has the habit and the time in one line.
 - Messages with Undo use the app's colours.
 
 Fixed:

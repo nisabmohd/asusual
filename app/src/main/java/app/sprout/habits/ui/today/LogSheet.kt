@@ -126,7 +126,7 @@ fun LogSheet(
     val haptics = LocalHapticFeedback.current
 
     // Duration habits can be timed today: the timer counts the amount up from what is there. With
-    // Timer off in Features, one that still runs keeps its pill until it is stopped.
+    // Timer off in Habit options, one that still runs keeps its pill until it is stopped.
     val timerOn = Feature.TIMER in LocalFeatures.current
     val timer = LocalHabitTimer.current?.takeIf { sheet.isToday && sheet.minutesPerUnit != null }
     val perUnit = sheet.minutesPerUnit ?: 1.0

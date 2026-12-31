@@ -33,11 +33,8 @@ import app.sprout.habits.ui.theme.ListEndPadding
 import app.sprout.habits.ui.theme.ScreenPadding
 import app.sprout.habits.ui.theme.TabHeaderPadding
 import app.sprout.habits.ui.components.PendingUndoHost
-import app.sprout.habits.ui.LocalUndoableActions
-import app.sprout.habits.ui.components.PromptSheet
 import androidx.compose.ui.graphics.Color
 import app.sprout.habits.ui.alarm.rememberAlarmSetup
-import app.sprout.habits.ui.components.SectionGapAbove
 import app.sprout.habits.ui.components.tick
 import androidx.compose.ui.platform.LocalHapticFeedback
 import app.sprout.habits.ui.theme.AsusualType
@@ -48,8 +45,6 @@ import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.os.Build
 import app.sprout.habits.AppLanguage
-import app.sprout.habits.ui.components.ChoiceRow
-import app.sprout.habits.ui.components.ChoiceSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -90,9 +85,6 @@ import app.sprout.habits.ui.theme.ThemeMode
 import app.sprout.habits.ui.theme.RUST_HUE
 import app.sprout.habits.ui.theme.LOGO_HUE
 import app.sprout.habits.ui.theme.seedColorScheme
-import java.time.DayOfWeek
-import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -111,19 +103,17 @@ fun MoreScreen(
     repository: SettingsRepository,
     drive: DriveBackup,
     onOpenBackup: () -> Unit,
-    onOpenFeatures: () -> Unit,
+    onOpenHabitOptions: () -> Unit,
     onOpenAlarms: () -> Unit,
+    onOpenJournal: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenHowTo: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     PendingUndoHost(snackbar)
-    val actions = LocalUndoableActions.current
-    var clearingSuggestions by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val theme = settings.theme
-    var pickingWeekStart by remember { mutableStateOf(false) }
     var pickingLanguage by remember { mutableStateOf(false) }
     var pickingFont by remember { mutableStateOf(false) }
     fun save(block: suspend SettingsRepository.() -> Unit) { scope.launch { repository.block() } }
@@ -150,10 +140,9 @@ fun MoreScreen(
                     settings.driveAccount != null -> R.drawable.ic_cloud_done
                     else -> R.drawable.ic_cloud
                 }
-                SettingsGroup(
-                    { SettingsRow(stringResource(R.string.backups), backupsRowLine(settings, drive.enabled, backingUp), icon = icon, onClick = onOpenBackup) { Chevron() } },
-                    { SettingsRow(stringResource(R.string.features), stringResource(R.string.features_line), icon = R.drawable.ic_features, onClick = onOpenFeatures) { Chevron() } },
-                )
+                SettingsCard {
+                    SettingsRow(stringResource(R.string.backups), backupsRowLine(settings, drive.enabled, backingUp), icon = icon, onClick = onOpenBackup) { Chevron() }
+                }
             }
 
             item(key = "appearance") {
@@ -191,89 +180,59 @@ fun MoreScreen(
 
             item(key = "general") {
                 SectionLabel(stringResource(R.string.general))
+                // Every row opens a page or a sheet, so each has an icon (docs/DESIGN-RULES.md 27).
+                val setup = rememberAlarmSetup()
+                val alarms = Feature.ALARMS in settings.features
                 SettingsGroup(
+                    { SettingsRow(stringResource(R.string.habit_options), stringResource(R.string.habit_options_line), icon = R.drawable.ic_nav_habits, onClick = onOpenHabitOptions) { Chevron() } },
                     {
-                        SettingsRow(stringResource(R.string.language), onClick = { pickingLanguage = true }) {
-                            val tag = AppLanguage.current(context)
-                            TrailingValue(AppLanguage.LANGUAGES.firstOrNull { it.tag == tag }?.nativeName ?: stringResource(R.string.language_system))
-                            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.padding(start = Space4).size(IconSizeSmall))
-                        }
-                    },
-                    {
-                        SettingsRow(stringResource(R.string.week_starts_on), onClick = { pickingWeekStart = true }) {
-                            TrailingValue(settings.weekStart.getDisplayName(TextStyle.FULL, Locale.getDefault()))
-                        }
-                    },
-                    {
-                        // Reminders & alarms (more-reminders-alarms-row.png): what's wrong, in plain
-                        // words and the error colour; everything about reminders is on its screen.
-                        // With Alarms off in Features it is only about reminders.
-                        val setup = rememberAlarmSetup()
-                        val alarms = Feature.ALARMS in settings.features
+                        // The default reminder, or what's wrong in plain words and the error colour.
                         SettingsRow(
-                            stringResource(if (alarms) R.string.reminders_alarms else R.string.reminders_section),
-                            remindersLine(setup, alarms),
+                            stringResource(R.string.reminders_alarms),
+                            remindersLine(setup, alarms, settings.defaultReminderMinutes),
+                            icon = R.drawable.ic_bell_filled,
                             onClick = onOpenAlarms,
                             subtitleColor = if (reminderProblem(setup, alarms) == null) Color.Unspecified else MaterialTheme.colorScheme.error,
+                        ) { Chevron() }
+                    },
+                    { SettingsRow(stringResource(R.string.journal_title), stringResource(R.string.journal_settings_line), icon = R.drawable.ic_nav_journal, onClick = onOpenJournal) { Chevron() } },
+                    {
+                        val tag = AppLanguage.current(context)
+                        SettingsRow(
+                            stringResource(R.string.language),
+                            AppLanguage.LANGUAGES.firstOrNull { it.tag == tag }?.nativeName ?: stringResource(R.string.language_system),
+                            icon = R.drawable.ic_global,
+                            onClick = { pickingLanguage = true },
                         ) { Chevron() }
                     },
                 )
             }
 
-            item(key = "journal") {
-                SectionLabel(stringResource(R.string.journal_title))
+            item(key = "help") {
+                SectionLabel(stringResource(R.string.help))
+                val update = settings.availableUpdate?.takeIf { isNewerVersion(it, BuildConfig.VERSION_NAME) }
                 SettingsGroup(
                     {
-                        SwitchRow(stringResource(R.string.writing_suggestions), stringResource(R.string.writing_suggestions_desc), settings.writingSuggestions) { on ->
-                            save { setWritingSuggestions(on) }
+                        SettingsRow(stringResource(R.string.how_to_use_asusual), stringResource(R.string.how_to_line), icon = R.drawable.ic_question, onClick = onOpenHowTo) {
+                            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
                         }
                     },
                     {
                         SettingsRow(
-                            stringResource(R.string.clear_suggestion_history),
-                            stringResource(R.string.clear_suggestion_history_desc),
-                            onClick = { clearingSuggestions = true },
-                        )
+                            stringResource(R.string.about_asusual),
+                            stringResource(R.string.version_open_source, BuildConfig.VERSION_NAME),
+                            leading = { AppLogo(RowLogoSize, CircleShape) },
+                            onClick = onOpenAbout,
+                            badge = if (update != null) { { UpdateBadge() } } else null,
+                        ) {
+                            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
+                        }
                     },
                 )
-            }
-
-            item(key = "about") {
-                Box(Modifier.padding(top = SectionGapAbove - CardGap)) {
-                    val update = settings.availableUpdate?.takeIf { isNewerVersion(it, BuildConfig.VERSION_NAME) }
-                    SettingsGroup(
-                        {
-                            SettingsRow(stringResource(R.string.how_to_use_asusual), stringResource(R.string.how_to_line), icon = R.drawable.ic_question, onClick = onOpenHowTo) {
-                                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
-                            }
-                        },
-                        {
-                            SettingsRow(
-                                stringResource(R.string.about_asusual),
-                                stringResource(R.string.version_open_source, BuildConfig.VERSION_NAME),
-                                leading = { AppLogo(RowLogoSize, CircleShape) },
-                                onClick = onOpenAbout,
-                                badge = if (update != null) { { UpdateBadge() } } else null,
-                            ) {
-                                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
-                            }
-                        },
-                    )
-                }
             }
         }
         }
         UndoSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-    }
-
-    if (clearingSuggestions) {
-        PromptSheet(
-            title = stringResource(R.string.clear_suggestions_title),
-            text = stringResource(R.string.clear_suggestions_text),
-            action = stringResource(R.string.action_clear),
-            onAction = { clearingSuggestions = false; actions.clearSuggestionHistory() },
-            onDismiss = { clearingSuggestions = false },
-        )
     }
 
     if (pickingLanguage) {
@@ -294,18 +253,6 @@ fun MoreScreen(
             onDismiss = { pickingFont = false },
         )
     }
-
-    if (pickingWeekStart) {
-        ChoiceSheet(title = stringResource(R.string.week_starts_on), onDismiss = { pickingWeekStart = false }) {
-            listOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY, DayOfWeek.SATURDAY).forEach { day ->
-                ChoiceRow(day.getDisplayName(TextStyle.FULL, Locale.getDefault()), null, settings.weekStart == day) {
-                    save { setWeekStart(day) }
-                    pickingWeekStart = false
-                }
-            }
-        }
-    }
-
 }
 
 /** Six swatches with their names under them; the picked one has a check and a ring. */

@@ -14,7 +14,7 @@ Everything in the round is built; [`CHANGELOG.md`](CHANGELOG.md) lists it. Versi
 
 Everything else is covered by the unit tests, the component tests and `tools/verify/smoke.py`.
 
-- [ ] **Google Drive, release build:** More → Features → Back up to Google Drive → Connect, Backups says it backed up, Back up now, Restore. Then switch between two accounts, and revoke Asusual in the Google account (Back up now should ask again).
+- [ ] **Google Drive, release build:** More → Backups → Connect Google Drive, Backups says it backed up, Back up now, Restore. Then switch between two accounts, and revoke Asusual in the Google account (Back up now should ask again).
 - [ ] **Health Connect:** a watch or fitness app that writes steps or sleep.
 - [ ] **Timer:** an hour with the app closed, and its notification on ColorOS.
 - [ ] **Alarms, Play build:** full screen on a locked phone, the power button in a pocket, Do Not Disturb on, and during a call ("Ringing softly while you're on a call"). After the full-screen intent declaration, check Play kept `USE_FULL_SCREEN_INTENT` (Settings → Apps → Asusual → Full screen notifications).

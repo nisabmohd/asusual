@@ -100,9 +100,13 @@ val RoundCheckSize = 26.dp
 val AccentSwatchSize = 44.dp
 val AccentRingSize = 54.dp
 val AccentRingStroke = 3.dp
-/** Today's "Want more?" card: 36 dp circles over each other, with a 2 dp ring in the card's colour. */
-val FeatureIconSize = 36.dp
-val FeatureIconOverlap = 10.dp
+/** Today's "Want more?" card: one 40 dp circle with the icon. */
+val FeatureIconSize = 40.dp
+/** The pen on New habit's tile: a 24 dp circle in a 2 dp ring of the page, 8 dp past the tile's side and 4 dp under it. */
+val EditBadgeSize = 24.dp
+val EditBadgeIconSize = 14.dp
+val EditBadgeOffsetX = Space8
+val EditBadgeOffsetY = Space4
 /** A small pill button inside a row or sheet header (Remove, Undo, Check for updates). */
 val SmallButtonHeight = 40.dp
 /** A full-screen form's top bar (back or close, the title, Save): 64 dp, 8 dp from the status bar. */
@@ -138,6 +142,8 @@ val ActiveDotSize = 8.dp
 /** A 1 dp border (unpicked chips); 2 dp for a selected ring. */
 val BorderThin = 1.dp
 val BorderThick = 2.dp
+/** The ring of the picked icon and colour in the Icon and colour sheet. */
+val PickedRingStroke = 2.5.dp
 
 // --- Shapes (docs/SPACING.md → Sizes) ------------------------------------------------------------
 

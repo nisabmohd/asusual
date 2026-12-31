@@ -68,9 +68,9 @@ data class Settings(
     val lastUpdateCheckAt: Long? = null,
     /** The release the user answered "Later" to; its dialog doesn't come back on its own. */
     val dismissedUpdate: String? = null,
-    /** What is turned on in More → Features; nothing on a new install. */
+    /** What is turned on in More; nothing on a new install. */
     val features: Set<Feature> = emptySet(),
-    /** Today's "Want more?" card was answered (Not now or See features): it stays away. */
+    /** Today's "Want more?" card was answered (Not now, or Make it yours was closed): it stays away. */
     val featuresCardHidden: Boolean = false,
     /** Starter phrases, past notes and sentence completion in New note (More → Journal). */
     val writingSuggestions: Boolean = true,
@@ -147,7 +147,7 @@ class SettingsRepository(context: Context) {
     }
 
     /**
-     * The first start with Features: what the habits already use is on, so an update takes no
+     * The first start with the switches: what the habits already use is on, so an update takes no
      * controls away from them. [used] is only asked for then.
      */
     suspend fun startFeatures(used: suspend () -> Set<Feature>) {

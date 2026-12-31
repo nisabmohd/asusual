@@ -249,7 +249,6 @@
     <string name="sponsor">Sponsoriser</string>
     <string name="name">Nom</string>
     <string name="icon">Icône</string>
-    <string name="more_icons">Plus d\'icônes</string>
     <string name="color">Couleur</string>
     <string name="how_track">Comment le suivre ?</string>
     <string name="track_check">Cocher</string>
@@ -683,7 +682,6 @@
     <string name="allow_asusual_to">Autoriser Asusual à</string>
     <string name="notification_sound">Son des notifications</string>
     <string name="notification_sound_desc">À changer dans les paramètres du téléphone</string>
-    <string name="reminders_all_allowed">Notifications et alarmes autorisées</string>
     <string name="reminders_off_notifications">Les notifications sont désactivées</string>
     <string name="reminders_off_exact">Les alarmes peuvent sonner en retard</string>
     <string name="reminders_off_full_screen">Les alarmes ne peuvent pas sonner en plein écran</string>
@@ -821,7 +819,6 @@
     <string name="on_this_phone_meta">Utile sur certains téléphones</string>
     <string name="alarm_setup_text">Activez-les pour que les alarmes sonnent à l’heure, même téléphone verrouillé.</string>
     <string name="alarm_sound_hint">Touchez un son pour l’écouter.</string>
-    <string name="alarm_in_call">Sonne doucement pendant votre appel</string>
     <string name="alarm_need_notifications_short">Affiche le rappel et ses boutons</string>
     <string name="alarm_need_exact_short">Pour qu’Android ne les fasse pas sonner en retard</string>
     <string name="alarm_need_full_screen_short">Remplit l’écran, même verrouillé</string>
@@ -953,31 +950,22 @@
     <string name="alarms">Alarmes</string>
     <string name="not_now">Pas maintenant</string>
     <string name="turn_off">Désactiver</string>
-    <string name="features">Fonctionnalités</string>
-    <string name="features_line">Minuteur, alarmes, groupes et plus</string>
-    <string name="features_text">Activez seulement ce que vous utilisez. Le reste ne vous gêne pas.</string>
-    <string name="features_for_habits">Pour vos habitudes</string>
-    <string name="features_safe">En sécurité</string>
-    <string name="features_footer">Désactiver une fonctionnalité la masque seulement. Les habitudes qui l’utilisent déjà continuent.</string>
+    <string name="features_footer">Désactivés tant que vous ne les activez pas. En désactiver un le masque seulement, et les habitudes qui l’utilisent déjà continuent.</string>
     <string name="feature_groups">Groupes par moment de la journée</string>
-    <string name="feature_groups_line">Matin, après-midi, soir</string>
+    <string name="feature_groups_line">Matin, après-midi et soir</string>
     <string name="feature_note_prompt">Invitation à noter</string>
-    <string name="feature_note_prompt_line">Demande « Comment s’est passée la journée ? » dans le Journal</string>
+    <string name="feature_note_prompt_line">Demande « Comment s’est passée la journée ? » les jours sans note</string>
     <string name="feature_limits">Limites</string>
     <string name="feature_limits_line">Pour ce que vous voulez réduire, comme le café</string>
     <string name="feature_timer_line">Un minuteur pour les habitudes en minutes</string>
     <string name="feature_alarms_line">Des rappels qui sonnent en plein écran</string>
     <string name="feature_health_line">Note vos pas pour vous</string>
-    <string name="feature_drive_line">Chaque jour, en Wi-Fi</string>
     <string name="features_off_limits">Désactiver les limites ?</string>
     <string name="features_off_alarms">Désactiver les alarmes ?</string>
     <string name="features_off_health">Désactiver Santé Connect ?</string>
     <string name="features_card_title">Envie de plus ?</string>
     <string name="features_card_line">Minuteur, alarmes, groupes et plus. Activez seulement ce qui vous aide.</string>
-    <string name="features_card_see">Voir les fonctionnalités</string>
-    <string name="how_features">Plus dans %1$s</string>
-    <string name="how_features_desc">Activez le minuteur, les alarmes et plus</string>
-    <string name="reminders_allowed">Notifications autorisées</string>
+    <string name="features_card_see">Jeter un œil</string>
     <string name="reminder_card_hint_time">Touchez le rappel pour changer l’heure.</string>
     <plurals name="features_off_limits_text">
         <item quantity="one">%1$s utilise une limite. Rien ne change pour elle, mais Limite disparaît de Nouvelle habitude.</item>
@@ -999,4 +987,24 @@
         <item quantity="many">%1$s, %2$s et %3$d autres</item>
         <item quantity="other">%1$s, %2$s et %3$d autres</item>
     </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">Options des habitudes</string>
+    <string name="habit_options_line">Début de semaine, groupes, limites, minuteur</string>
+    <string name="extras">Extras</string>
+    <string name="help">Aide</string>
+    <string name="default_reminder_at">Rappel par défaut %1$s</string>
+    <string name="ring_like_alarm">Sonner comme une alarme</string>
+    <string name="ring_like_alarm_desc">Un rappel peut remplir l’écran et sonner jusqu’à ce que vous l’arrêtiez</string>
+    <string name="journal_settings_line">Invitation à noter, suggestions d’écriture</string>
+    <string name="journal_prompts">Invitations</string>
+    <string name="journal_writing">Écriture</string>
+    <string name="make_it_yours">À votre façon</string>
+    <string name="make_it_yours_text">Tout est facultatif. Vous retrouverez tout dans Plus.</string>
+    <string name="make_limits_line">Pour ce que vous voulez réduire</string>
+    <string name="make_timer_line">Pour les habitudes en minutes et en heures</string>
+    <string name="make_note_line">Demande comment s’est passée la journée, dans le Journal</string>
+    <string name="icon_and_color">Icône et couleur</string>
+    <string name="icon_and_color_hint">Touchez l’icône pour la changer, ainsi que sa couleur.</string>
+    <string name="all_icons">Toutes les icônes</string>
 </resources>

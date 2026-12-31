@@ -34,6 +34,9 @@ import app.sprout.habits.ui.more.RemindersAlarmsScreen
 import java.time.DayOfWeek
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import app.sprout.habits.ui.more.HabitOptionsScreen
+import app.sprout.habits.ui.more.JournalSettingsScreen
+import app.sprout.habits.data.Feature
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -68,7 +71,7 @@ class MoreScreensTest : ScreenTest() {
     private fun openMore() {
         show {
             val s by settings.settings.collectAsState(now)
-            MoreScreen(s, settings, drive, { opened += "backups" }, { opened += "features" }, { opened += "alarms" }, { opened += "about" }, { opened += "how to" })
+            MoreScreen(s, settings, drive, { opened += "backups" }, { opened += "habit options" }, { opened += "alarms" }, { opened += "journal" }, { opened += "about" }, { opened += "how to" })
         }
         waitForText("More")
     }
@@ -94,8 +97,8 @@ class MoreScreensTest : ScreenTest() {
 
     @Test fun everyRowOpensItsScreen() {
         openMore()
-        listOf("Backups", "Features", "Reminders & alarms", "How to use Asusual", "About Asusual").forEach(::pick)
-        assertEquals(listOf("backups", "features", "alarms", "how to", "about"), opened)
+        listOf("Backups", "Habit options", "Reminders & alarms", "Journal", "How to use Asusual", "About Asusual").forEach(::pick)
+        assertEquals(listOf("backups", "habit options", "alarms", "journal", "how to", "about"), opened)
         // How to use is the row above About.
         row("About Asusual")
         fun top(text: String) = rule.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
@@ -135,24 +138,58 @@ class MoreScreensTest : ScreenTest() {
         waitForText("Teal")
     }
 
-    @Test fun theWeekStartIsPickedFromASheet() {
+    /** Backup & restore, Appearance, General, Help: every group has a header (docs/DESIGN-RULES.md 27). */
+    @Test fun moreHasFourGroups() {
         openMore()
-        pick("Week starts on")
+        listOf("Backup & restore", "Appearance", "General", "Help").forEach { row(it).assertIsDisplayed() }
+        // What moved to its own page isn't here too.
+        listOf("Week starts on", "Writing suggestions", "Features").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+    }
+
+    // ---- Habit options ----
+
+    @Test fun theWeekStartIsPickedFromASheet() {
+        show {
+            val s by settings.settings.collectAsState(now)
+            HabitOptionsScreen(s, emptyList(), true, onWeekStart = { runBlocking { settings.setWeekStart(it) } }, onChange = { _, _ -> }, onBack = {})
+        }
+        waitForText("Habit options")
+        tap("Week starts on")
         waitForText("Saturday")
         rule.onNode(hasText("Saturday") and isSelectable()).performClick()
         waitFor("Saturday") { now.weekStart == DayOfWeek.SATURDAY }
     }
 
+    // ---- Journal ----
+
+    private fun openJournalSettings() {
+        show {
+            val s by settings.settings.collectAsState(now)
+            JournalSettingsScreen(s, settings) { opened += "back" }
+        }
+        waitForText("Prompts")
+    }
+
     @Test fun clearingSuggestionsAsksFirstAndOffersUndo() {
         runBlocking { settings.setSuggestionsClearedAt(5) }
-        openMore()
-        pick("Clear suggestion history")
+        openJournalSettings()
+        tap("Clear suggestion history")
         waitForText("Clear suggestion history?")
         rule.onNodeWithText("Clear").performClick()
         waitForText("Suggestion history cleared")
         assertTrue(now.suggestionsClearedAt > 5)
         rule.onNodeWithText("Undo").performClick()
         waitFor("the old history") { now.suggestionsClearedAt == 5L }
+    }
+
+    @Test fun theJournalSwitchesAreKept() {
+        runBlocking { settings.setWritingSuggestions(true) }
+        turnOn()
+        openJournalSettings()
+        tap("Note prompt")
+        waitFor("the note prompt") { now.features == setOf(Feature.NOTE_PROMPT) }
+        tap("Writing suggestions")
+        waitFor("suggestions to be off") { !now.writingSuggestions }
     }
 
     // ---- How to use ----
@@ -162,7 +199,7 @@ class MoreScreensTest : ScreenTest() {
         waitForText("How to use")
         listOf(
             "Swipe right", "Swipe left", "Tap the circle", "Press and hold", "Add a note",
-            "More in Features", "Tap any day in Habits › Week", "Add time under the habit’s reminder", "Edit habit › Pause. Your streak stays safe.",
+            "Tap any day in Habits › Week", "Add time under the habit’s reminder", "Edit habit › Pause. Your streak stays safe.",
         ).forEach { rule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
     }
 
@@ -262,7 +299,7 @@ class MoreScreensTest : ScreenTest() {
     private fun openReminders() {
         show {
             val s by settings.settings.collectAsState(now)
-            RemindersAlarmsScreen(s, settings) { opened += "back" }
+            RemindersAlarmsScreen(s, settings, emptyList()) { opened += "back" }
         }
         waitForText("Reminders & alarms")
     }

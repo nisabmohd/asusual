@@ -1,7 +1,8 @@
 package app.sprout.habits.ui.nav
 
-import app.sprout.habits.ui.more.backupsRowLine
-import app.sprout.habits.ui.more.FeaturesScreen
+import app.sprout.habits.ui.more.JournalSettingsScreen
+import app.sprout.habits.ui.more.HabitOptionsScreen
+import app.sprout.habits.ui.today.MakeItYoursSheet
 import app.sprout.habits.data.Feature
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.ComponentActivity
@@ -184,16 +185,25 @@ fun AsusualNavHost(
             composable<TodayRoute> {
                 TabFrame {
                 val vm = viewModel { TodayViewModel(container.repository, container.settings, container.strings, container.notificationUndo, container.habitTimer) }
+                var makingItYours by rememberSaveable { mutableStateOf(false) }
+                fun hideCard() = container.appScope.launch { container.settings.hideFeaturesCard() }
                 TodayScreen(
                     vm,
                     onAddHabit = { navController.navigate(EditHabitRoute()) },
                     onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) },
                     onAddNote = { day -> navController.navigate(WriteNoteRoute(epochDay = day)) },
                     featuresCard = if (!showsFeaturesCard(settings, System.currentTimeMillis())) null else { {
-                        fun hide() = container.appScope.launch { container.settings.hideFeaturesCard() }
-                        FeaturesCard(container.health.available, onNotNow = { hide() }, onSee = { hide(); navController.navigate(FeaturesRoute) { launchSingleTop = true } })
+                        FeaturesCard(onNotNow = { hideCard() }, onLook = { makingItYours = true })
                     } },
                 )
+                if (makingItYours) {
+                    val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())
+                    MakeItYoursSheet(
+                        settings.features, habits, container.health.available,
+                        onChange = { feature, on -> container.appScope.launch { container.settings.setFeature(feature, on) } },
+                        onDismiss = { makingItYours = false; hideCard() },
+                    )
+                }
                 }
             }
             composable<WriteNoteRoute> { entry ->
@@ -281,8 +291,9 @@ fun AsusualNavHost(
                     container.settings,
                     container.drive,
                     onOpenBackup = { navController.navigate(BackupRoute) },
-                    onOpenFeatures = { navController.navigate(FeaturesRoute) },
+                    onOpenHabitOptions = { navController.navigate(HabitOptionsRoute) },
                     onOpenAlarms = { navController.navigate(RemindersAlarmsRoute) },
+                    onOpenJournal = { navController.navigate(JournalSettingsRoute) },
                     onOpenAbout = { navController.navigate(AboutRoute) },
                     onOpenHowTo = { navController.navigate(HowToRoute) },
                 )
@@ -291,25 +302,21 @@ fun AsusualNavHost(
             composable<BackupRoute> {
                 BackupRestoreScreen(settings, container.settings, container.backup, container.drive, onBack = { navController.popBackStack() })
             }
-            composable<FeaturesRoute> {
+            composable<HabitOptionsRoute> {
                 val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())
-                val backingUp by container.drive.backingUp.collectAsStateWithLifecycle()
-                FeaturesScreen(
-                    settings.features,
+                HabitOptionsScreen(
+                    settings,
                     habits,
                     health = container.health.available,
-                    driveLine = when {
-                        !container.drive.enabled -> null
-                        settings.driveAccount == null -> stringResource(R.string.feature_drive_line)
-                        else -> backupsRowLine(settings, true, backingUp)
-                    },
+                    onWeekStart = { day -> container.appScope.launch { container.settings.setWeekStart(day) } },
                     onChange = { feature, on -> container.appScope.launch { container.settings.setFeature(feature, on) } },
-                    onOpenBackup = { navController.navigate(BackupRoute) },
                     onBack = { navController.popBackStack() },
                 )
             }
+            composable<JournalSettingsRoute> { JournalSettingsScreen(settings, container.settings, onBack = { navController.popBackStack() }) }
             composable<RemindersAlarmsRoute> {
-                RemindersAlarmsScreen(settings, container.settings, onBack = { navController.popBackStack() })
+                val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())
+                RemindersAlarmsScreen(settings, container.settings, habits, onBack = { navController.popBackStack() })
             }
             composable<AboutRoute> {
                 val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())

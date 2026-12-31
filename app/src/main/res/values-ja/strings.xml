@@ -249,7 +249,6 @@
     <string name="sponsor">スポンサー</string>
     <string name="name">名前</string>
     <string name="icon">アイコン</string>
-    <string name="more_icons">その他のアイコン</string>
     <string name="color">色</string>
     <string name="how_track">どう記録しますか？</string>
     <string name="track_check">チェック</string>
@@ -648,7 +647,6 @@
     <string name="allow_asusual_to">Asusual に許可すること</string>
     <string name="notification_sound">通知音</string>
     <string name="notification_sound_desc">スマートフォンの設定で変更</string>
-    <string name="reminders_all_allowed">通知とアラームは許可済み</string>
     <string name="reminders_off_notifications">通知がオフです</string>
     <string name="reminders_off_exact">アラームが遅れて鳴ることがあります</string>
     <string name="reminders_off_full_screen">アラームを全画面で鳴らせません</string>
@@ -785,7 +783,6 @@
     <string name="on_this_phone_meta">一部の端末で必要</string>
     <string name="alarm_setup_text">オンにすると、ロック中でもアラームが時間どおりに鳴ります。</string>
     <string name="alarm_sound_hint">タップすると試聴できます。</string>
-    <string name="alarm_in_call">通話中のため小さく鳴らしています</string>
     <string name="alarm_need_notifications_short">リマインダーとボタンを表示します</string>
     <string name="alarm_need_exact_short">Android が遅れて鳴らさないように</string>
     <string name="alarm_need_full_screen_short">ロック中でも全画面で表示します</string>
@@ -890,31 +887,22 @@
     <string name="alarms">アラーム</string>
     <string name="not_now">今はしない</string>
     <string name="turn_off">オフにする</string>
-    <string name="features">機能</string>
-    <string name="features_line">タイマー、アラーム、グループなど</string>
-    <string name="features_text">使うものだけをオンにできます。ほかは表示されません。</string>
-    <string name="features_for_habits">習慣のために</string>
-    <string name="features_safe">データを守る</string>
-    <string name="features_footer">オフにしても表示されなくなるだけです。すでに使っている習慣はそのまま動きます。</string>
+    <string name="features_footer">オンにするまではオフです。オフにしても表示されなくなるだけで、すでに使っている習慣はそのまま動きます。</string>
     <string name="feature_groups">時間帯のグループ</string>
     <string name="feature_groups_line">朝、昼、夜</string>
     <string name="feature_note_prompt">メモの問いかけ</string>
-    <string name="feature_note_prompt_line">日記で「今日はどうでしたか？」とたずねます</string>
+    <string name="feature_note_prompt_line">メモのない日に「今日はどうでしたか？」とたずねます</string>
     <string name="feature_limits">上限</string>
     <string name="feature_limits_line">コーヒーなど、減らしたいものに</string>
     <string name="feature_timer_line">分で測る習慣でタイマーを使えます</string>
     <string name="feature_alarms_line">全画面で鳴るリマインダー</string>
     <string name="feature_health_line">歩数を自動で記録します</string>
-    <string name="feature_drive_line">毎日、Wi-Fi で</string>
     <string name="features_off_limits">上限をオフにしますか？</string>
     <string name="features_off_alarms">アラームをオフにしますか？</string>
     <string name="features_off_health">ヘルスコネクトをオフにしますか？</string>
     <string name="features_card_title">もっと使いますか？</string>
     <string name="features_card_line">タイマー、アラーム、グループなど。役立つものだけオンにできます。</string>
-    <string name="features_card_see">機能を見る</string>
-    <string name="how_features">「%1$s」でもっと</string>
-    <string name="how_features_desc">タイマーやアラームなどをオンにする</string>
-    <string name="reminders_allowed">通知は許可済み</string>
+    <string name="features_card_see">見てみる</string>
     <string name="reminder_card_hint_time">リマインダーをタップして時刻を変更できます。</string>
     <plurals name="features_off_limits_text">
         <item quantity="other">%1$sは上限を使っています。そのまま動きますが、「新しい習慣」に上限は表示されなくなります。</item>
@@ -928,4 +916,24 @@
     <plurals name="names_and_more">
         <item quantity="other">%1$s、%2$s、ほか%3$d件</item>
     </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">習慣のオプション</string>
+    <string name="habit_options_line">週の始まり、グループ、上限、タイマー</string>
+    <string name="extras">追加機能</string>
+    <string name="help">ヘルプ</string>
+    <string name="default_reminder_at">標準のリマインダー %1$s</string>
+    <string name="ring_like_alarm">アラームのように鳴らす</string>
+    <string name="ring_like_alarm_desc">リマインダーを全画面に表示し、止めるまで鳴らせます</string>
+    <string name="journal_settings_line">メモの問いかけ、入力候補</string>
+    <string name="journal_prompts">問いかけ</string>
+    <string name="journal_writing">入力</string>
+    <string name="make_it_yours">自分好みに</string>
+    <string name="make_it_yours_text">すべて任意です。「その他」からも変更できます。</string>
+    <string name="make_limits_line">減らしたいものに</string>
+    <string name="make_timer_line">分や時間で測る習慣に</string>
+    <string name="make_note_line">今日はどうだったか、日記でたずねます</string>
+    <string name="icon_and_color">アイコンと色</string>
+    <string name="icon_and_color_hint">アイコンをタップすると、アイコンと色を変えられます。</string>
+    <string name="all_icons">すべてのアイコン</string>
 </resources>

@@ -253,8 +253,7 @@
     <string name="sponsor">Sponsor</string>
     <string name="name">Name</string>
     <string name="icon">Icon</string>
-    <string name="more_icons">More icons</string>
-    <string name="color">Color</string>
+    <string name="color">Colour</string>
     <string name="how_track">How do you track it?</string>
     <string name="track_check">Check off</string>
     <string name="track_amount">Measure</string>
@@ -675,7 +674,6 @@
     <string name="allow_asusual_to">Allow Asusual to</string>
     <string name="notification_sound">Notification sound</string>
     <string name="notification_sound_desc">Change it in your phone’s settings</string>
-    <string name="reminders_all_allowed">Notifications and alarms allowed</string>
     <string name="reminders_off_notifications">Notifications are off</string>
     <string name="reminders_off_exact">Alarms may ring late</string>
     <string name="reminders_off_full_screen">Alarms can’t ring full screen</string>
@@ -813,7 +811,6 @@
     <string name="on_this_phone_meta">Some phones need these</string>
     <string name="alarm_setup_text">Turn these on so alarms ring on time, even when the phone is locked.</string>
     <string name="alarm_sound_hint">Tap one to hear it.</string>
-    <string name="alarm_in_call">Ringing softly while you’re on a call</string>
     <string name="alarm_need_notifications_short">Shows the reminder and its buttons</string>
     <string name="alarm_need_exact_short">So Android doesn’t ring them late</string>
     <string name="alarm_need_full_screen_short">Fills the screen, even when locked</string>
@@ -934,31 +931,22 @@
     <string name="alarms">Alarms</string>
     <string name="not_now">Not now</string>
     <string name="turn_off">Turn off</string>
-    <string name="features">Features</string>
-    <string name="features_line">Timer, alarms, groups and more</string>
-    <string name="features_text">Turn on only what you use. Everything else stays out of the way.</string>
-    <string name="features_for_habits">For your habits</string>
-    <string name="features_safe">Keep it safe</string>
-    <string name="features_footer">Turning one off only hides it. Habits that already use it keep working.</string>
+    <string name="features_footer">Off until you turn them on. Turning one off only hides it, and habits that already use it keep working.</string>
     <string name="feature_groups">Time-of-day groups</string>
-    <string name="feature_groups_line">Morning, afternoon, evening</string>
+    <string name="feature_groups_line">Morning, afternoon and evening</string>
     <string name="feature_note_prompt">Note prompt</string>
-    <string name="feature_note_prompt_line">Asks “How did today go?” in Journal</string>
+    <string name="feature_note_prompt_line">Asks “How did today go?” on days without a note</string>
     <string name="feature_limits">Limits</string>
     <string name="feature_limits_line">For things you want less of, like coffee</string>
     <string name="feature_timer_line">Start and stop a timer on minute habits</string>
     <string name="feature_alarms_line">Reminders that ring full screen</string>
     <string name="feature_health_line">Fills in steps for you</string>
-    <string name="feature_drive_line">Every day, on Wi-Fi</string>
     <string name="features_off_limits">Turn off limits?</string>
     <string name="features_off_alarms">Turn off alarms?</string>
     <string name="features_off_health">Turn off Health Connect?</string>
     <string name="features_card_title">Want more?</string>
     <string name="features_card_line">Timer, alarms, groups and more. Turn on only what helps.</string>
-    <string name="features_card_see">See features</string>
-    <string name="how_features">More in %1$s</string>
-    <string name="how_features_desc">Turn on timer, alarms and more</string>
-    <string name="reminders_allowed">Notifications allowed</string>
+    <string name="features_card_see">Have a look</string>
     <string name="reminder_card_hint_time">Tap the reminder to change its time.</string>
     <plurals name="features_off_limits_text">
         <item quantity="one">%1$s uses a limit. It keeps working, and Limit leaves New habit.</item>
@@ -976,4 +964,24 @@
         <item quantity="one">%1$s, %2$s and %3$d more</item>
         <item quantity="other">%1$s, %2$s and %3$d more</item>
     </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">Habit options</string>
+    <string name="habit_options_line">Week start, groups, limits, timer</string>
+    <string name="extras">Extras</string>
+    <string name="help">Help</string>
+    <string name="default_reminder_at">Default reminder %1$s</string>
+    <string name="ring_like_alarm">Ring like an alarm</string>
+    <string name="ring_like_alarm_desc">A reminder can fill the screen and keep ringing until you stop it</string>
+    <string name="journal_settings_line">Note prompt, writing suggestions</string>
+    <string name="journal_prompts">Prompts</string>
+    <string name="journal_writing">Writing</string>
+    <string name="make_it_yours">Make it yours</string>
+    <string name="make_it_yours_text">All optional. You’ll find each one in More too.</string>
+    <string name="make_limits_line">For things you want less of</string>
+    <string name="make_timer_line">For minute and hour habits</string>
+    <string name="make_note_line">Asks how today went, in Journal</string>
+    <string name="icon_and_color">Icon and colour</string>
+    <string name="icon_and_color_hint">Tap the icon to change it and its colour.</string>
+    <string name="all_icons">All icons</string>
 </resources>

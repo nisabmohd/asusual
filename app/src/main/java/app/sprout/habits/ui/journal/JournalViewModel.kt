@@ -45,7 +45,7 @@ data class WriteAboutUi(val habitId: Long, val name: String, val icon: Int, val 
 /** A range picked in the date sheet. The Journal has no preset ranges and opens on every note. */
 private data class DateRange(val from: LocalDate, val to: LocalDate)
 
-/** What the settings say about "How did today go?"; [on] is its switch in More → Features. */
+/** What the settings say about "How did today go?"; [on] is its switch in More → Journal. */
 private data class Prompt(val on: Boolean, val hiddenOn: Long?, val weekStart: DayOfWeek)
 
 @Immutable

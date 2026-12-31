@@ -135,7 +135,7 @@ fun alarmNeedTitle(need: AlarmNeed): String = stringResource(
 )
 
 /** Row padding in a sheet: full width, the text at the title inset, like `ChoiceRow`. */
-private val SheetRowPadding = PaddingValues(horizontal = SheetTitleInset, vertical = 6.dp)
+val SheetRowPadding = PaddingValues(horizontal = SheetTitleInset, vertical = 6.dp)
 
 /** Row padding inside a grouped card (Reminders & alarms), like `SettingsRow`. */
 val CardRowPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)

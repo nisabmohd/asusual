@@ -121,7 +121,7 @@ class TodayViewModel(
     private val today = MutableStateFlow(LocalDate.now())
     private val selected = MutableStateFlow(today.value)
 
-    /** The first day of the week, and whether Today is grouped by the time of day (More → Features). */
+    /** The first day of the week, and whether Today is grouped by the time of day (More → Habit options). */
     private val shown = settings.settings.map { it.weekStart to (Feature.GROUPS in it.features) }.distinctUntilChanged()
 
     val state: StateFlow<TodayUiState> =

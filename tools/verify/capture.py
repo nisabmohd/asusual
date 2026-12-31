@@ -76,7 +76,7 @@ def fresh(card=False, features=""):
 
 
 def turn_on(features):
-    """Exactly these keys (or "all") in More → Features; the habits stay."""
+    """Exactly these extras (keys, or "all") on; the habits stay."""
     d.shell(f"am start -W -n {d.PACKAGE}/.SampleDataActivity --es features '{features}'")
     time.sleep(1.5)
     d.shell(f"am start -W -n {d.PACKAGE}/.MainActivity")
@@ -132,36 +132,77 @@ def welcome():
     fresh()
 
 
+def more_row(name):
+    """Opens More's row [name], not the tab with the same name."""
+    link("more")
+    d.scroll_to(name)
+    x, y = min((n for n in d.dump() if n.label == name), key=lambda n: n.bounds[1]).center
+    d.tap_xy(x, y)
+    time.sleep(1)
+
+
 @screen
-def features():
-    """The first days' card on Today, the Features screen, and the question before one in use goes off."""
+def extras_card():
+    """The first days' card on Today and the Make it yours sheet it opens."""
     fresh(card=True)
     save("today-features-card")
     dark(True)
     save("today-features-card-dark")
     dark(False)
-    link("more")
-    d.tap("Features")
-    save_full_length("features", 2760)
+    d.tap("Have a look")
+    save("make-it-yours-sheet")
+    d.tap("Done")
+    fresh()
+
+
+@screen
+def extras_pages():
+    """Habit options (as on a new install, and all on), its question, and More → Journal."""
+    turn_on("")
+    more_row("Habit options")
+    save("habit-options")
+    more_row("Journal")
+    save("journal-settings")
+    turn_on("all")
+    seed([COFFEE, dict(COFFEE, name="Phone time", icon="mobile_off", colorHue=215, target=2, unit="h")])
+    more_row("Habit options")
+    dark(True)
+    save("habit-options-all-on-dark")
+    dark(False)
+    d.tap("Limits")
+    save("habit-options-turn-off-sheet")
+    d.back()
+    fresh()
+
+
+@screen
+def icon_and_color():
+    """New habit as it is with every extra off, and the sheet behind the habit's tile."""
+    turn_on("")
     link("habit/new")
     d.tap("Measure")
-    save_full_length("new-habit-plain", 3000)
+    save_full_length("new-habit-plain", 2700)
+    d.tap("Name")
+    d.type_text("Walk 10k steps")
+    for label, text in (("Target", "10000"), ("Unit", "steps"), ("Step", "500")):
+        d.tap(label)
+        d.shell("input keyevent KEYCODE_MOVE_END KEYCODE_DEL")  # Step starts at 1
+        d.type_text(text)
+    d.back()  # the keyboard
+    d.tap("Icon and colour")
+    d.tap("Run")
+    d.tap("Green")
+    d.tap("Done")
+    save_full_length("new-habit-measure", 2700)
+    d.tap("Icon and colour")
+    save("icon-color-sheet")
+    dark(True)
+    save("icon-color-sheet-dark")
+    dark(False)
+    d.back()
     d.back()
     if d.exists("Discard", contains=True, timeout=1):
         d.tap("Discard", contains=True)
-    turn_on("all")
-    seed([COFFEE, dict(COFFEE, name="Phone time", icon="mobile_off", colorHue=215, target=2, unit="h")])
-    link("more")
-    d.tap("Features")
-    save_full_length("features-all-on", 2760)
-    dark(True)
-    save_full_length("features-all-on-dark", 2760)
-    dark(False)
-    d.scroll_to("Limits")
-    d.tap("Limits")
-    save("features-turn-off-sheet")
-    d.back()
-    fresh()
 
 
 @screen
@@ -413,8 +454,8 @@ def date_range_sheet():
 @screen
 def reminder_time_sheet():
     d.nav("More")
-    d.scroll_to("Reminders")
-    d.tap("Reminders")
+    d.scroll_to("Reminders & alarms")
+    d.tap("Reminders & alarms")
     d.tap("Default reminder")
     save("reminder-time-sheet")
     d.back()
@@ -425,8 +466,10 @@ def reminder_time_sheet():
 def icon_picker():
     d.nav("Today")
     d.tap("New habit")
-    d.tap("More icons", contains=True, timeout=5)
+    d.tap("Icon and colour")
+    d.tap("All icons")
     save("icon-picker")
+    d.back()
     d.back()
     d.back()
 
@@ -468,15 +511,21 @@ def new_habit():
     d.back()
 
 
-@screen
-def alarm_ringing():
-    """The ringing screen for Wake up at 7 (made an alarm at 6:30), opened over the lock screen."""
+def wake_up_alarm():
+    """Wake up at 7 as an alarm at 6:30, not logged today; returns its id."""
     db = f"/data/data/{d.PACKAGE}/databases/sprout.db"
     d.shell(f"am force-stop {d.PACKAGE}")
     d.shell(f'sqlite3 {db} "update habit set reminderType=\'ALARM\', reminderMinutes=390 where name=\'Wake up at 7\'"')
     day = d.shell("date +%s").strip()
     hid = d.shell(f'sqlite3 {db} "select id from habit where name=\'Wake up at 7\'"').strip()
     d.shell(f'sqlite3 {db} "delete from entry where habitId={hid} and date={int(day) // 86400}"')
+    return hid
+
+
+@screen
+def alarm_ringing():
+    """The ringing screen for Wake up at 7 (made an alarm at 6:30), opened over the lock screen."""
+    hid = wake_up_alarm()
     d.shell(f"appops set {d.PACKAGE} USE_FULL_SCREEN_INTENT allow")
     d.shell("date 092706302026.00")  # 6:30, so the screen shows the alarm's own time
     demo_status_bar()
@@ -492,6 +541,31 @@ def alarm_ringing():
     d.shell("input keyevent KEYCODE_WAKEUP")
     d.shell("wm dismiss-keyguard")
     time.sleep(1.5)
+
+
+@screen
+def alarm_during_call():
+    """Wake up at 7 ringing at 6:30 during a call: only the card, over the phone app."""
+    hid = wake_up_alarm()
+    d.shell("date 092706302026.00")
+    demo_status_bar()
+    d.shell("am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0630")
+    d.home()
+    d.adb("emu", "gsm", "call", "5550123")
+    time.sleep(3)
+    d.adb("emu", "gsm", "accept", "5550123")
+    time.sleep(2)
+    d.shell("input keyevent KEYCODE_CALL")  # brings the call's own screen up
+    time.sleep(2)
+    d.shell(f"am broadcast -n {d.PACKAGE}/.notify.ReminderReceiver -a app.sprout.habits.action.REMINDER --el habitId {hid}")
+    time.sleep(3)
+    save("alarm-12-during-a-call")
+    d.shell(f"am broadcast -n {d.PACKAGE}/.notify.ReminderActionReceiver -a app.sprout.habits.action.ALARM_DISMISS --el habitId {hid}")
+    d.adb("emu", "gsm", "cancel", "5550123")
+    d.shell("date 092709302026.00")
+    d.shell("am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0930")
+    d.home()
+    d.shell(f"am start -W -n {d.PACKAGE}/.MainActivity")
 
 
 def alarm_permissions(notifications, exact, full_screen, restart=True):
@@ -551,11 +625,11 @@ def alarm_setup():
 @screen
 def more_reminders_alarms():
     """More with its Reminders & alarms row (full screen can't ring), the screen with On this phone,
-    and the Alarm sound sheet (design 2026-12-24). Without Alarms in Features it is Reminders."""
+    and the Alarm sound sheet (design 2026-12-24). With alarms off it is only what notifications need."""
     turn_on("")
     link("more")
-    d.scroll_to("Reminders")
-    d.tap("Reminders")
+    d.scroll_to("Reminders & alarms")
+    d.tap("Reminders & alarms")
     save("more-reminders-screen")
     d.back()
     turn_on("alarms")
@@ -566,7 +640,7 @@ def more_reminders_alarms():
     d.scroll_to("Reminders & alarms")
     d.tap("Reminders & alarms")
     assert d.exists("Allow Asusual to", timeout=5)
-    save_full_length("more-reminders-alarms-screen", 2900)
+    save_full_length("more-reminders-alarms-screen", 3300)
     d.scroll_to("Alarm sound")
     d.tap("Alarm sound")
     d.tap("Asusual")  # plays it: the row says "Playing"

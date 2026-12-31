@@ -20,15 +20,15 @@ Every tab starts with the same header (`ui/components/TabHeader.kt`): the title,
 
 The first run (`ui/WelcomeScreen.kt`) is one page that shows what Asusual looks like in use, then two steps with dots on top and Skip at the top right. Step 1 picks habits: five suggestions (Wake up at 7, Read, Drink water, Workout, Evening journal; `data/StarterHabits.kt`), or your own from the last row, which opens a sheet with the Name field (a name that is already in the list ticks that one). Step 2 is a practice card (the real Today card and amount sheet, nothing saved) that ticks off swipe right, swipe left, tap the circle, press and hold, Undo and add a note; the note then shows as a Journal note card. Nothing is saved until the end. With nothing picked, Today opens on its empty state.
 
-There are no sample habits since 2.0.0; installs from before keep theirs as ordinary habits. For the first week Today has one card under the score, **Want more?**, with Not now and See features (`ui/today/FeaturesCard.kt`). Either answer puts it away for good.
+There are no sample habits since 2.0.0; installs from before keep theirs as ordinary habits. For the first week Today has one card under the score, **Want more?**, with Not now and Have a look (`ui/today/FeaturesCard.kt`). Have a look opens **Make it yours** (`ui/today/MakeItYoursSheet.kt`), the six extras as switches. Not now, or closing that sheet, puts the card away for good.
 
-Debug builds have the designs' habits with two weeks of history for screenshots: `adb shell am start -n app.sprout.habits/.SampleDataActivity` on an empty app (`--es features all` turns on everything in More → Features).
+Debug builds have the designs' habits with two weeks of history for screenshots: `adb shell am start -n app.sprout.habits/.SampleDataActivity` on an empty app (`--es features all` turns on every extra).
 
-## Features
+## Extras
 
-A new install has only what every habit needs. **More → Features** (`ui/more/FeaturesScreen.kt`) turns on the rest, one switch each: time-of-day groups on Today, the Journal's note prompt, limits, the timer, alarms, and Health Connect where the phone has it. The last row opens Backups, in builds with Google Drive.
+A new install has only what every habit needs. The rest are switches on the page they belong to: time-of-day groups, limits, the timer and Health Connect (where the phone has it) in **More → Habit options** (`ui/more/HabitOptionsScreen.kt`, with the first day of the week), alarms in **Reminders & alarms**, and the note prompt in **More → Journal** (`ui/more/JournalSettingsScreen.kt`, with the writing suggestions).
 
-Turning one off only hides its controls. A habit that already has a limit, an alarm or Health Connect keeps it, also when it is edited; if habits use it, a sheet names them and asks first. A timer that is running can still be stopped. With Alarms off, More's "Reminders & alarms" is "Reminders" and has only what notifications need.
+Turning one off only hides its controls. A habit that already has a limit, an alarm or Health Connect keeps it, also when it is edited; if habits use it, a sheet names them and asks first. A timer that is running can still be stopped. With alarms off, Reminders & alarms has only what notifications need.
 
 An update from an earlier version turns on what the habits already use, once. The switches are in the JSON backup; a backup from before turns on what its habits use.
 
@@ -36,7 +36,7 @@ Code: `data/Feature.kt` (the stored keys never change), `SettingsRepository.setF
 
 ## Habits
 
-Habits are created and edited on one screen: name, icon (7 suggestions, or any of 77 in a searchable sheet), color, how it's tracked (Check off, or Measure: a target in any unit, like 20 pages, 8000 steps, 45 min or 7 h), the days it's scheduled, a reminder, whether to ask for a note after a skip, and whether it appears on widgets. Manage habits lets you drag to reorder, archive, restore and delete. Archive and Delete ask first, then the Undo bar puts the habit back (a deleted one with its days and notes).
+Habits are created and edited on one screen: name, icon and colour (a tap on the tile opens a sheet with 12 icons, all 77 in a searchable one, and 8 colours), how it's tracked (Check off, or Measure: a target in any unit, like 20 pages, 8000 steps, 45 min or 7 h), the days it's scheduled, a reminder, whether to ask for a note after a skip, and whether it appears on widgets. Manage habits lets you drag to reorder, archive, restore and delete. Archive and Delete ask first, then the Undo bar puts the habit back (a deleted one with its days and notes).
 
 Measure habits have a step: how far − / + and the slider move when logging (1 page, 500 steps, 0.25 h). Before 1.1 there was a separate Duration type; the database migration and backup import turn those habits into Measure habits in "min" (step 5) or "h" (step 0.25).
 

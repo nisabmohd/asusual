@@ -59,7 +59,7 @@ Designs: `alarm-7-two-alarms-1-of-2.png`, `alarm-8-two-alarms-2-of-2.png`.
 - **Snooze** snoozes only the habit on screen and moves on to the next one. **Open Asusual** opens the app on Today and leaves the rest unanswered (their notifications stay).
 - **A notification reminder at the same minute** (another habit, reminder type Notification): the alarm is the only thing that pops up and sounds; the reminder goes into the shade quietly (no banner, no sound, no `NotificationChime`), whichever arrives first: while an alarm rings or waits (`AlarmRinger` queue), or when another habit's alarm is due at that minute today and isn't done or skipped (`ReminderNotifier.alarmDueWith`). Alone, a reminder pops up as usual (user, 2026-11-11: a reminder and an alarm came a second apart on a OnePlus 13s). Tests: `AlarmTogetherTest`, smoke `notification_and_alarm_at_the_same_time`.
 
-**Since 2026-12-31** alarms are a switch in More → Features, off on a new install. Off hides the Alarm type, Set up alarms and the alarm rows in More; a habit that has an alarm keeps ringing.
+**Since 2026-12-31** alarms are a switch, **Ring like an alarm** in More → Reminders & alarms, off on a new install. Off hides the Alarm type, Set up alarms and the alarm rows in More; a habit that has an alarm keeps ringing.
 
 ## 7. Set up alarms sheet (`alarm-9a/b/c-setup-sheet-*.png`)
 Plain language, short, and built like the app's other sheets.
@@ -97,11 +97,12 @@ Plain language, short, and built like the app's other sheets.
 
 ## 10. More → Reminders & alarms (`more-reminders-alarms-row.png`, `more-reminders-alarms-screen.png`)
 - **One row** in General replaces both "Notifications" (which used to open Android's settings with "System settings" as its value) and a separate Alarms row. It reads "Reminders & alarms", then a chevron.
-  - Subtitle when everything's on: "Notifications and alarms allowed" (muted).
+  - Subtitle when everything's on: "Default reminder 9:00 AM" (muted; it was "Notifications and alarms allowed" until 2026-12-31).
   - Subtitle when something's off: say what's wrong, in the error colour, the same phrase as the card warning: "Notifications are off", "Alarms may ring late" or "Alarms can't ring full screen".
   - Never "All set" or "N things to allow".
 - It opens one simple screen, "Reminders & alarms", built like Backup & restore. Everything about reminders lives here:
-  - **Reminders**: Default reminder › 9:00 AM ("For new habits"). This **moves here from More → General**, so General is Language, Week starts on, then Reminders & alarms.
+  - **Reminders**: Default reminder › 9:00 AM ("For new habits"). This **moves here from More → General**, so General was Language, Week starts on, then Reminders & alarms (since 2026-12-31: Habit options, Reminders & alarms, Journal, Language).
+  - **Alarms** (2026-12-31): Ring like an alarm, off on a new install; asks before it goes off while habits ring.
   - **Allow Asusual to**: Send notifications / Ring alarms on time / Show alarms full screen (switches with a line each, see 7), then a section **On this phone** ("Some phones need these"): Show over other apps, Lock screen & pop-ups ↗, Battery ↗ (2026-12-24).
   - **Sound**: Alarm sound › Asusual (opens the sound sheet), Vibrate ("When an alarm rings", on by default), Notification sound ↗ ("Change it in your phone's settings").
   - There's no status card and no "Needed / On some phones" split. The switches show the state.
@@ -116,7 +117,7 @@ Plain language, short, and built like the app's other sheets.
 - Two small differences when the phone is unlocked:
   - **Open Asusual** opens the habit straight away, with no unlock step.
   - **Dismiss**, **Snooze**, sliding to done and Back return to the app the person was in, not the home screen.
-- If the person is in a call, don't open the screen. Show the heads-up notification with its actions instead, and ring at in-call volume.
+- If the person is in a call, don't open the screen. Show the heads-up notification with its actions instead, and ring at in-call volume. The card has one line, "Wake up at 7 · 6:30 AM", and nothing under it (design 2026-12-31).
 - Built (2026-11-08): the screen is its own task, so closing it returns to the app underneath. Back is Dismiss only while the phone is unlocked; on the lock screen it still does nothing. In a call (or while one rings in), the Show over other apps fallback doesn't open the screen and the sound plays at 20 % (`IN_CALL_VOLUME`).
 
 ## Exact time (applies to notification reminders too)

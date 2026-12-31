@@ -105,7 +105,7 @@ def app_with(habits=(), entries=(), notes=(), card=False, features="all"):
     """
     Asusual past Get started with exactly this data: habits as dicts of columns (id is the place in the
     list, from 1), entries as (habit id, days ago, status, amount[, from Health Connect]), notes as
-    (habit id, days ago, text). [features]: the keys that are on in More → Features; [card]: Today's
+    (habit id, days ago, text). [features]: the keys of the extras that are on; [card]: Today's
     "Want more?" is still there.
     """
     turn(False)  # upright, whatever an interrupted journey left
@@ -386,7 +386,7 @@ CARD = "Want more?"
 @journey
 def features_card_not_now_is_for_good():
     app_with([WAKE], card=True, features="")
-    sees(CARD, "Timer, alarms, groups and more. Turn on only what helps.", "Not now", "See features")
+    sees(CARD, "Timer, alarms, groups and more. Turn on only what helps.", "Not now", "Have a look")
     d.tap("Not now")
     gone(CARD)
     until("the answer isn't kept", lambda: "featuresCardHidden" in saved_settings())
@@ -395,15 +395,21 @@ def features_card_not_now_is_for_good():
 
 
 @journey
-def features_card_opens_features():
+def features_card_opens_make_it_yours():
     app_with([WAKE], card=True, features="")
-    d.tap("See features")
-    sees("Turn on only what you use. Everything else stays out of the way.", "Time-of-day groups")
-    d.back()
+    d.tap("Have a look")
+    sees("Make it yours", "All optional. You’ll find each one in More too.")
+    for title in ALL_SWITCHES:
+        assert not switched(title), f"{title} is on from the start"
+    d.tap("Timer")
+    until("the timer didn't turn on", lambda: switched("Timer"))
+    d.tap("Done")
     sees("of today")
     gone(CARD, timeout=2)
     reopen()
     gone(CARD, timeout=2)
+    open_options()
+    assert switched("Timer"), "Habit options doesn't know what Make it yours turned on"
 
 
 @journey
@@ -416,22 +422,28 @@ def features_card_leaves_after_a_week():
     gone(CARD, timeout=2)
 
 
-def open_features():
+def open_options():
     link("more")
-    d.scroll_to_top()
-    d.tap("Features")
-    sees("Turn on only what you use. Everything else stays out of the way.")
+    tap_in_view("Habit options")
+    sees("Week starts on")
+
+
+def open_reminders():
+    link("more")
+    tap_in_view("Reminders & alarms")
+    sees("Default reminder")
 
 
 def switched(title):
-    """Whether [title] is on in Features. The switch is the whole row."""
+    """Whether the switch row [title] is on. The switch is the whole row."""
     d.scroll_to(title)
     nodes = d.dump()
     x, y = next(n for n in nodes if n.label == title).center
     return next(n for n in nodes if n.checkable and n.bounds[0] <= x <= n.bounds[2] and n.bounds[1] <= y <= n.bounds[3]).checked
 
 
-SWITCHES = ("Time-of-day groups", "Note prompt", "Limits", "Timer", "Alarms", "Health Connect")
+SWITCHES = ("Time-of-day groups", "Limits", "Timer", "Health Connect")
+ALL_SWITCHES = SWITCHES + ("Alarms", "Note prompt")
 
 
 @journey
@@ -461,11 +473,9 @@ def features_off_is_a_plain_app():
     d.back()
     if d.exists("Discard", contains=True, timeout=1):
         d.tap("Discard", contains=True)
-    link("more")
-    assert d.scroll_to("Reminders"), "no Reminders in More"
-    assert not d.exists("Reminders & alarms", timeout=0.5), "More still says alarms"
-    d.tap("Reminders")
-    sees("Default reminder", "Send notifications", "Notification sound")
+    open_reminders()
+    sees("Ring like an alarm", "Send notifications", "Notification sound")
+    assert not switched("Ring like an alarm"), "alarms are on from the start"
     for label in ("Ring alarms on time", "Show alarms full screen", "On this phone", "Alarm sound", "Vibrate"):
         assert not d.exists(label, timeout=0.3), f"Reminders shows {label}"
     d.back()
@@ -477,17 +487,22 @@ def features_off_is_a_plain_app():
 @journey
 def features_turn_on_at_once_and_stay():
     app_with([dict(READ, reminderMinutes=480), dict(WORKOUT, reminderMinutes=1050)], features="")
-    open_features()
+    open_options()
     for title in SWITCHES:
         assert not switched(title), f"{title} is on from the start"
         d.tap(title)
         until(f"{title} didn't turn on", lambda: switched(title))
     # Turning on asks for no permission.
-    assert d.PACKAGE in smoke.top_activity(), "turning a feature on left Asusual"
-    d.scroll_to("Back up to Google Drive")
-    d.tap("Back up to Google Drive")
-    sees("Backup & restore")
-    d.back()
+    assert d.PACKAGE in smoke.top_activity(), "turning an extra on left Asusual"
+    open_reminders()
+    d.tap("Ring like an alarm")
+    until("alarms didn't turn on", lambda: switched("Ring like an alarm"))
+    assert d.PACKAGE in smoke.top_activity(), "turning alarms on left Asusual"
+    link("more")
+    tap_in_view("Journal")  # the row; the tab of the same name is under the list
+    sees("Prompts", "Writing")
+    d.tap("Note prompt")
+    until("the note prompt didn't turn on", lambda: switched("Note prompt"))
     link("today")
     sees("Morning", "Evening")
     d.long_press("Workout")
@@ -495,16 +510,18 @@ def features_turn_on_at_once_and_stay():
     d.back()
     reopen()
     sees("Morning")
-    open_features()
+    open_options()
     for title in SWITCHES:
         assert switched(title), f"{title} went off again"
+    open_reminders()
+    assert switched("Ring like an alarm"), "alarms went off again"
 
 
 @journey
 def features_in_use_ask_before_going_off():
     """Coffee keeps its limit and Wake up its alarm; only the controls leave, and come back."""
     app_with([COFFEE, dict(WAKE, reminderType="ALARM", reminderMinutes=390)])
-    open_features()
+    open_options()
     d.scroll_to("Limits")
     d.tap("Limits")
     sees("Turn off limits?", "Cancel", "Turn off")
@@ -516,10 +533,11 @@ def features_in_use_ask_before_going_off():
     d.tap("Limits")
     d.tap("Turn off")
     until("limits stayed on", lambda: not switched("Limits"))
-    d.tap("Alarms")
+    open_reminders()
+    d.tap("Ring like an alarm")
     sees("Turn off alarms?")
     d.tap("Turn off")
-    until("alarms stayed on", lambda: not switched("Alarms"))
+    until("alarms stayed on", lambda: not switched("Ring like an alarm"))
     link("today")
     sees("Nothing yet · at most 2 cups")
     link("habit/1")
@@ -531,7 +549,7 @@ def features_in_use_ask_before_going_off():
     smoke.fire(2)
     assert smoke.ringing(), "the alarm of a habit that has one didn't ring"
     smoke.press_action(2, "ALARM_DISMISS")
-    open_features()
+    open_options()
     d.scroll_to("Limits")
     d.tap("Limits")
     until("limits stayed off", lambda: switched("Limits"))
@@ -547,7 +565,7 @@ def a_timer_running_when_its_feature_goes_off_can_be_stopped():
     d.tap("Timer")
     sees("Stop")
     d.back()
-    open_features()
+    open_options()
     d.scroll_to("Timer")
     d.tap("Timer")
     until("the timer stayed on", lambda: not switched("Timer"))
@@ -638,9 +656,10 @@ def days_a_week_reminder_stops_once_reached():
 def days_a_week_follows_the_first_day_of_the_week():
     app_with([dict(SWIM, timesPerWeek=2)], [(1, 2, "DONE", 1), (1, 3, "DONE", 1)])  # Monday and Sunday
     sees("1 of 2 this week")
-    d.nav("More")
-    tap_in_view("Week starts on")
+    open_options()
+    d.tap("Week starts on")
     d.tap("Sunday")
+    d.back()
     d.nav("Today")
     sees("Done for this week", "2 of 2 this week")
 
@@ -1354,7 +1373,12 @@ def new_sheets_dark_large_and_in_hindi():
 def new_sheets_turned():
     app_with(*SHEET_HABITS)
     turn(True)
-    walk_the_new_sheets("turned")
+    try:
+        walk_the_new_sheets("turned")
+    finally:
+        # While the app is open and read: uiautomator puts back the rotation it saw last, in the next journey too.
+        turn(False)
+        d.dump()
 
 
 LANGUAGE = ""
@@ -1419,7 +1443,7 @@ def how_to_use_and_connected_apps():
     d.nav("More")
     tap_in_view("How to use Asusual")
     sees("How to use", "On Today", "Swipe right", "Swipe left", "Tap the circle", "Press and hold")
-    for tip in ("Fix a past day", "Take a break", "More than one reminder", "Back up", "More in Features"):
+    for tip in ("Fix a past day", "Take a break", "More than one reminder", "Back up"):
         assert d.scroll_to(tip), f"How to use says nothing about: {tip}"
     d.back()
     tap_in_view("About Asusual")

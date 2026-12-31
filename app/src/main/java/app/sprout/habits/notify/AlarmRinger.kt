@@ -158,10 +158,12 @@ class AlarmRinger(
         repository.getHabit(head.habitId)?.let { post(it, head.minutes, loud, sound = prefs) }
     }
 
-    /** "6:45 AM · 1 of 2 · Next: Workout" for the alarm on top; just the time otherwise. */
-    private fun line(habitId: Long, minutes: Int): String {
-        // A call goes on: it rings softly as a banner, and says so (the time is in the title).
-        if (AlarmScreenFallback.inCall(context)) return context.getString(R.string.alarm_in_call)
+    /**
+     * "6:45 AM · 1 of 2 · Next: Workout" for the alarm on top; just the time otherwise. Null in a
+     * call: the card has only its title, with the time in it (design 2026-12-31).
+     */
+    private fun line(habitId: Long, minutes: Int): String? {
+        if (AlarmScreenFallback.inCall(context)) return null
         val time = TodayViewModel.formatTime(minutes)
         val q = _queue.value
         if (q.firstOrNull()?.habitId != habitId) return time
@@ -178,7 +180,7 @@ class AlarmRinger(
      * [loud]: the sound ([AlarmSoundService]) and the full-screen intent; otherwise it is quiet.
      */
     @SuppressLint("MissingPermission") // checked by canPost()
-    private fun post(habit: Habit, minutes: Int, loud: Boolean, line: String = line(habit.id, minutes), sound: Settings? = null) {
+    private fun post(habit: Habit, minutes: Int, loud: Boolean, line: String? = line(habit.id, minutes), sound: Settings? = null) {
         val title = if (AlarmScreenFallback.inCall(context)) context.getString(R.string.line_pair, habit.name, TodayViewModel.formatTime(minutes)) else habit.name
         val id = ReminderNotifier.reminderId(habit.id)
         val screen = PendingIntent.getActivity(
@@ -190,10 +192,12 @@ class AlarmRinger(
         val small = RemoteViews(context.packageName, R.layout.notification_alarm_small).apply {
             setTextViewText(R.id.title, title)
             setTextViewText(R.id.line, line)
+            if (line == null) setViewVisibility(R.id.line, android.view.View.GONE)
         }
         val big = RemoteViews(context.packageName, R.layout.notification_alarm).apply {
             setTextViewText(R.id.title, title)
             setTextViewText(R.id.line, line)
+            if (line == null) setViewVisibility(R.id.line, android.view.View.GONE)
             setTextViewText(R.id.done, context.getString(R.string.outcome_done))
             setOnClickPendingIntent(R.id.done, ReminderActions.pendingAction(context, ReminderActions.ACTION_DONE, habit.id))
             setTextViewText(R.id.snooze, context.getString(R.string.notify_snooze_minutes, ReminderActions.SNOOZE_MINUTES))

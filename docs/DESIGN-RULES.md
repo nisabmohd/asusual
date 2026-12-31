@@ -109,7 +109,7 @@ From the design review of December 2026, for every screen, old and new.
 
 ## 21. Setup never blocks
 - Every welcome step has **Skip** at the top right. Continue stays disabled until something is picked, and Skip is always there.
-- Optional features never get a setup step or a popup. They are in More › Features (rule 26); for the first week one quiet primaryContainer card on Today says so, with "Not now" and "See features".
+- Optional features never get a setup step or a popup. Each is on the More page it belongs to (rule 26); for the first week one quiet primaryContainer card on Today offers them, with "Not now" and "Have a look" (the Make it yours sheet).
 
 ## 22. Pick lists use round checks
 - In a list where someone picks several items (Welcome › pick habits), the check is a 26 dp circle: a 2 dp onSurfaceVariant outline when off, and a primary fill with a white check when on. In Compose it is `RoundCheck`; don't use the square M3 `Checkbox`.
@@ -128,8 +128,17 @@ From the design review of December 2026, for every screen, old and new.
 - Before adding anything, check the existing screens and these rules. Reuse what's there (sheets, ChoiceRow, grouped rows, the one button pair, info rows, chips).
 
 ## 26. Optional features stay out of the way
-- Something many people won't use gets a switch in **More › Features**, off on a new install. Core things never do: Check off and Measure, Partial, Skip, days, reminders, notes, Pause, Undo, Share.
+- Something many people won't use gets a switch **on the settings page it belongs to**, off on a new install: habits in Habit options, reminders in Reminders & alarms, notes in Journal. There is no page that only lists features. Core things never do: Check off and Measure, Partial, Skip, days, reminders, notes, Pause, Undo, Share.
 - Off hides its controls everywhere (rows, menus, pills, headers, How to tips), and leaves no hint that something is hidden.
 - Off never changes a habit. One that uses the feature keeps working, and saving it keeps what is hidden. Turning off something habits use asks first and names them.
 - Switching on takes effect at once. A permission is asked for when the feature is first used, not at the switch.
 - The switches are part of a backup. An update turns on what the habits already use.
+
+## 27. More is four short groups
+- Backup & restore, Appearance, General, Help. Every group has a header.
+- A row that opens a page or a sheet of its own has a 24 dp icon and a chevron. A row that changes a value in place has no icon. Never mix the two in one group.
+- A row's line says what is inside, or its value ("Default reminder 9:00 AM"), or what is wrong in the error colour.
+
+## 28. Forms show what most people fill in
+- New habit is the name, how it's tracked, the days, the reminder and two switches. What has a good default and is rarely changed sits one tap away: the icon and colour are behind the habit's tile, which has a small pen badge and a line that says so.
+- In a sheet that changes the form behind it, a tap counts at once, and one full-width **Done** closes it.

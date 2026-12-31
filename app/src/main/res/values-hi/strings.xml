@@ -249,7 +249,6 @@
     <string name="sponsor">स्पॉन्सर करें</string>
     <string name="name">नाम</string>
     <string name="icon">आइकन</string>
-    <string name="more_icons">और आइकन</string>
     <string name="color">रंग</string>
     <string name="how_track">आप इसे कैसे दर्ज करेंगे?</string>
     <string name="track_check">टिक करें</string>
@@ -667,7 +666,6 @@
     <string name="allow_asusual_to">Asusual को अनुमति दें</string>
     <string name="notification_sound">सूचना की आवाज़</string>
     <string name="notification_sound_desc">फ़ोन की सेटिंग में बदलें</string>
-    <string name="reminders_all_allowed">सूचनाएं और अलार्म की अनुमति है</string>
     <string name="reminders_off_notifications">सूचनाएं बंद हैं</string>
     <string name="reminders_off_exact">अलार्म देर से बज सकते हैं</string>
     <string name="reminders_off_full_screen">अलार्म फ़ुल स्क्रीन नहीं बज सकते</string>
@@ -805,7 +803,6 @@
     <string name="on_this_phone_meta">कुछ फ़ोन पर ज़रूरी</string>
     <string name="alarm_setup_text">इन्हें चालू करें ताकि फ़ोन लॉक होने पर भी अलार्म समय पर बजें।</string>
     <string name="alarm_sound_hint">सुनने के लिए किसी पर टैप करें।</string>
-    <string name="alarm_in_call">कॉल के दौरान धीरे बज रहा है</string>
     <string name="alarm_need_notifications_short">रिमाइंडर और उसके बटन दिखाता है</string>
     <string name="alarm_need_exact_short">ताकि Android इन्हें देर से न बजाए</string>
     <string name="alarm_need_full_screen_short">लॉक होने पर भी पूरी स्क्रीन पर</string>
@@ -924,31 +921,22 @@
     <string name="alarms">अलार्म</string>
     <string name="not_now">अभी नहीं</string>
     <string name="turn_off">बंद करें</string>
-    <string name="features">सुविधाएँ</string>
-    <string name="features_line">टाइमर, अलार्म, समूह और बहुत कुछ</string>
-    <string name="features_text">सिर्फ़ वही चालू करें जो आपके काम आए। बाकी सब छिपा रहेगा।</string>
-    <string name="features_for_habits">आपकी आदतों के लिए</string>
-    <string name="features_safe">सुरक्षित रखें</string>
-    <string name="features_footer">बंद करने पर सुविधा सिर्फ़ छिपती है। जो आदतें उसे इस्तेमाल कर रही हैं, वे वैसे ही चलती रहेंगी।</string>
+    <string name="features_footer">चालू करने तक बंद रहते हैं। बंद करने पर सुविधा सिर्फ़ छिपती है, और जो आदतें उसे इस्तेमाल कर रही हैं वे चलती रहेंगी।</string>
     <string name="feature_groups">दिन के समय के समूह</string>
-    <string name="feature_groups_line">सुबह, दोपहर, शाम</string>
+    <string name="feature_groups_line">सुबह, दोपहर और शाम</string>
     <string name="feature_note_prompt">नोट के लिए पूछना</string>
-    <string name="feature_note_prompt_line">डायरी में पूछता है “आज का दिन कैसा रहा?”</string>
+    <string name="feature_note_prompt_line">बिना नोट वाले दिनों में पूछता है “आज का दिन कैसा रहा?”</string>
     <string name="feature_limits">सीमाएँ</string>
     <string name="feature_limits_line">उन चीज़ों के लिए जो कम करनी हैं, जैसे कॉफ़ी</string>
     <string name="feature_timer_line">मिनट वाली आदतों पर टाइमर चलाएँ और रोकें</string>
     <string name="feature_alarms_line">पूरी स्क्रीन पर बजने वाले रिमाइंडर</string>
     <string name="feature_health_line">आपके कदम खुद दर्ज करता है</string>
-    <string name="feature_drive_line">रोज़, Wi-Fi पर</string>
     <string name="features_off_limits">सीमाएँ बंद करें?</string>
     <string name="features_off_alarms">अलार्म बंद करें?</string>
     <string name="features_off_health">Health Connect बंद करें?</string>
     <string name="features_card_title">और भी चाहिए?</string>
     <string name="features_card_line">टाइमर, अलार्म, समूह और बहुत कुछ। सिर्फ़ वही चालू करें जो काम आए।</string>
-    <string name="features_card_see">सुविधाएँ देखें</string>
-    <string name="how_features">%1$s में और भी</string>
-    <string name="how_features_desc">टाइमर, अलार्म और बहुत कुछ चालू करें</string>
-    <string name="reminders_allowed">सूचनाओं की अनुमति है</string>
+    <string name="features_card_see">देखें</string>
     <string name="reminder_card_hint_time">समय बदलने के लिए रिमाइंडर पर टैप करें।</string>
     <plurals name="features_off_limits_text">
         <item quantity="one">%1$s में सीमा है। वह वैसे ही चलती रहेगी, बस नई आदत में सीमा नहीं दिखेगी।</item>
@@ -966,4 +954,24 @@
         <item quantity="one">%1$s, %2$s और %3$d अन्य</item>
         <item quantity="other">%1$s, %2$s और %3$d अन्य</item>
     </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">आदतों के विकल्प</string>
+    <string name="habit_options_line">हफ़्ते की शुरुआत, समूह, सीमाएँ, टाइमर</string>
+    <string name="extras">अतिरिक्त सुविधाएँ</string>
+    <string name="help">मदद</string>
+    <string name="default_reminder_at">डिफ़ॉल्ट रिमाइंडर %1$s</string>
+    <string name="ring_like_alarm">अलार्म की तरह बजे</string>
+    <string name="ring_like_alarm_desc">रिमाइंडर पूरी स्क्रीन पर आ सकता है और रोकने तक बजता रह सकता है</string>
+    <string name="journal_settings_line">नोट के लिए पूछना, लिखने के सुझाव</string>
+    <string name="journal_prompts">सवाल</string>
+    <string name="journal_writing">लिखना</string>
+    <string name="make_it_yours">इसे अपना बनाएँ</string>
+    <string name="make_it_yours_text">सब वैकल्पिक है। ये सभी “और” में भी मिलेंगे।</string>
+    <string name="make_limits_line">उन चीज़ों के लिए जो कम करनी हैं</string>
+    <string name="make_timer_line">मिनट और घंटे वाली आदतों के लिए</string>
+    <string name="make_note_line">डायरी में पूछता है कि आज का दिन कैसा रहा</string>
+    <string name="icon_and_color">आइकन और रंग</string>
+    <string name="icon_and_color_hint">आइकन और उसका रंग बदलने के लिए उस पर टैप करें।</string>
+    <string name="all_icons">सभी आइकन</string>
 </resources>

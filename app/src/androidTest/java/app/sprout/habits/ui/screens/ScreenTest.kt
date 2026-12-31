@@ -102,7 +102,7 @@ abstract class ScreenTest(
 
     private var features by mutableStateOf(emptySet<Feature>())
 
-    /** Exactly [on] is on in More → Features. */
+    /** Exactly [on] of the extras is on. */
     protected fun turnOn(vararg on: Feature) {
         runBlocking { Feature.entries.forEach { settings.setFeature(it, it in on) } }
         features = on.toSet()

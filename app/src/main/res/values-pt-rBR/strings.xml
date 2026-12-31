@@ -249,7 +249,6 @@
     <string name="sponsor">Patrocinar</string>
     <string name="name">Nome</string>
     <string name="icon">Ícone</string>
-    <string name="more_icons">Mais ícones</string>
     <string name="color">Cor</string>
     <string name="how_track">Como você acompanha?</string>
     <string name="track_check">Marcar</string>
@@ -683,7 +682,6 @@
     <string name="allow_asusual_to">Permitir que o Asusual</string>
     <string name="notification_sound">Som de notificação</string>
     <string name="notification_sound_desc">Mude nas configurações do celular</string>
-    <string name="reminders_all_allowed">Notificações e alarmes permitidos</string>
     <string name="reminders_off_notifications">As notificações estão desativadas</string>
     <string name="reminders_off_exact">Os alarmes podem tocar atrasados</string>
     <string name="reminders_off_full_screen">Os alarmes não podem tocar em tela cheia</string>
@@ -821,7 +819,6 @@
     <string name="on_this_phone_meta">Alguns celulares precisam</string>
     <string name="alarm_setup_text">Ative para os alarmes tocarem na hora, mesmo com o celular bloqueado.</string>
     <string name="alarm_sound_hint">Toque em um para ouvir.</string>
-    <string name="alarm_in_call">Tocando baixinho durante a sua ligação</string>
     <string name="alarm_need_notifications_short">Mostra o lembrete e os botões</string>
     <string name="alarm_need_exact_short">Para o Android não atrasar os alarmes</string>
     <string name="alarm_need_full_screen_short">Ocupa a tela, mesmo bloqueada</string>
@@ -953,31 +950,22 @@
     <string name="alarms">Alarmes</string>
     <string name="not_now">Agora não</string>
     <string name="turn_off">Desativar</string>
-    <string name="features">Recursos</string>
-    <string name="features_line">Timer, alarmes, grupos e mais</string>
-    <string name="features_text">Ative só o que você usa. O resto não atrapalha.</string>
-    <string name="features_for_habits">Para seus hábitos</string>
-    <string name="features_safe">Em segurança</string>
-    <string name="features_footer">Desativar só esconde o recurso. Os hábitos que já o usam continuam funcionando.</string>
+    <string name="features_footer">Desativados até você ativar. Desativar só esconde o recurso, e os hábitos que já o usam continuam funcionando.</string>
     <string name="feature_groups">Grupos por período do dia</string>
     <string name="feature_groups_line">Manhã, tarde e noite</string>
     <string name="feature_note_prompt">Pergunta para notas</string>
-    <string name="feature_note_prompt_line">Pergunta “Como foi hoje?” no Diário</string>
+    <string name="feature_note_prompt_line">Pergunta “Como foi hoje?” nos dias sem nota</string>
     <string name="feature_limits">Limites</string>
     <string name="feature_limits_line">Para o que você quer reduzir, como café</string>
     <string name="feature_timer_line">Inicie e pare um timer em hábitos por minutos</string>
     <string name="feature_alarms_line">Lembretes que tocam em tela cheia</string>
     <string name="feature_health_line">Preenche os passos para você</string>
-    <string name="feature_drive_line">Todo dia, no Wi-Fi</string>
     <string name="features_off_limits">Desativar limites?</string>
     <string name="features_off_alarms">Desativar alarmes?</string>
     <string name="features_off_health">Desativar Conexão Saúde?</string>
     <string name="features_card_title">Quer mais?</string>
     <string name="features_card_line">Timer, alarmes, grupos e mais. Ative só o que ajuda.</string>
-    <string name="features_card_see">Ver recursos</string>
-    <string name="how_features">Mais em %1$s</string>
-    <string name="how_features_desc">Ative timer, alarmes e mais</string>
-    <string name="reminders_allowed">Notificações permitidas</string>
+    <string name="features_card_see">Dar uma olhada</string>
     <string name="reminder_card_hint_time">Toque no lembrete para mudar o horário.</string>
     <plurals name="features_off_limits_text">
         <item quantity="one">%1$s usa um limite. Continua funcionando, e Limite sai de Novo hábito.</item>
@@ -999,4 +987,24 @@
         <item quantity="many">%1$s, %2$s e mais %3$d</item>
         <item quantity="other">%1$s, %2$s e mais %3$d</item>
     </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">Opções de hábitos</string>
+    <string name="habit_options_line">Início da semana, grupos, limites, timer</string>
+    <string name="extras">Extras</string>
+    <string name="help">Ajuda</string>
+    <string name="default_reminder_at">Lembrete padrão %1$s</string>
+    <string name="ring_like_alarm">Tocar como alarme</string>
+    <string name="ring_like_alarm_desc">Um lembrete pode ocupar a tela e tocar até você parar</string>
+    <string name="journal_settings_line">Pergunta para notas, sugestões ao escrever</string>
+    <string name="journal_prompts">Perguntas</string>
+    <string name="journal_writing">Escrita</string>
+    <string name="make_it_yours">Deixe do seu jeito</string>
+    <string name="make_it_yours_text">Tudo é opcional. Você também encontra tudo em Mais.</string>
+    <string name="make_limits_line">Para o que você quer reduzir</string>
+    <string name="make_timer_line">Para hábitos em minutos e horas</string>
+    <string name="make_note_line">Pergunta como foi hoje, no Diário</string>
+    <string name="icon_and_color">Ícone e cor</string>
+    <string name="icon_and_color_hint">Toque no ícone para mudar o ícone e a cor.</string>
+    <string name="all_icons">Todos os ícones</string>
 </resources>

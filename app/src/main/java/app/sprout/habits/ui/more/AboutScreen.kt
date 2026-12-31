@@ -133,7 +133,7 @@ fun AboutScreen(
 /** What Asusual is connected to (design 2026-12-24, 13): Google Drive and Health Connect, each only where it exists. */
 @Composable
 private fun ConnectedApps(drive: DriveBackup, health: HealthConnect, driveAccount: String?, habits: List<Habit>, onOpenBackup: () -> Unit) {
-    // Health Connect belongs to its switch in Features.
+    // Health Connect belongs to its switch in Habit options.
     val showHealth = health.available && Feature.HEALTH in LocalFeatures.current
     if (!drive.enabled && !showHealth) return
     val context = LocalContext.current

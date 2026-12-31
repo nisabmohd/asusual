@@ -10,7 +10,7 @@ import kotlinx.coroutines.runBlocking
  * Debug builds only: fills an empty app with [SampleData] and passes Get started, for screenshots.
  * `adb shell am start -W -n app.sprout.habits/.SampleDataActivity`
  * `--ez card true` leaves Today's "Want more?" card; otherwise it is hidden.
- * `--es features all` (or keys of [Feature], "timer,alarms") turns those on in More → Features.
+ * `--es features all` (or keys of [Feature], "timer,alarms") turns those extras on.
  */
 class SampleDataActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {

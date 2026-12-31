@@ -86,7 +86,10 @@ Every sheet is `AsusualSheet` and is built from the same pieces, in `ui/componen
 | Segmented control | 40dp in a 48dp touch row, outlined, the picked part secondaryContainer with a 16dp check (`Segments`) |
 | Round check (a list to pick several from) | 26dp, 2dp outline when off (`RoundCheck`) |
 | Accent swatch | 44dp, smaller where six and the ring don't fit (phones under about 380dp wide), first and last in line with the row padding; name 4dp under it; the picked one in a 54dp ring, 3dp thick (`AccentSwatchSize`, `AccentRing*`) |
-| "Want more?" card icons | 36dp white circles overlapping, with a 2dp ring in the card's colour (`FeatureIcon*`) |
+| "Want more?" card icon | one 40dp white circle with a 20dp icon (`FeatureIconSize`) |
+| New habit's tile badge | 24dp circle with a 14dp pen in a 2dp ring of the page, 8dp past the 56dp tile's side and 4dp under it (`EditBadge*`) |
+| Icon grid (Icon and colour) | six 48dp tiles to a row (14dp corners), rows 12dp apart, the picked one with a 2.5dp ring (`PickedRingStroke`) |
+| Habit colour swatch | 36dp, smaller where eight and the ring don't fit; the picked one in a 46dp ring, 2.5dp thick (`SwatchSize`, `SwatchRingSize`) |
 | Logo | 36dp on Get started, 24dp in More's About row, 80dp on About (`AppLogo`) |
 
 ## Exceptions (only these)

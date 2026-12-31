@@ -13,7 +13,7 @@ description: JSON export/import (habits, entries, notes and preferences) and CSV
 
 ## Google Drive (play and github, 1.5.0)
 Everything is in `docs/DRIVE-BACKUP.md`: the UI (`ui/more/BackupRestoreScreen.kt`, `DriveSection.kt`; file flows in `BackupSection.kt`), the data format (gzipped JSON in `drive.appdata`, newest 10 kept), the JobScheduler schedule (`DriveBackupJob`, `domain/BackupSchedule.kt`), every edge case handled, and how to test. Code in `src/drive`, stand-in in `src/noDrive` (foss). Debug builds fake the connected state with `DriveStateActivity`. Smoke: `python3 tools/verify/smoke.py drive`.
-- `SettingsDto.features` carries More → Features; when a backup has none, what its habits use is turned on (`Feature.usedIn`).
+- `SettingsDto.features` carries the extras that are on (`data/Feature.kt`); when a backup has none, what its habits use is turned on (`Feature.usedIn`).
 
 ## CSV import and Undo (2.0.0)
 `data/backup/CsvImport.kt` reads a CSV against what the app has (columns by name, `CsvImportTest`), `HabitRepository.addImport` writes it in one transaction and returns what takes it out again. JSON or CSV is decided by the file's first character, not its name. `BackupManager.restore` returns the data from before; both imports and a Drive restore offer it through `LocalPendingUndo`, shown by `PendingUndoHost` in `BackupRestoreScreen`. The copy icon is a check for 2 seconds after copying (`COPIED_MS`). The AI prompt is `ai_instructions_text` (not translated: it names the English columns).

@@ -249,7 +249,6 @@
     <string name="sponsor">Sponsern</string>
     <string name="name">Name</string>
     <string name="icon">Symbol</string>
-    <string name="more_icons">Weitere Symbole</string>
     <string name="color">Farbe</string>
     <string name="how_track">Wie erfasst du es?</string>
     <string name="track_check">Abhaken</string>
@@ -666,7 +665,6 @@
     <string name="allow_asusual_to">Asusual erlauben</string>
     <string name="notification_sound">Benachrichtigungston</string>
     <string name="notification_sound_desc">In den Einstellungen deines Handys ändern</string>
-    <string name="reminders_all_allowed">Benachrichtigungen und Wecker erlaubt</string>
     <string name="reminders_off_notifications">Benachrichtigungen sind aus</string>
     <string name="reminders_off_exact">Wecker klingeln evtl. zu spät</string>
     <string name="reminders_off_full_screen">Wecker können nicht im Vollbild klingeln</string>
@@ -804,7 +802,6 @@
     <string name="on_this_phone_meta">Manche Handys brauchen das</string>
     <string name="alarm_setup_text">Schalte das ein, damit Wecker pünktlich klingeln, auch bei gesperrtem Handy.</string>
     <string name="alarm_sound_hint">Zum Anhören antippen.</string>
-    <string name="alarm_in_call">Klingelt leise, während du telefonierst</string>
     <string name="alarm_need_notifications_short">Zeigt die Erinnerung und ihre Schaltflächen</string>
     <string name="alarm_need_exact_short">Damit Android sie nicht zu spät klingeln lässt</string>
     <string name="alarm_need_full_screen_short">Füllt den Bildschirm, auch gesperrt</string>
@@ -922,31 +919,22 @@
     <string name="alarms">Wecker</string>
     <string name="not_now">Nicht jetzt</string>
     <string name="turn_off">Ausschalten</string>
-    <string name="features">Funktionen</string>
-    <string name="features_line">Timer, Wecker, Gruppen und mehr</string>
-    <string name="features_text">Schalte nur ein, was du nutzt. Alles andere bleibt im Hintergrund.</string>
-    <string name="features_for_habits">Für deine Gewohnheiten</string>
-    <string name="features_safe">Sicher aufbewahren</string>
-    <string name="features_footer">Ausschalten blendet nur aus. Gewohnheiten, die es schon nutzen, laufen weiter.</string>
+    <string name="features_footer">Aus, bis du sie einschaltest. Ausschalten blendet nur aus, und Gewohnheiten, die es schon nutzen, laufen weiter.</string>
     <string name="feature_groups">Gruppen nach Tageszeit</string>
-    <string name="feature_groups_line">Morgens, nachmittags, abends</string>
+    <string name="feature_groups_line">Morgens, nachmittags und abends</string>
     <string name="feature_note_prompt">Notiz-Frage</string>
-    <string name="feature_note_prompt_line">Fragt im Tagebuch „Wie lief es heute?“</string>
+    <string name="feature_note_prompt_line">Fragt an Tagen ohne Notiz „Wie lief es heute?“</string>
     <string name="feature_limits">Limits</string>
     <string name="feature_limits_line">Für alles, wovon du weniger willst, z. B. Kaffee</string>
     <string name="feature_timer_line">Timer für Gewohnheiten in Minuten starten und stoppen</string>
     <string name="feature_alarms_line">Erinnerungen, die im Vollbild klingeln</string>
     <string name="feature_health_line">Trägt Schritte für dich ein</string>
-    <string name="feature_drive_line">Täglich, über WLAN</string>
     <string name="features_off_limits">Limits ausschalten?</string>
     <string name="features_off_alarms">Wecker ausschalten?</string>
     <string name="features_off_health">Health Connect ausschalten?</string>
     <string name="features_card_title">Lust auf mehr?</string>
     <string name="features_card_line">Timer, Wecker, Gruppen und mehr. Schalte nur ein, was dir hilft.</string>
-    <string name="features_card_see">Funktionen ansehen</string>
-    <string name="how_features">Mehr unter „%1$s“</string>
-    <string name="how_features_desc">Timer, Wecker und mehr einschalten</string>
-    <string name="reminders_allowed">Benachrichtigungen erlaubt</string>
+    <string name="features_card_see">Ansehen</string>
     <string name="reminder_card_hint_time">Tippe auf die Erinnerung, um die Uhrzeit zu ändern.</string>
     <plurals name="features_off_limits_text">
         <item quantity="one">%1$s nutzt ein Limit. Das läuft weiter, nur unter „Neue Gewohnheit“ ist Limit nicht mehr zu sehen.</item>
@@ -964,4 +952,24 @@
         <item quantity="one">%1$s, %2$s und %3$d weitere</item>
         <item quantity="other">%1$s, %2$s und %3$d weitere</item>
     </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">Gewohnheits-Optionen</string>
+    <string name="habit_options_line">Wochenstart, Gruppen, Limits, Timer</string>
+    <string name="extras">Extras</string>
+    <string name="help">Hilfe</string>
+    <string name="default_reminder_at">Standard-Erinnerung %1$s</string>
+    <string name="ring_like_alarm">Wie ein Wecker klingeln</string>
+    <string name="ring_like_alarm_desc">Eine Erinnerung kann den Bildschirm füllen und klingeln, bis du sie stoppst</string>
+    <string name="journal_settings_line">Notiz-Frage, Schreibvorschläge</string>
+    <string name="journal_prompts">Fragen</string>
+    <string name="journal_writing">Schreiben</string>
+    <string name="make_it_yours">Mach es zu deinem</string>
+    <string name="make_it_yours_text">Alles optional. Du findest alles auch unter „Mehr“.</string>
+    <string name="make_limits_line">Für alles, wovon du weniger willst</string>
+    <string name="make_timer_line">Für Gewohnheiten in Minuten und Stunden</string>
+    <string name="make_note_line">Fragt im Tagebuch, wie es heute lief</string>
+    <string name="icon_and_color">Symbol und Farbe</string>
+    <string name="icon_and_color_hint">Tippe auf das Symbol, um es und seine Farbe zu ändern.</string>
+    <string name="all_icons">Alle Symbole</string>
 </resources>

@@ -24,4 +24,4 @@ description: Notes and the Journal tab (write, edit, delete, list). Use when cha
 **Pitfall:** in adb-driven checks, wait for a sheet to finish opening before `uiautomator dump`; a dump during the animation comes back without the Compose nodes.
 
 **Verify:** `python3 tools/verify/smoke.py journal note_suggestions` (release only; by hand otherwise: on Today's sample data, Add note opens Drink water with Quick start "Partial" and the "Busy day…" note under Your recent notes; typing "Busy d" shows the ghost text, Finish with and Similar notes).
-- **Prompt (2026-12-24):** `JournalUi.writeAbout` lists today's logged habits without a note; the row shows under Today's header (added if today has no notes), never while a filter is on, and only with Note prompt on in More → Features (`Feature.NOTE_PROMPT`). Not today stores `journalPromptHiddenOn`.
+- **Prompt (2026-12-24):** `JournalUi.writeAbout` lists today's logged habits without a note; the row shows under Today's header (added if today has no notes), never while a filter is on, and only with Note prompt on in More → Journal (`Feature.NOTE_PROMPT`). Not today stores `journalPromptHiddenOn`.

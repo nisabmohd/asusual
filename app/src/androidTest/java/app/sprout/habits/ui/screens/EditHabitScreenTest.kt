@@ -136,6 +136,31 @@ class EditHabitScreenTest : ScreenTest() {
         assertEquals("Stretch", save().name)
     }
 
+    /** The tile opens the sheet; a tap counts at once, and an icon from All icons comes back to it. */
+    @Test fun theTileOpensIconAndColour() {
+        open()
+        type("Name", "Save up")
+        press("Icon and colour")
+        waitForText("Icon and colour")
+        rule.onNodeWithContentDescription("Run").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Run").assertIsSelected()
+        rule.onNodeWithContentDescription("Teal").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Teal").assertIsSelected()
+        rule.onNodeWithContentDescription("Money").assertDoesNotExist()
+        rule.onNodeWithText("All icons").performScrollTo().performClick()
+        waitForText("Choose icon")
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("money")
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Money").performClick()
+        rule.onNodeWithText("Use this icon").performClick()
+        waitFor("the picker to close") { rule.onAllNodesWithText("Choose icon").fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithContentDescription("Money").assertIsSelected()
+        rule.onNodeWithText("Done").performClick()
+        rule.waitForIdle()
+        val saved = save()
+        assertEquals("savings" to 192, saved.icon to saved.colorHue)
+    }
+
     @Test fun aGoalNeedsANumberAboveZero() {
         open()
         type("Name", "Walk")

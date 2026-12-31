@@ -28,7 +28,7 @@ The app was called Sprout until 1.5.0 (2026-11-01), then Weft until 1.6.3 (2026-
 - Score = (DONE + PARTIAL amount ÷ target) ÷ scheduled days, leaving logged skips out of the total; a past day with no entry counts as 0.
 - A streak is consecutive scheduled days that are DONE or PARTIAL. A SKIP ends it. Days the habit isn't scheduled are ignored, and today not being logged yet doesn't break it.
 - **Any-days habits** (`timesPerWeek`, 1 to 6): the week counts, not the day. An empty day is free, never a SKIP; score = days kept ÷ goal, at most 100%, and only times that no longer fit in the week count as 0; streaks count weeks. See `HabitHistory.scoredDays`.
-- **Features** (`data/Feature.kt`, More → Features): optional controls, off on a new install. Off hides the controls and never changes a habit that uses them. New optional things get a switch there (`docs/DESIGN-RULES.md` 26).
+- **Extras** (`data/Feature.kt`): optional controls, off on a new install; each switch is on the More page it belongs to (Habit options, Reminders & alarms, Journal). Off hides the controls and never changes a habit that uses them. New optional things get a switch there (`docs/DESIGN-RULES.md` 26).
 - **Limits** (`atMost`): at or under the limit is DONE, also with nothing logged, once the day is over; over it counts as 0 and ends the streak. **Paused** days (`pauses`) are left out of the score and the streak.
 - Logging a day before the habit's start moves the start back to it.
 - Health Connect is read only, through the platform API (Android 14+, no library), and never replaces what the user logged by hand.

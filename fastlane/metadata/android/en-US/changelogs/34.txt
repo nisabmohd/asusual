@@ -5,8 +5,8 @@
 • Log days from before you added a habit
 • Steps, sleep or exercise from Health Connect
 • Bring old data in from a CSV file
-• Turn on only what you use, in More > Features
+• Turn on only the extras you use, in More
 • Share a picture of your streak
-• A fresh green look and a shorter start
+• A fresh green look, a shorter start and a shorter New habit
 • Better dark theme
 • Fixed: the time sheet closed while you turned its wheel

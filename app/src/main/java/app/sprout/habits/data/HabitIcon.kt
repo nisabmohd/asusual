@@ -116,12 +116,12 @@ enum class HabitIcon(val key: String, @StringRes val label: Int, val group: Icon
             "pen" to WRITE,
         )
 
-        /** The New habit row before "More": water, food, sleep, run, read, medicine, meditate. */
-        val SUGGESTED = listOf(WATER, FOOD, SLEEP, RUN, READ, MEDICINE, MEDITATE)
+        /** The Icon and colour sheet's twelve, two rows of six; the rest are under All icons. */
+        val SUGGESTED = listOf(WATER, FOOD, SLEEP, RUN, READ, MEDICINE, MEDITATE, WALK, WAKE_UP, FRUIT, GYM, WRITE)
 
         fun fromKey(key: String): HabitIcon = entries.firstOrNull { it.key == key } ?: LEGACY[key] ?: OUTDOORS
 
-        /** The suggestions, with [current] first when it isn't one of them, still 7 in all. */
+        /** The suggestions, with [current] first when it isn't one of them, still 12 in all. */
         fun suggestedFor(current: HabitIcon): List<HabitIcon> =
             if (current in SUGGESTED) SUGGESTED else listOf(current) + SUGGESTED.dropLast(1)
     }

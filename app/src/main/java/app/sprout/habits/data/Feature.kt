@@ -1,8 +1,8 @@
 package app.sprout.habits.data
 
 /**
- * The parts of Asusual people turn on in More → Features (design 2026-12-31, 25); all are off on a
- * new install. Off only hides a feature's controls: habits that already use it keep working.
+ * The optional extras (design 2026-12-31, 25), all off on a new install. Each switch is on the page it
+ * belongs to: More → Habit options, Reminders & alarms (alarms) and Journal (the note prompt). Off only hides a feature's controls: habits that already use it keep working.
  * [key] is what settings and backups store, so it never changes.
  */
 enum class Feature(val key: String) {

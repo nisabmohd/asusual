@@ -249,7 +249,6 @@
     <string name="sponsor">Patrocinar</string>
     <string name="name">Nombre</string>
     <string name="icon">Icono</string>
-    <string name="more_icons">Más iconos</string>
     <string name="color">Color</string>
     <string name="how_track">¿Cómo lo registras?</string>
     <string name="track_check">Marcar</string>
@@ -682,7 +681,6 @@
     <string name="allow_asusual_to">Permitir a Asusual</string>
     <string name="notification_sound">Sonido de notificación</string>
     <string name="notification_sound_desc">Cámbialo en los ajustes del teléfono</string>
-    <string name="reminders_all_allowed">Notificaciones y alarmas permitidas</string>
     <string name="reminders_off_notifications">Las notificaciones están desactivadas</string>
     <string name="reminders_off_exact">Las alarmas pueden sonar tarde</string>
     <string name="reminders_off_full_screen">Las alarmas no pueden sonar a pantalla completa</string>
@@ -820,7 +818,6 @@
     <string name="on_this_phone_meta">Algunos teléfonos lo necesitan</string>
     <string name="alarm_setup_text">Actívalos para que las alarmas suenen a tiempo, incluso con el teléfono bloqueado.</string>
     <string name="alarm_sound_hint">Toca uno para escucharlo.</string>
-    <string name="alarm_in_call">Suena bajito mientras estás en una llamada</string>
     <string name="alarm_need_notifications_short">Muestra el recordatorio y sus botones</string>
     <string name="alarm_need_exact_short">Para que Android no las haga sonar tarde</string>
     <string name="alarm_need_full_screen_short">Llena la pantalla, incluso bloqueada</string>
@@ -951,31 +948,22 @@
     <string name="alarms">Alarmas</string>
     <string name="not_now">Ahora no</string>
     <string name="turn_off">Desactivar</string>
-    <string name="features">Funciones</string>
-    <string name="features_line">Temporizador, alarmas, grupos y más</string>
-    <string name="features_text">Activa solo lo que uses. Lo demás no molesta.</string>
-    <string name="features_for_habits">Para tus hábitos</string>
-    <string name="features_safe">A salvo</string>
-    <string name="features_footer">Al desactivar una función solo se oculta. Los hábitos que ya la usan siguen igual.</string>
+    <string name="features_footer">Desactivadas hasta que las actives. Al desactivar una solo se oculta, y los hábitos que ya la usan siguen igual.</string>
     <string name="feature_groups">Grupos por momento del día</string>
     <string name="feature_groups_line">Mañana, tarde y noche</string>
     <string name="feature_note_prompt">Pregunta para notas</string>
-    <string name="feature_note_prompt_line">Pregunta «¿Qué tal ha ido hoy?» en el Diario</string>
+    <string name="feature_note_prompt_line">Pregunta «¿Qué tal ha ido hoy?» los días sin nota</string>
     <string name="feature_limits">Límites</string>
     <string name="feature_limits_line">Para lo que quieres reducir, como el café</string>
     <string name="feature_timer_line">Inicia y para un temporizador en hábitos por minutos</string>
     <string name="feature_alarms_line">Recordatorios que suenan a pantalla completa</string>
     <string name="feature_health_line">Anota los pasos por ti</string>
-    <string name="feature_drive_line">Cada día, con Wi-Fi</string>
     <string name="features_off_limits">¿Desactivar los límites?</string>
     <string name="features_off_alarms">¿Desactivar las alarmas?</string>
     <string name="features_off_health">¿Desactivar Health Connect?</string>
     <string name="features_card_title">¿Quieres más?</string>
     <string name="features_card_line">Temporizador, alarmas, grupos y más. Activa solo lo que te ayude.</string>
-    <string name="features_card_see">Ver funciones</string>
-    <string name="how_features">Más en %1$s</string>
-    <string name="how_features_desc">Activa el temporizador, las alarmas y más</string>
-    <string name="reminders_allowed">Notificaciones permitidas</string>
+    <string name="features_card_see">Echar un vistazo</string>
     <string name="reminder_card_hint_time">Toca el recordatorio para cambiar la hora.</string>
     <plurals name="features_off_limits_text">
         <item quantity="one">%1$s usa un límite. Seguirá igual, y Límite ya no saldrá en Nuevo hábito.</item>
@@ -997,4 +985,24 @@
         <item quantity="many">%1$s, %2$s y %3$d más</item>
         <item quantity="other">%1$s, %2$s y %3$d más</item>
     </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">Opciones de hábitos</string>
+    <string name="habit_options_line">Inicio de semana, grupos, límites, temporizador</string>
+    <string name="extras">Extras</string>
+    <string name="help">Ayuda</string>
+    <string name="default_reminder_at">Recordatorio predeterminado %1$s</string>
+    <string name="ring_like_alarm">Sonar como una alarma</string>
+    <string name="ring_like_alarm_desc">Un recordatorio puede ocupar la pantalla y sonar hasta que lo pares</string>
+    <string name="journal_settings_line">Pregunta para notas, sugerencias al escribir</string>
+    <string name="journal_prompts">Preguntas</string>
+    <string name="journal_writing">Escritura</string>
+    <string name="make_it_yours">Hazla tuya</string>
+    <string name="make_it_yours_text">Todo es opcional. También lo encontrarás en Más.</string>
+    <string name="make_limits_line">Para lo que quieres reducir</string>
+    <string name="make_timer_line">Para hábitos en minutos y horas</string>
+    <string name="make_note_line">Pregunta qué tal ha ido hoy, en el Diario</string>
+    <string name="icon_and_color">Icono y color</string>
+    <string name="icon_and_color_hint">Toca el icono para cambiarlo y elegir su color.</string>
+    <string name="all_icons">Todos los iconos</string>
 </resources>

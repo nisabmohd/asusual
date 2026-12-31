@@ -1,6 +1,6 @@
 package app.sprout.habits.ui.edit
 
-import app.sprout.habits.ui.theme.BorderThick
+import app.sprout.habits.ui.theme.PickedRingStroke
 import app.sprout.habits.ui.components.HabitTileShape
 import app.sprout.habits.ui.theme.IconSize
 import app.sprout.habits.ui.theme.IconSizeSmall
@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -32,8 +30,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -148,19 +144,20 @@ fun IconPickerSheet(
 }
 
 /**
- * A rounded-square icon button, 48 dp unless [modifier] sizes it; the selected one takes the
+ * A 48 dp rounded-square icon button; the selected one takes the
  * habit's soft colour and border.
  */
 @Composable
-fun IconTile(icon: HabitIcon, selected: Boolean, colors: HabitColors, modifier: Modifier = Modifier.size(TouchTarget), onClick: () -> Unit) {
+fun IconTile(icon: HabitIcon, selected: Boolean, colors: HabitColors, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val shape = HabitTileShape
     val label = stringResource(icon.label)
     Box(
-        modifier
+        Modifier
+            .size(TouchTarget)
             .clip(shape)
-            .background(if (selected) colors.soft else scheme.surfaceContainerLowest)
-            .then(if (selected) Modifier.border(BorderThick, colors.solid, shape) else Modifier)
+            .background(if (selected) colors.soft else scheme.surfaceContainerHigh)
+            .then(if (selected) Modifier.border(PickedRingStroke, colors.solid, shape) else Modifier)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = label; this.selected = selected },
         contentAlignment = Alignment.Center,
@@ -168,7 +165,7 @@ fun IconTile(icon: HabitIcon, selected: Boolean, colors: HabitColors, modifier: 
         Icon(
             painterResource(icon.drawable),
             contentDescription = null,
-            tint = if (selected) colors.ink else scheme.onSurfaceVariant,
+            tint = if (selected) colors.ink else scheme.onSurface,
             modifier = Modifier.size(IconSize),
         )
     }

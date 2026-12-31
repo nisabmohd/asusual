@@ -23,15 +23,14 @@ import app.sprout.habits.data.ReminderType
 import app.sprout.habits.data.Settings
 import app.sprout.habits.data.TrackType
 import app.sprout.habits.data.backup.BackupManager
-import app.sprout.habits.data.backup.DriveBackup
 import app.sprout.habits.ui.edit.EditHabitScreen
 import app.sprout.habits.ui.edit.EditHabitViewModel
 import app.sprout.habits.ui.journal.JournalScreen
 import app.sprout.habits.ui.journal.JournalViewModel
-import app.sprout.habits.ui.more.FeaturesScreen
-import app.sprout.habits.ui.more.MoreScreen
+import app.sprout.habits.ui.more.HabitOptionsScreen
 import app.sprout.habits.ui.more.RemindersAlarmsScreen
 import app.sprout.habits.ui.today.FeaturesCard
+import app.sprout.habits.ui.today.MakeItYoursSheet
 import app.sprout.habits.ui.today.TodayScreen
 import app.sprout.habits.ui.today.TodayViewModel
 import kotlinx.coroutines.flow.first
@@ -43,7 +42,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** More → Features, Today's card that leads there, and what each switch hides (design 2026-12-31, 25). */
+/** The optional extras: their switches in More, Today's card and Make it yours, and what each one hides (design 2026-12-31, 25). */
 @RunWith(AndroidJUnit4::class)
 class FeaturesTest : ScreenTest() {
     private val saved: Settings get() = runBlocking { settings.settings.first() }
@@ -54,28 +53,36 @@ class FeaturesTest : ScreenTest() {
     private fun limit(name: String) = habit(name, target = 2.0, unit = "cups") { it.copy(atMost = true) }
     private fun alarm(name: String) = habit(name) { it.copy(reminderMinutes = 420, reminderType = ReminderType.ALARM) }
 
-    private fun openFeatures(vararg habits: Habit, health: Boolean = true, driveLine: String? = "Every day, on Wi-Fi") {
+    private fun openOptions(vararg habits: Habit, health: Boolean = true) {
         show {
             val s by settings.settings.collectAsState(saved)
-            FeaturesScreen(
-                s.features, habits.toList(), health, driveLine,
-                onChange = { feature, on -> scope.launch { settings.setFeature(feature, on) } }, onOpenBackup = { opened += "backups" }, onBack = { opened += "back" },
-            )
+            HabitOptionsScreen(s, habits.toList(), health, onWeekStart = {}, onChange = { feature, on -> scope.launch { settings.setFeature(feature, on) } }, onBack = { opened += "back" })
         }
-        waitForText("Features")
+        waitForText("Habit options")
+    }
+
+    private fun openSheet(vararg habits: Habit, health: Boolean = true) {
+        show {
+            val s by settings.settings.collectAsState(saved)
+            MakeItYoursSheet(s.features, habits.toList(), health, onChange = { feature, on -> scope.launch { settings.setFeature(feature, on) } }, onDismiss = { opened += "done" })
+        }
+        waitForText("Make it yours")
+    }
+
+    private fun openReminders(vararg habits: Habit) {
+        show {
+            val s by settings.settings.collectAsState(saved)
+            RemindersAlarmsScreen(s, settings, habits.toList()) {}
+        }
+        waitForText("Default reminder")
     }
 
     private fun switch(title: String) = rule.onNode(hasText(title) and isToggleable())
     private fun tap(title: String) = switch(title).performScrollTo().performClick()
 
-    // ---- the screen ----
+    // ---- the switches ----
 
-    @Test fun everythingIsOffAndEachSwitchTurnsOnItsOwn() {
-        openFeatures()
-        val rows = mapOf(
-            "Time-of-day groups" to Feature.GROUPS, "Note prompt" to Feature.NOTE_PROMPT, "Limits" to Feature.LIMITS,
-            "Timer" to Feature.TIMER, "Alarms" to Feature.ALARMS, "Health Connect" to Feature.HEALTH,
-        )
+    private fun eachTurnsOnItsOwn(rows: Map<String, Feature>) {
         rows.keys.forEach { switch(it).assertIsOff() }
         val on = mutableSetOf<Feature>()
         rows.forEach { (title, feature) ->
@@ -86,16 +93,30 @@ class FeaturesTest : ScreenTest() {
         }
     }
 
-    @Test fun aFeatureNothingUsesGoesOffAtOnce() {
+    private val inOptions = mapOf("Time-of-day groups" to Feature.GROUPS, "Limits" to Feature.LIMITS, "Timer" to Feature.TIMER, "Health Connect" to Feature.HEALTH)
+
+    @Test fun habitOptionsStartOffAndEachTurnsOnItsOwn() {
+        openOptions()
+        eachTurnsOnItsOwn(inOptions)
+    }
+
+    @Test fun makeItYoursHasAllSix() {
+        openSheet()
+        eachTurnsOnItsOwn(inOptions + mapOf("Alarms" to Feature.ALARMS, "Note prompt" to Feature.NOTE_PROMPT))
+        rule.onNodeWithText("Done").performClick()
+        waitFor("the sheet to close") { opened == listOf("done") }
+    }
+
+    @Test fun anExtraNothingUsesGoesOffAtOnce() {
         turnOn(*Feature.entries.toTypedArray())
-        openFeatures(habit("Read"))
+        openSheet(habit("Read"))
         listOf("Time-of-day groups", "Note prompt", "Limits", "Timer", "Alarms", "Health Connect").forEach(::tap)
         waitFor("all to be off") { saved.features.isEmpty() }
     }
 
     @Test fun limitsInUseAskFirstAndNameTheHabits() {
         turnOn(Feature.LIMITS)
-        openFeatures(limit("Coffee"), limit("Phone time"), habit("Read"))
+        openOptions(limit("Coffee"), limit("Phone time"), habit("Read"))
         tap("Limits")
         waitForText("Turn off limits?")
         rule.onNodeWithText("Coffee and Phone time use a limit. They keep working, and Limit leaves New habit.").assertExists()
@@ -108,28 +129,35 @@ class FeaturesTest : ScreenTest() {
         waitFor("limits to be off") { saved.features.isEmpty() }
     }
 
-    @Test fun oneHabitAndManyHabitsReadRight() {
-        turnOn(Feature.LIMITS, Feature.ALARMS)
-        openFeatures(alarm("Wake up"), limit("Coffee"), limit("Phone time"), limit("Sugar"), limit("Snacks"), limit("TV"))
-        tap("Alarms")
-        waitForText("Wake up uses an alarm. It keeps ringing, and Alarm leaves New habit.")
-        rule.onNodeWithText("Cancel").performClick()
-        rule.waitForIdle()
+    @Test fun manyHabitsReadRight() {
+        turnOn(Feature.LIMITS)
+        openOptions(limit("Coffee"), limit("Phone time"), limit("Sugar"), limit("Snacks"), limit("TV"))
         tap("Limits")
         waitForText("Coffee, Phone time and 3 more use a limit. They keep working, and Limit leaves New habit.")
     }
 
-    @Test fun buildsAndPhonesWithoutDriveOrHealthConnectDontNameThem() {
-        openFeatures(health = false, driveLine = null)
-        rule.onAllNodesWithText("Health Connect").assertCountEquals(0)
-        rule.onAllNodesWithText("Keep it safe").assertCountEquals(0)
-        rule.onAllNodesWithText("Back up to Google Drive").assertCountEquals(0)
+    @Test fun theSheetAsksToo() {
+        turnOn(Feature.LIMITS)
+        openSheet(limit("Coffee"))
+        tap("Limits")
+        waitForText("Turn off limits?")
+        rule.onNodeWithText("Turn off").performClick()
+        waitFor("limits to be off") { saved.features.isEmpty() }
     }
 
-    @Test fun googleDriveOpensBackups() {
-        openFeatures()
-        rule.onNodeWithText("Back up to Google Drive").performScrollTo().performClick()
-        assertEquals(listOf("backups"), opened)
+    @Test fun phonesWithoutHealthConnectDontNameIt() {
+        openOptions(health = false)
+        rule.onAllNodesWithText("Health Connect").assertCountEquals(0)
+    }
+
+    @Test fun ringLikeAnAlarmAsksWhileAHabitRings() {
+        openReminders(alarm("Wake up"))
+        tap("Ring like an alarm")
+        waitFor("alarms to be on") { saved.features == setOf(Feature.ALARMS) }
+        tap("Ring like an alarm")
+        waitForText("Wake up uses an alarm. It keeps ringing, and Alarm leaves New habit.")
+        rule.onNodeWithText("Turn off").performClick()
+        waitFor("alarms to be off") { saved.features.isEmpty() }
     }
 
     // ---- where the choice is kept ----
@@ -158,23 +186,23 @@ class FeaturesTest : ScreenTest() {
 
     // ---- Today's card ----
 
-    private fun openToday(health: Boolean = true) {
+    private fun openToday() {
         val model = keep(TodayViewModel(repository, settings, strings, timer = timer))
         show {
             TodayScreen(model, onAddHabit = {}, onOpenHabit = {}, onAddNote = {}, featuresCard = {
-                FeaturesCard(health, onNotNow = { opened += "not now" }, onSee = { opened += "features" })
+                FeaturesCard(onNotNow = { opened += "not now" }, onLook = { opened += "look" })
             })
         }
     }
 
-    @Test fun theCardOffersFeatures() {
+    @Test fun theCardOffersTheExtras() {
         habit("Read")
         openToday()
         waitForText("Want more?")
         rule.onNodeWithText("Timer, alarms, groups and more. Turn on only what helps.").assertExists()
         rule.onNodeWithText("Not now").performClick()
-        rule.onNodeWithText("See features").performClick()
-        assertEquals(listOf("not now", "features"), opened)
+        rule.onNodeWithText("Have a look").performClick()
+        assertEquals(listOf("not now", "look"), opened)
     }
 
     // ---- what is hidden while it is off ----
@@ -280,28 +308,9 @@ class FeaturesTest : ScreenTest() {
         waitFor("the time to be logged") { entry(workout)?.let { it.status == EntryStatus.PARTIAL && it.amount == 10.0 } == true }
     }
 
-    @Test fun moreIsAboutRemindersUntilAlarmsAreOn() {
-        val drive = DriveBackup(context, BackupManager(repository, settings), settings)
-        show {
-            val s by settings.settings.collectAsState(saved)
-            MoreScreen(s, settings, drive, {}, { opened += "features" }, {}, {}, {})
-        }
-        waitForText("More")
-        listRow("Features").performClick()
-        assertEquals(listOf("features"), opened)
-        listRow("Reminders").assertExists()
-        rule.onAllNodesWithText("Reminders & alarms").assertCountEquals(0)
-        turnOn(Feature.ALARMS)
-        waitForText("Reminders & alarms")
-    }
-
     @Test fun remindersWithoutAlarmsHasOnlyWhatNotificationsNeed() {
-        show {
-            val s by settings.settings.collectAsState(saved)
-            RemindersAlarmsScreen(s, settings) {}
-        }
-        waitForText("Default reminder")
-        listOf("Send notifications", "Notification sound").forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
+        openReminders()
+        listOf("Ring like an alarm", "Send notifications", "Notification sound").forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
         listOf("Ring alarms on time", "Show alarms full screen", "On this phone", "Alarm sound", "Vibrate").forEach { rule.onAllNodesWithText(it).assertCountEquals(0) }
         turnOn(Feature.ALARMS)
         waitForText("Alarm sound")

@@ -15,8 +15,9 @@ description: Creating, editing, reordering, archiving and deleting habits, and h
 **Pitfalls**
 - Day toggles are 44 dp circles inside 48 dp touch boxes; the day name is the TalkBack label, the single letter is hidden.
 - Turning a reminder on asks for the notification permission.
+- **Icon and colour (`ui/edit/IconColorSheet.kt`, 2026-12-31):** the habit's tile opens it; twelve icons (`HabitIcon.SUGGESTED`, the current one first when it isn't among them), All icons (`IconPickerSheet`) and the eight colours. A tap changes the form at once.
 - Several reminder times: the form's `times` are always sorted; the first is `reminderMinutes`, the rest `extraReminders` ("780,1080"). Every time is a chip, the first one included; removing the only one turns the reminder off.
 - At most hides Any days: `HabitForm.weekly` is false for a limit even if `anyDays` was left on.
 - Pause and Resume act at once and close the editor; they don't save other edits in the form.
 
-- **More → Features** hides Limits (▾ and Count it as), Health Connect and the Alarm type; the form keeps their values, so saving never drops them (`FeaturesTest.editingKeepsWhatIsHidden`).
+- **An extra that is off** (More → Habit options, Reminders & alarms) hides Limits (▾ and Count it as), Health Connect and the Alarm type; the form keeps their values, so saving never drops them (`FeaturesTest.editingKeepsWhatIsHidden`).

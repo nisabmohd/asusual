@@ -1,10 +1,15 @@
 package app.sprout.habits.ui.edit
 
+import app.sprout.habits.ui.theme.HabitColors
+import app.sprout.habits.ui.theme.BorderThick
+import app.sprout.habits.ui.theme.EditBadgeOffsetY
+import app.sprout.habits.ui.theme.EditBadgeOffsetX
+import app.sprout.habits.ui.theme.EditBadgeIconSize
+import app.sprout.habits.ui.theme.EditBadgeSize
 import app.sprout.habits.ui.LocalFeatures
 import app.sprout.habits.data.Feature
 import app.sprout.habits.ui.components.confirm
 import app.sprout.habits.ui.components.SheetActionGap
-import app.sprout.habits.data.HABIT_HUES
 import app.sprout.habits.ui.components.Segments
 import app.sprout.habits.ui.components.ChoiceSheet
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -39,8 +44,6 @@ import app.sprout.habits.ui.theme.DetailTileIconSize
 import app.sprout.habits.ui.theme.DetailTileShape
 import app.sprout.habits.ui.theme.DetailTileSize
 import app.sprout.habits.ui.theme.FieldShape
-import app.sprout.habits.ui.components.HabitTileShape
-import app.sprout.habits.ui.theme.IconSize
 import app.sprout.habits.ui.theme.ItemGap
 import app.sprout.habits.ui.theme.RowPadding
 import app.sprout.habits.ui.theme.ScreenPadding
@@ -136,8 +139,6 @@ import app.sprout.habits.ui.components.ButtonRole
 import app.sprout.habits.ui.components.groupedShape
 import app.sprout.habits.ui.components.HeaderIconButton
 import app.sprout.habits.ui.components.CappedFontScale
-import app.sprout.habits.ui.components.ColorSwatchRow
-import app.sprout.habits.ui.components.Swatch
 import app.sprout.habits.data.HabitIcon
 import app.sprout.habits.data.TrackType
 import app.sprout.habits.notify.Notifications
@@ -209,10 +210,11 @@ private fun EditHabitContent(
     // "Count it as": whether the number is a target or a limit.
     var countingAs by rememberSaveable { mutableStateOf(false) }
     var pickingHealth by rememberSaveable { mutableStateOf(false) }
+    var pickingIcon by rememberSaveable { mutableStateOf(false) }
     // Set up alarms (alarm-9a/b/c): from the Reminder card warning, or on picking Alarm in the sheet.
     var settingUpAlarms by rememberSaveable { mutableStateOf(false) }
     val alarmSetup = rememberAlarmSetup()
-    // What is off in More → Features has no controls here; a habit that uses it keeps it.
+    // An extra that is off (More → Habit options, Reminders & alarms) has no controls here; a habit that uses it keeps it.
     val features = LocalFeatures.current
     val alarms = Feature.ALARMS in features
     // The Reminder sheet's Notification / Alarm choice, set from the habit each time it opens.
@@ -264,65 +266,25 @@ private fun EditHabitContent(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(SectionGapAbove),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // The text field keeps 8 dp above its outline for the floating label; match it so the
-                // tile lines up with the outline, not with the label space.
-                Box(Modifier.padding(top = Space8).size(DetailTileSize).background(hc.soft, DetailTileShape), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(form.icon.drawable), contentDescription = null, tint = hc.ink, modifier = Modifier.size(DetailTileIconSize))
-                }
-                OutlinedTextField(
-                    value = form.name,
-                    onValueChange = { v -> onEdit { it.copy(name = v) } },
-                    label = { Text(stringResource(R.string.name)) },
-                    singleLine = true,
-                    textStyle = AsusualType.cardTitle,
-                    shape = FieldShape,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.weight(1f).padding(start = TileTextGap),
-                )
-            }
-
-            val moreIcons = stringResource(R.string.more_icons)
-            Section(stringResource(R.string.icon)) {
-                // Seven suggestions and a More tile that opens every icon in a sheet.
-                var pickingIcon by rememberSaveable { mutableStateOf(false) }
-                Row(horizontalArrangement = Arrangement.spacedBy(Space8)) {
-                    HabitIcon.suggestedFor(form.icon).forEach { icon ->
-                        IconTile(icon, selected = icon == form.icon, colors = hc, modifier = Modifier.weight(1f).aspectRatio(1f)) {
-                            edit { it.copy(icon = icon) }
-                        }
-                    }
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                            .clip(HabitTileShape)
-                            .background(colors.surfaceContainerHigh)
-                            .clickable(onClickLabel = moreIcons) { endTyping(); pickingIcon = true }
-                            .semantics { contentDescription = moreIcons },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(painterResource(R.drawable.ic_more_horiz), contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(IconSize))
-                    }
-                }
-                if (pickingIcon) {
-                    IconPickerSheet(
-                        current = form.icon,
-                        colors = hc,
-                        onPick = { icon -> edit { it.copy(icon = icon) }; pickingIcon = false },
-                        onDismiss = { pickingIcon = false },
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    HabitTileButton(form.icon, hc) { endTyping(); pickingIcon = true }
+                    OutlinedTextField(
+                        value = form.name,
+                        onValueChange = { v -> onEdit { it.copy(name = v) } },
+                        label = { Text(stringResource(R.string.name)) },
+                        singleLine = true,
+                        textStyle = AsusualType.cardTitle,
+                        shape = FieldShape,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                        modifier = Modifier.weight(1f).padding(start = TileTextGap),
                     )
                 }
-            }
-
-            Section(stringResource(R.string.color)) {
-                ColorSwatchRow(
-                    swatches = HABIT_HUES.map { hue ->
-                        val c = habitColors(hue.toFloat())
-                        Swatch(c.solid, c.on, colorName(hue))
-                    },
-                    selected = HABIT_HUES.indexOf(form.hue),
-                    onSelect = { i -> edit { it.copy(hue = HABIT_HUES[i]) } },
+                Text(
+                    stringResource(R.string.icon_and_color_hint),
+                    style = AsusualType.supporting,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = DetailTileSize + TileTextGap + SectionHeaderInset, top = Space8),
                 )
             }
 
@@ -604,6 +566,15 @@ private fun EditHabitContent(
         }
     }
 
+    if (pickingIcon) {
+        IconColorSheet(
+            form.icon,
+            form.hue,
+            onIcon = { icon -> edit { it.copy(icon = icon) } },
+            onHue = { hue -> edit { it.copy(hue = hue) } },
+            onDismiss = { pickingIcon = false },
+        )
+    }
     if (pickingHealth) {
         HealthSheet(form.healthSource, health, onPick = { source -> onEdit { it.copy(healthSource = source) } }, onDismiss = { pickingHealth = false })
     }
@@ -791,21 +762,31 @@ private fun canScheduleExactAlarms(context: android.content.Context): Boolean =
     android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
         context.getSystemService(android.app.AlarmManager::class.java).canScheduleExactAlarms()
 
-/** Names TalkBack reads for the habit colors. */
+/** The habit's tile with a pen on its corner: opens Icon and colour (design 2026-12-31, 26). */
 @Composable
-private fun colorName(hue: Int) = stringResource(
-    when (hue) {
-        275 -> R.string.color_purple
-        215 -> R.string.color_blue
-        192 -> R.string.color_teal
-        150 -> R.string.color_green
-        95 -> R.string.color_lime
-        38 -> R.string.color_gold
-        12 -> R.string.color_rust
-        330 -> R.string.color_pink
-        else -> R.string.color_color
-    },
-)
+private fun HabitTileButton(icon: HabitIcon, hc: HabitColors, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val label = stringResource(R.string.icon_and_color)
+    // The text field keeps 8 dp above its outline for the floating label; match it so the tile
+    // lines up with the outline, not with the label space.
+    Box(
+        Modifier.padding(top = Space8).size(DetailTileSize)
+            .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+    ) {
+        Box(Modifier.fillMaxSize().background(hc.soft, DetailTileShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon.drawable), contentDescription = null, tint = hc.ink, modifier = Modifier.size(DetailTileIconSize))
+        }
+        Box(
+            Modifier.align(Alignment.BottomEnd).offset(EditBadgeOffsetX + BorderThick, EditBadgeOffsetY + BorderThick)
+                .size(EditBadgeSize + BorderThick * 2).background(colors.background, CircleShape).padding(BorderThick)
+                .background(colors.surfaceContainerHigh, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ic_pen), contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(EditBadgeIconSize))
+        }
+    }
+}
 
 /**
  * Where a new time starts: four hours after the last one, as long as that is still today, and never

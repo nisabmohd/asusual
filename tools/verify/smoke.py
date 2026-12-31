@@ -64,7 +64,7 @@ def clear_app():
 def start_with_samples():
     """The app past Get started with the sample habits, which the checks after the first two use.
     A new install starts empty since 2.0.0; the debug build's SampleDataActivity fills it and turns
-    everything on in More → Features."""
+    every extra on."""
     clear_app()
     # No -W: on Android 8 it never returns for an activity that draws nothing.
     d.shell(f"am start -n {d.PACKAGE}/.SampleDataActivity --es features all")
@@ -224,7 +224,8 @@ def today_opposite_swipe_undoes():
         y = n.center[1]
         # Left swipes start mid-card: on short screens the Add note button covers the card's right end.
         a, b = (int(w * 0.12), int(w * 0.88)) if right else (int(w * 0.62), int(w * 0.02))
-        d.swipe(a, y, b, y, 250)
+        # A card logs past half its width; a 250 ms swipe loses its last steps when frames drop.
+        d.swipe(a, y, b, y, 500)
         time.sleep(1)
     # Done card: swipe left undoes instead of skipping.
     swipe("Wake up at 7", right=False)
@@ -507,7 +508,8 @@ def icon_picker():
     d.nav("Today")
     d.scroll_to_top()
     d.tap("New habit")
-    d.tap("More icons")
+    d.tap("Icon and colour")
+    d.tap("All icons")
     assert d.exists("Choose icon"), "icon picker didn't open"
     _, h = d.screen_size()
     title = d.find("Choose icon")
@@ -521,7 +523,8 @@ def icon_picker():
     d.tap("Less phone")
     d.tap("Use this icon")
     n = d.find("Less phone")
-    assert n and (n.selected or n.checked), "picked icon isn't selected in the row"
+    assert n and (n.selected or n.checked), "picked icon isn't selected in Icon and colour"
+    d.tap("Done")
     d.tap("Close")
 
 
@@ -661,7 +664,6 @@ def insights_render():
 def more_settings_and_about():
     d.nav("More")
     assert d.exists("Backups"), "Backups row missing"
-    assert d.exists("Features") and d.exists("Timer, alarms, groups and more"), "Features row missing"
     assert d.exists("Theme"), "appearance section missing"
     d.tap("Dark")
     assert d.exists("Dark"), "theme option missing"
@@ -669,6 +671,8 @@ def more_settings_and_about():
     # The six named accents (2.0.0), and How to use above About.
     for name in ("Green", "Teal", "Blue", "Purple", "Rose", "Rust"):
         assert d.scroll_to(name), f"accent {name} missing"
+    for name in ("Habit options", "Reminders & alarms", "Language"):
+        assert d.scroll_to(name), f"{name} row missing"
     w, h = d.screen_size()
     for _ in range(3):
         d.swipe(w // 2, int(h * 0.8), w // 2, int(h * 0.3))
@@ -1687,6 +1691,31 @@ def alarm_stays_a_banner_while_phone_is_touched():
         assert not ringing(), "Dismiss didn't stop the alarm"
     finally:
         d.shell(f"appops set {d.PACKAGE} SYSTEM_ALERT_WINDOW default")
+
+
+@check
+def alarm_during_a_call_is_one_line():
+    """In a call: only the card, the habit and the time in its title and no line under it (design 2026-12-31)."""
+    h = make_alarm()
+    screen(True)
+    d.home()
+    d.adb("emu", "gsm", "call", "5551234")
+    try:
+        time.sleep(3)
+        d.adb("emu", "gsm", "accept", "5551234")
+        time.sleep(2)
+        d.shell(f"am broadcast -n {RECEIVER} -a app.sprout.habits.action.REMINDER --el habitId {h}")
+        time.sleep(4)
+        assert ringing(), "alarm notification not posted during a call"
+        assert "AlarmActivity" not in top_activity(), "the ringing screen opened during a call"
+        dump = d.shell("dumpsys notification --noredact")
+        card = dump[dump.find("channel=alarms_popup"):].split("NotificationRecord(")[0]
+        assert "Wake up at 7 · " in card, "the card's title has no time"
+        assert "android.text=null" in card or "android.text=" not in card, "the card has a second line during a call"
+        press_action(h, "ALARM_DISMISS")
+        assert not ringing(), "Dismiss didn't stop the alarm"
+    finally:
+        d.adb("emu", "gsm", "cancel", "5551234")
 
 
 @check

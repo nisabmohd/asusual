@@ -1,6 +1,6 @@
 package app.sprout.habits.ui.today
 
-import androidx.annotation.DrawableRes
+import app.sprout.habits.ui.theme.IconSizeSmall
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,20 +28,17 @@ import app.sprout.habits.R
 import app.sprout.habits.data.Settings
 import app.sprout.habits.ui.components.TitleLineGap
 import app.sprout.habits.ui.theme.AsusualType
-import app.sprout.habits.ui.theme.BorderThick
 import app.sprout.habits.ui.theme.CardContentGap
 import app.sprout.habits.ui.theme.CardPadding
 import app.sprout.habits.ui.theme.CardShape
-import app.sprout.habits.ui.theme.FeatureIconOverlap
 import app.sprout.habits.ui.theme.FeatureIconSize
-import app.sprout.habits.ui.theme.IconSizeChip
 import app.sprout.habits.ui.theme.SmallButtonHeight
 import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space8
 import app.sprout.habits.ui.theme.TouchTarget
 import app.sprout.habits.ui.theme.inkOnContainerTile
 
-/** Today's card is for the first days only; Features is always in More. */
+/** Today's card is for the first days only; every extra is in More. */
 private const val CARD_DAYS = 7L
 
 internal fun showsFeaturesCard(settings: Settings, now: Long): Boolean =
@@ -49,19 +46,16 @@ internal fun showsFeaturesCard(settings: Settings, now: Long): Boolean =
 
 /**
  * "Want more?", one quiet offer under the score card in the first days (design 2026-12-31, 25):
- * primaryContainer like every info row, so it doesn't look like a habit. Either answer puts it
- * away for good. [health] is false where there is no Health Connect.
+ * primaryContainer like every info row, so it doesn't look like a habit. Not now puts it
+ * away for good, and so does closing the sheet that Have a look opens ([MakeItYoursSheet]).
  */
 @Composable
-fun FeaturesCard(health: Boolean, onNotNow: () -> Unit, onSee: () -> Unit) {
+fun FeaturesCard(onNotNow: () -> Unit, onLook: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val ink = colors.onPrimaryContainer
     Column(Modifier.fillMaxWidth().background(colors.primaryContainer, CardShape).padding(CardPadding)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(-FeatureIconOverlap)) {
-            FeatureIcon(R.drawable.ic_stopwatch)
-            FeatureIcon(R.drawable.ic_sym_alarm)
-            FeatureIcon(R.drawable.ic_sym_sunlight)
-            if (health) FeatureIcon(R.drawable.ic_sym_favorite)
+        Box(Modifier.size(FeatureIconSize).background(colors.surfaceContainerLowest, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_features), contentDescription = null, tint = colors.inkOnContainerTile, modifier = Modifier.size(IconSizeSmall))
         }
         Column(Modifier.padding(top = CardContentGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
             Text(stringResource(R.string.features_card_title), style = AsusualType.cardTitle, color = ink)
@@ -69,19 +63,8 @@ fun FeaturesCard(health: Boolean, onNotNow: () -> Unit, onSee: () -> Unit) {
         }
         Row(Modifier.fillMaxWidth().padding(top = Space8), horizontalArrangement = Arrangement.End) {
             CardAction(stringResource(R.string.not_now), Color.Transparent, ink, onNotNow)
-            CardAction(stringResource(R.string.features_card_see), colors.surfaceContainerLowest, colors.inkOnContainerTile, onSee)
+            CardAction(stringResource(R.string.features_card_see), colors.surfaceContainerLowest, colors.inkOnContainerTile, onLook)
         }
-    }
-}
-
-@Composable
-private fun FeatureIcon(@DrawableRes icon: Int) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier.size(FeatureIconSize).background(colors.primaryContainer, CircleShape).padding(BorderThick).background(colors.surfaceContainerLowest, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = colors.inkOnContainerTile, modifier = Modifier.size(IconSizeChip))
     }
 }
 
