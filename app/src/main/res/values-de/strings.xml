@@ -858,10 +858,6 @@
     <string name="health_steps_lower">Schritte</string>
     <string name="health_sleep_lower">Schlaf</string>
     <string name="health_exercise_lower">Training</string>
-    <string name="welcome_apps_drive">Jeden Tag sichern</string>
-    <string name="welcome_apps_health">Trägt Schritte und Schlaf ein</string>
-    <string name="action_connect">Verbinden</string>
-    <string name="connected">Verbunden</string>
     <string name="how_to_use_asusual">So funktioniert Asusual</string>
     <string name="how_to_line">Wischen, halten, Notizen und mehr</string>
     <string name="how_to">So geht’s</string>
@@ -894,23 +890,12 @@
         <item quantity="other">Liest %1$s für %2$d Gewohnheiten</item>
     </plurals>
 
-    <!-- 2.0.0: extras, limits, CSV import (design 2026-12-24) -->
+    <!-- 2.0.0: limits, CSV import (design 2026-12-24) -->
     <string name="count_it_as">Zählen als</string>
     <string name="count_it_as_text">Du kannst das jederzeit ändern.</string>
     <string name="limit">Limit</string>
     <string name="count_target_desc">Mindestens so viel, etwa 20 Seiten</string>
     <string name="count_limit_desc">Höchstens so viel, etwa 2 Tassen</string>
-    <string name="extras_title">Sicherung, Schritte und Wecker</string>
-    <string name="extras_title_steps">Schritte und Wecker</string>
-    <string name="extras_title_backup">Sicherung und Wecker</string>
-    <string name="extras_line">Alles freiwillig. Schalte ein, was hilft, wann du magst.</string>
-    <string name="extras_sheet_text">Schalte ein, was hilft. Nichts davon ist nötig.</string>
-    <string name="extras_not_now">Nicht jetzt</string>
-    <string name="extras_set_up">Einrichten</string>
-    <string name="extras_all_set">Bereit</string>
-    <string name="extras_alarms">Wecker</string>
-    <string name="extras_alarms_line">Pünktlich, auch bei gesperrtem Handy</string>
-    <string name="extras_later">Du findest das später unter Mehr.</string>
     <string name="ai_instructions">Anleitung für KI kopieren</string>
     <string name="ai_instructions_short">Für KI kopieren</string>
     <string name="ai_instructions_desc">Mit deinen alten Daten in einen KI-Chat einfügen</string>
@@ -931,5 +916,52 @@
     <plurals name="csv_rows_failed">
         <item quantity="one">%1$d Zeile konnte nicht gelesen werden</item>
         <item quantity="other">%1$d Zeilen konnten nicht gelesen werden</item>
+    </plurals>
+
+    <!-- More → Features and Today's card that leads there (design 2026-12-31). -->
+    <string name="alarms">Wecker</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="turn_off">Ausschalten</string>
+    <string name="features">Funktionen</string>
+    <string name="features_line">Timer, Wecker, Gruppen und mehr</string>
+    <string name="features_text">Schalte nur ein, was du nutzt. Alles andere bleibt im Hintergrund.</string>
+    <string name="features_for_habits">Für deine Gewohnheiten</string>
+    <string name="features_safe">Sicher aufbewahren</string>
+    <string name="features_footer">Ausschalten blendet nur aus. Gewohnheiten, die es schon nutzen, laufen weiter.</string>
+    <string name="feature_groups">Gruppen nach Tageszeit</string>
+    <string name="feature_groups_line">Morgens, nachmittags, abends</string>
+    <string name="feature_note_prompt">Notiz-Frage</string>
+    <string name="feature_note_prompt_line">Fragt im Tagebuch „Wie lief es heute?“</string>
+    <string name="feature_limits">Limits</string>
+    <string name="feature_limits_line">Für alles, wovon du weniger willst, z. B. Kaffee</string>
+    <string name="feature_timer_line">Timer für Gewohnheiten in Minuten starten und stoppen</string>
+    <string name="feature_alarms_line">Erinnerungen, die im Vollbild klingeln</string>
+    <string name="feature_health_line">Trägt Schritte für dich ein</string>
+    <string name="feature_drive_line">Täglich, über WLAN</string>
+    <string name="features_off_limits">Limits ausschalten?</string>
+    <string name="features_off_alarms">Wecker ausschalten?</string>
+    <string name="features_off_health">Health Connect ausschalten?</string>
+    <string name="features_card_title">Lust auf mehr?</string>
+    <string name="features_card_line">Timer, Wecker, Gruppen und mehr. Schalte nur ein, was dir hilft.</string>
+    <string name="features_card_see">Funktionen ansehen</string>
+    <string name="how_features">Mehr unter „%1$s“</string>
+    <string name="how_features_desc">Timer, Wecker und mehr einschalten</string>
+    <string name="reminders_allowed">Benachrichtigungen erlaubt</string>
+    <string name="reminder_card_hint_time">Tippe auf die Erinnerung, um die Uhrzeit zu ändern.</string>
+    <plurals name="features_off_limits_text">
+        <item quantity="one">%1$s nutzt ein Limit. Das läuft weiter, nur unter „Neue Gewohnheit“ ist Limit nicht mehr zu sehen.</item>
+        <item quantity="other">%1$s nutzen ein Limit. Das läuft weiter, nur unter „Neue Gewohnheit“ ist Limit nicht mehr zu sehen.</item>
+    </plurals>
+    <plurals name="features_off_alarms_text">
+        <item quantity="one">%1$s nutzt einen Wecker. Er klingelt weiter, nur unter „Neue Gewohnheit“ ist Wecker nicht mehr zu sehen.</item>
+        <item quantity="other">%1$s nutzen einen Wecker. Er klingelt weiter, nur unter „Neue Gewohnheit“ ist Wecker nicht mehr zu sehen.</item>
+    </plurals>
+    <plurals name="features_off_health_text">
+        <item quantity="one">%1$s nutzt Health Connect. Das läuft weiter, nur unter „Neue Gewohnheit“ ist Health Connect nicht mehr zu sehen.</item>
+        <item quantity="other">%1$s nutzen Health Connect. Das läuft weiter, nur unter „Neue Gewohnheit“ ist Health Connect nicht mehr zu sehen.</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="one">%1$s, %2$s und %3$d weitere</item>
+        <item quantity="other">%1$s, %2$s und %3$d weitere</item>
     </plurals>
 </resources>

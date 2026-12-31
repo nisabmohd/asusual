@@ -1,5 +1,6 @@
 package app.sprout.habits.data.backup
 
+import app.sprout.habits.data.Feature
 import app.sprout.habits.data.HABIT_HUES
 import app.sprout.habits.data.Entry
 import app.sprout.habits.data.EntryStatus
@@ -105,6 +106,8 @@ data class SettingsDto(
     /** 1.6.2; older backups leave the current choice. A sound picked from the phone may be missing on another phone: it then plays Asusual's. */
     val alarmSound: String? = null,
     val alarmVibrate: Boolean? = null,
+    /** 2.0.0: the `Feature` keys that are on. Older backups turn on what their habits use. */
+    val features: List<String>? = null,
 )
 
 class BackupException(
@@ -150,6 +153,7 @@ class BackupManager(
                     defaultReminderMinutes = it.defaultReminderMinutes,
                     alarmSound = it.alarmSound,
                     alarmVibrate = it.alarmVibrate,
+                    features = it.features.map { feature -> feature.key },
                 )
             },
         )
@@ -184,6 +188,7 @@ class BackupManager(
                     defaultReminderMinutes = dto.defaultReminderMinutes.coerceIn(0, 24 * 60 - 1),
                     alarmSound = dto.alarmSound?.takeIf { it.isNotBlank() } ?: current.alarmSound,
                     alarmVibrate = dto.alarmVibrate ?: current.alarmVibrate,
+                    features = dto.features?.let { Feature.of(it) } ?: (current.features + Feature.usedIn(habits)),
                 ),
             )
         }

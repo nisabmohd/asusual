@@ -1,5 +1,7 @@
 package app.sprout.habits.ui.edit
 
+import app.sprout.habits.ui.LocalFeatures
+import app.sprout.habits.data.Feature
 import app.sprout.habits.ui.components.confirm
 import app.sprout.habits.ui.components.SheetActionGap
 import app.sprout.habits.data.HABIT_HUES
@@ -210,6 +212,9 @@ private fun EditHabitContent(
     // Set up alarms (alarm-9a/b/c): from the Reminder card warning, or on picking Alarm in the sheet.
     var settingUpAlarms by rememberSaveable { mutableStateOf(false) }
     val alarmSetup = rememberAlarmSetup()
+    // What is off in More → Features has no controls here; a habit that uses it keeps it.
+    val features = LocalFeatures.current
+    val alarms = Feature.ALARMS in features
     // The Reminder sheet's Notification / Alarm choice, set from the habit each time it opens.
     var type by rememberSaveable { mutableStateOf(form.reminderType) }
     // Tapping anything that isn't a text field ends typing, so the keyboard doesn't come back
@@ -327,7 +332,11 @@ private fun EditHabitContent(
                 if (form.trackType == TrackType.AMOUNT) {
                     // 8 dp more above, so the first label's touch area stays clear of the control over it.
                     Row(Modifier.padding(top = Space8), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
-                        KindField(form.atMost, form.target, Modifier.weight(1f), onKind = { endTyping(); countingAs = true }) { v -> onEdit { it.copy(target = v) } }
+                        if (Feature.LIMITS in features) {
+                            KindField(form.atMost, form.target, Modifier.weight(1f), onKind = { endTyping(); countingAs = true }) { v -> onEdit { it.copy(target = v) } }
+                        } else {
+                            NumberField(stringResource(if (form.atMost) R.string.limit else R.string.target), form.target, Modifier.weight(1f)) { v -> onEdit { it.copy(target = v) } }
+                        }
                         OutlinedTextField(
                             value = form.unit,
                             onValueChange = { v -> onEdit { it.copy(unit = v) } },
@@ -340,7 +349,7 @@ private fun EditHabitContent(
                         NumberField(stringResource(R.string.step), form.step, Modifier.weight(0.9f)) { v -> onEdit { it.copy(step = v) } }
                     }
                 }
-                val showHealth = form.trackType == TrackType.AMOUNT && health.available
+                val showHealth = form.trackType == TrackType.AMOUNT && health.available && Feature.HEALTH in features
                 if (showHealth) {
                     HealthRow(form.healthSource, health, onOpen = { endTyping(); pickingHealth = true }) { source -> edit { it.copy(healthSource = source) } }
                 }
@@ -419,8 +428,8 @@ private fun EditHabitContent(
                         }.padding(RowPadding),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // The habit's own tile with an alarm (alarm-1-new-habit-reminder.png).
-                        HabitTile(R.drawable.ic_sym_alarm, hc.soft, hc.ink)
+                        // The habit's own tile, with what the reminder is: a bell or an alarm.
+                        HabitTile(if (form.reminderType == ReminderType.ALARM) R.drawable.ic_sym_alarm else R.drawable.ic_bell_filled, hc.soft, hc.ink)
                         Column(Modifier.weight(1f).padding(start = TileTextGap, end = TrailingGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
                             // 16sp like the titles in the card below; 22sp looked too big next to them.
                             Text(TodayViewModel.formatTime(form.reminderMinutes), style = AsusualType.cardTitle, color = colors.onSurface)
@@ -457,7 +466,13 @@ private fun EditHabitContent(
                 }
                 }
                 Text(
-                    stringResource(if (form.reminderOn && form.extraTimes.isNotEmpty()) R.string.reminder_hint_several else R.string.reminder_card_hint),
+                    stringResource(
+                        when {
+                            form.reminderOn && form.extraTimes.isNotEmpty() -> R.string.reminder_hint_several
+                            alarms -> R.string.reminder_card_hint
+                            else -> R.string.reminder_card_hint_time
+                        },
+                    ),
                     style = AsusualType.supporting,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(start = SectionHeaderInset, top = Space8),
@@ -552,7 +567,7 @@ private fun EditHabitContent(
             line = form.name.trim().ifEmpty { null },
             applyLabel = stringResource(R.string.set_reminder),
             below = {
-                Column(Modifier.selectableGroup()) {
+                if (alarms) Column(Modifier.selectableGroup()) {
                     ChoiceRow(
                         stringResource(R.string.reminder_type_notification),
                         stringResource(R.string.reminder_type_notification_desc),

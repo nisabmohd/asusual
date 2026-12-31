@@ -101,16 +101,17 @@ def new_install():
     assert d.exists("Get started", timeout=12), "Get started missing on a fresh install"
 
 
-def app_with(habits=(), entries=(), notes=(), extras=False):
+def app_with(habits=(), entries=(), notes=(), card=False, features="all"):
     """
     Asusual past Get started with exactly this data: habits as dicts of columns (id is the place in the
     list, from 1), entries as (habit id, days ago, status, amount[, from Health Connect]), notes as
-    (habit id, days ago, text).
+    (habit id, days ago, text). [features]: the keys that are on in More → Features; [card]: Today's
+    "Want more?" is still there.
     """
-    d.shell("cmd window user-rotation lock 0")  # upright, whatever an interrupted journey left
+    turn(False)  # upright, whatever an interrupted journey left
     d.shell(f"pm clear {d.PACKAGE}")
     allow()
-    d.shell(f"am start -W -n {d.PACKAGE}/.SampleDataActivity{' --ez extras true' if extras else ''}")
+    d.shell(f"am start -W -n {d.PACKAGE}/.SampleDataActivity --ez card {str(card).lower()} --es features '{features}'")
     time.sleep(1.5)
     d.shell(f"am force-stop {d.PACKAGE}")
     today, ms = day(), int(d.shell("date +%s").strip()) * 1000
@@ -379,49 +380,182 @@ def get_started_survives_back_and_turning():
     assert smoke.sql("select group_concat(name) from habit") == "Workout"
 
 
+CARD = "Want more?"
+
+
 @journey
-def extras_not_now_is_for_good():
-    app_with([WAKE], extras=True)
-    sees("Back up, steps and alarms", "Not now", "Set up")
+def features_card_not_now_is_for_good():
+    app_with([WAKE], card=True, features="")
+    sees(CARD, "Timer, alarms, groups and more. Turn on only what helps.", "Not now", "See features")
     d.tap("Not now")
-    gone("Back up, steps and alarms")
-    until("the answer isn't kept", lambda: "extrasCardHidden" in saved_settings())
+    gone(CARD)
+    until("the answer isn't kept", lambda: "featuresCardHidden" in saved_settings())
     reopen()
-    gone("Back up, steps and alarms", timeout=2)
+    gone(CARD, timeout=2)
 
 
 @journey
-def extras_set_up_health_and_alarms():
-    app_with([WAKE], extras=True)
-    allow(exact=False)
-    d.shell(f"pm revoke {d.PACKAGE} android.permission.health.READ_STEPS")
-    reopen()
-    d.tap("Set up")
-    sees("Google Drive, Connect", "Health Connect, Connect", "Alarms, Set up", "You can find these later in More.")
-    # Alarms: Set up alarms comes up over the sheet, and closing it comes back here.
-    d.tap("Alarms, Set up")
-    sees("Set up alarms", "Ring alarms on time")
+def features_card_opens_features():
+    app_with([WAKE], card=True, features="")
+    d.tap("See features")
+    sees("Turn on only what you use. Everything else stays out of the way.", "Time-of-day groups")
     d.back()
-    sees("Alarms, Set up")
-    allow()
-    d.home()
-    d.shell(f"pm grant {d.PACKAGE} android.permission.health.READ_STEPS")
-    d.open_app()
-    sees("Alarms, All set", "Health Connect, Connected")
-    tap_last("Done")
-    gone("Back up, steps and alarms")
+    sees("of today")
+    gone(CARD, timeout=2)
     reopen()
-    gone("Back up, steps and alarms", timeout=2)
+    gone(CARD, timeout=2)
 
 
 @journey
-def extras_card_leaves_after_a_week():
-    app_with([WAKE], extras=True)
+def features_card_leaves_after_a_week():
+    app_with([WAKE], card=True, features="")
     next_day(6, at=(9, 0))
-    sees("Back up, steps and alarms")
+    sees(CARD)
     next_day(1, at=(11, 0))
     sees("of today")
-    gone("Back up, steps and alarms", timeout=2)
+    gone(CARD, timeout=2)
+
+
+def open_features():
+    link("more")
+    d.scroll_to_top()
+    d.tap("Features")
+    sees("Turn on only what you use. Everything else stays out of the way.")
+
+
+def switched(title):
+    """Whether [title] is on in Features. The switch is the whole row."""
+    d.scroll_to(title)
+    nodes = d.dump()
+    x, y = next(n for n in nodes if n.label == title).center
+    return next(n for n in nodes if n.checkable and n.bounds[0] <= x <= n.bounds[2] and n.bounds[1] <= y <= n.bounds[3]).checked
+
+
+SWITCHES = ("Time-of-day groups", "Note prompt", "Limits", "Timer", "Alarms", "Health Connect")
+
+
+@journey
+def features_off_is_a_plain_app():
+    """A new person's Asusual: nothing optional anywhere, and everything still logs."""
+    app_with([dict(READ, reminderMinutes=480), dict(WORKOUT, reminderMinutes=1050)], [(1, 0, "DONE", 20)], features="")
+    sees("Read", "Workout")
+    for header in ("Morning", "Evening"):
+        assert not d.exists(header, timeout=0.5), f"{header} without Time-of-day groups"
+    d.long_press("Workout")
+    sees("Save")
+    assert not d.exists("Timer", timeout=0.5), "the amount sheet has a Timer"
+    d.back()
+    link("journal")
+    sees("No notes yet")
+    assert not d.exists("How did today go?", timeout=0.5), "the Journal asks without Note prompt"
+    link("habit/new")
+    d.tap("Measure")
+    sees("Target")
+    assert not d.exists("Count it as, Target", timeout=0.5), "New habit offers a limit"
+    assert not d.scroll_to("Fill in from Health Connect"), "New habit offers Health Connect"
+    tap_in_view("tap to set a time", contains=True)
+    sees("Set reminder")
+    assert not d.exists("Alarm", timeout=0.5), "the Reminder sheet offers an alarm"
+    d.tap("Set reminder")
+    sees("Tap the reminder to change its time.")
+    d.back()
+    if d.exists("Discard", contains=True, timeout=1):
+        d.tap("Discard", contains=True)
+    link("more")
+    assert d.scroll_to("Reminders"), "no Reminders in More"
+    assert not d.exists("Reminders & alarms", timeout=0.5), "More still says alarms"
+    d.tap("Reminders")
+    sees("Default reminder", "Send notifications", "Notification sound")
+    for label in ("Ring alarms on time", "Show alarms full screen", "On this phone", "Alarm sound", "Vibrate"):
+        assert not d.exists(label, timeout=0.3), f"Reminders shows {label}"
+    d.back()
+    tap_in_view("About Asusual")
+    d.scroll_to("mid apps")
+    assert not d.exists("Health Connect", timeout=0.5), "About names Health Connect"
+
+
+@journey
+def features_turn_on_at_once_and_stay():
+    app_with([dict(READ, reminderMinutes=480), dict(WORKOUT, reminderMinutes=1050)], features="")
+    open_features()
+    for title in SWITCHES:
+        assert not switched(title), f"{title} is on from the start"
+        d.tap(title)
+        until(f"{title} didn't turn on", lambda: switched(title))
+    # Turning on asks for no permission.
+    assert d.PACKAGE in smoke.top_activity(), "turning a feature on left Asusual"
+    d.scroll_to("Back up to Google Drive")
+    d.tap("Back up to Google Drive")
+    sees("Backup & restore")
+    d.back()
+    link("today")
+    sees("Morning", "Evening")
+    d.long_press("Workout")
+    sees("Timer", "Save")
+    d.back()
+    reopen()
+    sees("Morning")
+    open_features()
+    for title in SWITCHES:
+        assert switched(title), f"{title} went off again"
+
+
+@journey
+def features_in_use_ask_before_going_off():
+    """Coffee keeps its limit and Wake up its alarm; only the controls leave, and come back."""
+    app_with([COFFEE, dict(WAKE, reminderType="ALARM", reminderMinutes=390)])
+    open_features()
+    d.scroll_to("Limits")
+    d.tap("Limits")
+    sees("Turn off limits?", "Cancel", "Turn off")
+    assert d.exists("Coffee uses a limit", contains=True), "the question doesn't name the habit"
+    turn(True)
+    turn(False)
+    d.tap("Cancel")
+    assert switched("Limits"), "Cancel turned limits off"
+    d.tap("Limits")
+    d.tap("Turn off")
+    until("limits stayed on", lambda: not switched("Limits"))
+    d.tap("Alarms")
+    sees("Turn off alarms?")
+    d.tap("Turn off")
+    until("alarms stayed on", lambda: not switched("Alarms"))
+    link("today")
+    sees("Nothing yet · at most 2 cups")
+    link("habit/1")
+    d.tap("Edit habit")
+    sees("Limit")
+    assert not d.exists("Count it as, Limit", timeout=0.5), "the limit's menu stayed"
+    d.tap("Save")
+    assert smoke.sql("select atMost from habit where id=1") == "1", "saving took the limit away"
+    smoke.fire(2)
+    assert smoke.ringing(), "the alarm of a habit that has one didn't ring"
+    smoke.press_action(2, "ALARM_DISMISS")
+    open_features()
+    d.scroll_to("Limits")
+    d.tap("Limits")
+    until("limits stayed off", lambda: switched("Limits"))
+    link("habit/1")
+    d.tap("Edit habit")
+    sees("Count it as, Limit")
+
+
+@journey
+def a_timer_running_when_its_feature_goes_off_can_be_stopped():
+    app_with([WORKOUT])
+    d.long_press("Workout")
+    d.tap("Timer")
+    sees("Stop")
+    d.back()
+    open_features()
+    d.scroll_to("Timer")
+    d.tap("Timer")
+    until("the timer stayed on", lambda: not switched("Timer"))
+    link("today")
+    d.long_press("Workout")
+    d.tap("Stop")
+    gone("Stop")
+    assert not d.exists("Timer", timeout=0.5) and not d.exists("Resume", timeout=0.5), "the pill stayed after Stop"
 
 
 @journey
@@ -781,7 +915,8 @@ def timer_keeps_time_with_the_app_closed():
     sees("Stop the timer for Workout")
     until("no timer notification", lambda: any(n.startswith("Workout | of 45 min") for n in notifications()))
     process_dies()
-    clock(now() + datetime.timedelta(minutes=12, seconds=10))
+    # Stopping rounds to the nearest minute: the way to Stop must end before 12:30.
+    clock(now() + datetime.timedelta(minutes=11, seconds=45))
     open_today()
     sees("Timer · 12:", contains=True)
     until("the notification isn't back", lambda: any("Workout" in n for n in notifications()))
@@ -1149,6 +1284,7 @@ def json_backup_keeps_everything_new():
     until("no backup file", lambda: ".json" in d.shell(f"ls {DOWNLOADS} | grep asusual-backup"))
     name = d.shell(f"ls {DOWNLOADS} | grep asusual-backup").split()[0]
     data = json.loads(d.shell(f"cat {DOWNLOADS}/{name}"))
+    assert set(data["settings"]["features"]) == {"groups", "notePrompt", "limits", "timer", "alarms", "healthConnect"}, "the backup has no features"
     assert len(data["habits"]) == 4 and len(data["entries"]) == 2 and len(data["notes"]) == 1, "the backup isn't complete"
     d.shell(f"am force-stop {d.PACKAGE}")
     smoke.sql("delete from habit; delete from entry; delete from note")
@@ -1283,7 +1419,7 @@ def how_to_use_and_connected_apps():
     d.nav("More")
     tap_in_view("How to use Asusual")
     sees("How to use", "On Today", "Swipe right", "Swipe left", "Tap the circle", "Press and hold")
-    for tip in ("Fix a past day", "Take a break", "More than one reminder", "Back up"):
+    for tip in ("Fix a past day", "Take a break", "More than one reminder", "Back up", "More in Features"):
         assert d.scroll_to(tip), f"How to use says nothing about: {tip}"
     d.back()
     tap_in_view("About Asusual")

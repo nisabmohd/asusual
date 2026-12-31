@@ -18,6 +18,7 @@ The app was called Sprout until 1.5.0 (2026-11-01), then Weft until 1.6.3 (2026-
 - The package / applicationId `app.sprout.habits` and the `app/sprout/habits` source folders. A new package would be a new app on Google Play, GitHub/Obtainium and F-Droid, leaving users behind on Sprout.
 - The database file `sprout.db`, the backup file's `"app":"sprout"` tag (old and new versions read each other's files), the Drive backup names `sprout-backup-*`, the `weft://` and `sprout://` links (still accepted next to `asusual://`) and the `app.sprout.habits.action.*` intent actions.
 - The alarm sound setting's stored keys `"weft"` and `"weft_soft"` (`AlarmSound.ASUSUAL` / `ASUSUAL_SOFT`; in settings and backups). They are shown as "Asusual" and "Asusual · Soft".
+- The keys in `data/Feature.kt` (`"groups"`, `"notePrompt"`…; in settings and backups).
 - The `SPROUT_KEYSTORE_*` variables and GitHub secrets, `keystore/sprout-release.jks` and its alias: renaming them only risks a broken release build.
 - GitHub update checks: old installs find a new version by the asset name ending `-github.apk` and by `SHA256SUMS.txt`, so release assets keep that ending and that file.
 
@@ -27,6 +28,7 @@ The app was called Sprout until 1.5.0 (2026-11-01), then Weft until 1.6.3 (2026-
 - Score = (DONE + PARTIAL amount ÷ target) ÷ scheduled days, leaving logged skips out of the total; a past day with no entry counts as 0.
 - A streak is consecutive scheduled days that are DONE or PARTIAL. A SKIP ends it. Days the habit isn't scheduled are ignored, and today not being logged yet doesn't break it.
 - **Any-days habits** (`timesPerWeek`, 1 to 6): the week counts, not the day. An empty day is free, never a SKIP; score = days kept ÷ goal, at most 100%, and only times that no longer fit in the week count as 0; streaks count weeks. See `HabitHistory.scoredDays`.
+- **Features** (`data/Feature.kt`, More → Features): optional controls, off on a new install. Off hides the controls and never changes a habit that uses them. New optional things get a switch there (`docs/DESIGN-RULES.md` 26).
 - **Limits** (`atMost`): at or under the limit is DONE, also with nothing logged, once the day is over; over it counts as 0 and ends the streak. **Paused** days (`pauses`) are left out of the score and the streak.
 - Logging a day before the habit's start moves the start back to it.
 - Health Connect is read only, through the platform API (Android 14+, no library), and never replaces what the user logged by hand.

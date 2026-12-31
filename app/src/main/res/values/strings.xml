@@ -868,10 +868,6 @@
     <string name="health_steps_lower">steps</string>
     <string name="health_sleep_lower">sleep</string>
     <string name="health_exercise_lower">exercise</string>
-    <string name="welcome_apps_drive">Back up every day</string>
-    <string name="welcome_apps_health">Fills in steps and sleep</string>
-    <string name="action_connect">Connect</string>
-    <string name="connected">Connected</string>
     <string name="how_to_use_asusual">How to use Asusual</string>
     <string name="how_to_line">Swipe, hold, notes and more</string>
     <string name="how_to">How to use</string>
@@ -904,23 +900,12 @@
         <item quantity="other">Reads %1$s for %2$d habits</item>
     </plurals>
 
-    <!-- 2.0.0: extras, limits, CSV import (design 2026-12-24) -->
+    <!-- 2.0.0: limits, CSV import (design 2026-12-24) -->
     <string name="count_it_as">Count it as</string>
     <string name="count_it_as_text">You can change this any time.</string>
     <string name="limit">Limit</string>
     <string name="count_target_desc">At least this much, like 20 pages</string>
     <string name="count_limit_desc">At most this much, like 2 cups</string>
-    <string name="extras_title">Back up, steps and alarms</string>
-    <string name="extras_title_steps">Steps and alarms</string>
-    <string name="extras_title_backup">Back up and alarms</string>
-    <string name="extras_line">All optional. Turn on what helps, whenever you like.</string>
-    <string name="extras_sheet_text">Turn on what helps. Nothing here is needed.</string>
-    <string name="extras_not_now">Not now</string>
-    <string name="extras_set_up">Set up</string>
-    <string name="extras_all_set">All set</string>
-    <string name="extras_alarms">Alarms</string>
-    <string name="extras_alarms_line">On time, even when locked</string>
-    <string name="extras_later">You can find these later in More.</string>
     <string name="ai_instructions">Copy instructions for AI</string>
     <string name="ai_instructions_short">Copy instructions</string>
     <string name="ai_instructions_desc">Paste into any AI chat with your old data</string>
@@ -943,5 +928,52 @@
     <plurals name="csv_rows_failed">
         <item quantity="one">%1$d row couldn’t be read</item>
         <item quantity="other">%1$d rows couldn’t be read</item>
+    </plurals>
+
+    <!-- More → Features and Today's card that leads there (design 2026-12-31). -->
+    <string name="alarms">Alarms</string>
+    <string name="not_now">Not now</string>
+    <string name="turn_off">Turn off</string>
+    <string name="features">Features</string>
+    <string name="features_line">Timer, alarms, groups and more</string>
+    <string name="features_text">Turn on only what you use. Everything else stays out of the way.</string>
+    <string name="features_for_habits">For your habits</string>
+    <string name="features_safe">Keep it safe</string>
+    <string name="features_footer">Turning one off only hides it. Habits that already use it keep working.</string>
+    <string name="feature_groups">Time-of-day groups</string>
+    <string name="feature_groups_line">Morning, afternoon, evening</string>
+    <string name="feature_note_prompt">Note prompt</string>
+    <string name="feature_note_prompt_line">Asks “How did today go?” in Journal</string>
+    <string name="feature_limits">Limits</string>
+    <string name="feature_limits_line">For things you want less of, like coffee</string>
+    <string name="feature_timer_line">Start and stop a timer on minute habits</string>
+    <string name="feature_alarms_line">Reminders that ring full screen</string>
+    <string name="feature_health_line">Fills in steps for you</string>
+    <string name="feature_drive_line">Every day, on Wi-Fi</string>
+    <string name="features_off_limits">Turn off limits?</string>
+    <string name="features_off_alarms">Turn off alarms?</string>
+    <string name="features_off_health">Turn off Health Connect?</string>
+    <string name="features_card_title">Want more?</string>
+    <string name="features_card_line">Timer, alarms, groups and more. Turn on only what helps.</string>
+    <string name="features_card_see">See features</string>
+    <string name="how_features">More in %1$s</string>
+    <string name="how_features_desc">Turn on timer, alarms and more</string>
+    <string name="reminders_allowed">Notifications allowed</string>
+    <string name="reminder_card_hint_time">Tap the reminder to change its time.</string>
+    <plurals name="features_off_limits_text">
+        <item quantity="one">%1$s uses a limit. It keeps working, and Limit leaves New habit.</item>
+        <item quantity="other">%1$s use a limit. They keep working, and Limit leaves New habit.</item>
+    </plurals>
+    <plurals name="features_off_alarms_text">
+        <item quantity="one">%1$s uses an alarm. It keeps ringing, and Alarm leaves New habit.</item>
+        <item quantity="other">%1$s use an alarm. They keep ringing, and Alarm leaves New habit.</item>
+    </plurals>
+    <plurals name="features_off_health_text">
+        <item quantity="one">%1$s uses Health Connect. It keeps filling in, and Health Connect leaves New habit.</item>
+        <item quantity="other">%1$s use Health Connect. They keep filling in, and Health Connect leaves New habit.</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="one">%1$s, %2$s and %3$d more</item>
+        <item quantity="other">%1$s, %2$s and %3$d more</item>
     </plurals>
 </resources>

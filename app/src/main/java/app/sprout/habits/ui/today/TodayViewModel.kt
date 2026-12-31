@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.today
 
+import app.sprout.habits.data.Feature
 import app.sprout.habits.support.LaunchPrompts
 import app.sprout.habits.ui.datePattern
 import androidx.compose.runtime.Immutable
@@ -120,11 +121,14 @@ class TodayViewModel(
     private val today = MutableStateFlow(LocalDate.now())
     private val selected = MutableStateFlow(today.value)
 
-    private val weekStart = settings.settings.map { it.weekStart }.distinctUntilChanged()
+    /** The first day of the week, and whether Today is grouped by the time of day (More → Features). */
+    private val shown = settings.settings.map { it.weekStart to (Feature.GROUPS in it.features) }.distinctUntilChanged()
 
     val state: StateFlow<TodayUiState> =
-        combine(today, selected, weekStart) { t, s, ws -> Triple(t, s, weekOf(s, ws)) }
-            .flatMapLatest { (t, s, week) ->
+        combine(today, selected, shown, ::Triple)
+            .flatMapLatest { (t, s, shown) ->
+                val (weekStart, grouped) = shown
+                val week = weekOf(s, weekStart)
                 val from = week.first().toEpochDay()
                 val to = week.last().toEpochDay()
                 combine(
@@ -132,7 +136,7 @@ class TodayViewModel(
                     repository.observeEntries(from, to),
                     repository.observeNotes(from, to),
                     timer?.running ?: flowOf(null),
-                ) { habits, entries, notes, running -> buildState(t, s, week, habits, entries, notes, running) }
+                ) { habits, entries, notes, running -> buildState(t, s, week, grouped, habits, entries, notes, running) }
             }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState())
@@ -211,6 +215,7 @@ class TodayViewModel(
         today: LocalDate,
         selected: LocalDate,
         week: List<LocalDate>,
+        grouped: Boolean,
         habits: List<Habit>,
         entries: List<Entry>,
         notes: List<Note>,
@@ -274,7 +279,7 @@ class TodayViewModel(
             )
         }
         val counted = rows.filter { it.counted }
-        val sections = sections(rows)
+        val sections = sections(rows, grouped)
 
         return TodayUiState(
             loading = false,
@@ -296,10 +301,11 @@ class TodayViewModel(
 
     /**
      * The order of the cards: not done (must-do habits first), then started, done and skipped, each
-     * in the user's own order (design 2026-12-24, 15), under Morning / Afternoon / Evening / Any time when the day falls into at least two of
-     * those. Any-days habits done for the week come last, under their own header.
+     * in the user's own order (design 2026-12-24, 15). [grouped] puts them under Morning / Afternoon /
+     * Evening / Any time when the day falls into at least two of those. Any-days habits done for the
+     * week come last, under their own header.
      */
-    private fun sections(rows: List<HabitRowUi>): List<TodaySection> {
+    private fun sections(rows: List<HabitRowUi>, grouped: Boolean): List<TodaySection> {
         val (later, now) = rows.partition { it.weekDone }
         fun ordered(list: List<HabitRowUi>) = list.sortedBy {
             when {
@@ -312,7 +318,7 @@ class TodayViewModel(
         }
         val parts = now.groupBy { it.part }
         return buildList {
-            if (parts.size < 2) {
+            if (!grouped || parts.size < 2) {
                 if (now.isNotEmpty()) add(TodaySection("all", null, null, ordered(now)))
             } else {
                 DayPart.entries.forEach { part ->

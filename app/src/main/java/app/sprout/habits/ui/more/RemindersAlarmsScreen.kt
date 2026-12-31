@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.data.Feature
 import app.sprout.habits.ui.theme.ItemGap
 import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space24
@@ -43,18 +44,20 @@ import kotlinx.coroutines.launch
  * More → Reminders & alarms (more-reminders-alarms-screen.png), built like Backup & restore:
  * Reminders (Default reminder), Allow Asusual to (the switches with the real state), On this phone
  * (what some phone makers add) and Sound (Alarm sound, Vibrate, Notification sound ↗).
- * No status card: the switches show the state.
+ * No status card: the switches show the state. With Alarms off in Features it is "Reminders", with
+ * only what notifications need.
  */
 @Composable
 fun RemindersAlarmsScreen(settings: Settings, repository: SettingsRepository, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val state = rememberAlarmSetup()
+    val alarms = Feature.ALARMS in settings.features
     var pickingSound by remember { mutableStateOf(false) }
     var pickingReminder by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
-        TopBar(stringResource(R.string.reminders_alarms), onBack)
+        TopBar(stringResource(if (alarms) R.string.reminders_alarms else R.string.reminders_section), onBack)
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
                 .padding(start = Space16, end = Space16, top = Space16, bottom = Space24).navigationBarsPadding(),
@@ -69,24 +72,30 @@ fun RemindersAlarmsScreen(settings: Settings, repository: SettingsRepository, on
             }
 
             SectionLabel(stringResource(R.string.allow_asusual_to))
-            SettingsGroup(*permissionRows(state, CardRowPadding).asCardRows())
+            SettingsGroup(*permissionRows(state, CardRowPadding, alarms = alarms).asCardRows())
 
-            SectionLabel(stringResource(R.string.on_this_phone), meta = stringResource(R.string.on_this_phone_meta))
-            SettingsGroup(*phoneRows(state, CardRowPadding).asCardRows())
+            if (alarms) {
+                SectionLabel(stringResource(R.string.on_this_phone), meta = stringResource(R.string.on_this_phone_meta))
+                SettingsGroup(*phoneRows(state, CardRowPadding).asCardRows())
+            }
 
             SectionLabel(stringResource(R.string.alarms_sound_section))
             SettingsGroup(
-                {
-                    SettingsRow(stringResource(R.string.alarm_sound), onClick = { pickingSound = true }) {
-                        TrailingValue(alarmSoundName(settings.alarmSound))
-                        Chevron()
+                if (alarms) {
+                    {
+                        SettingsRow(stringResource(R.string.alarm_sound), onClick = { pickingSound = true }) {
+                            TrailingValue(alarmSoundName(settings.alarmSound))
+                            Chevron()
+                        }
                     }
-                },
-                {
-                    SwitchRow(stringResource(R.string.alarm_vibrate), stringResource(R.string.alarm_vibrate_desc), settings.alarmVibrate) { on ->
-                        scope.launch { repository.setAlarmVibrate(on) }
+                } else null,
+                if (alarms) {
+                    {
+                        SwitchRow(stringResource(R.string.alarm_vibrate), stringResource(R.string.alarm_vibrate_desc), settings.alarmVibrate) { on ->
+                            scope.launch { repository.setAlarmVibrate(on) }
+                        }
                     }
-                },
+                } else null,
                 { SetupLinkRow(stringResource(R.string.notification_sound), stringResource(R.string.notification_sound_desc), CardRowPadding) { Notifications.openSettings(context) } },
             )
         }
@@ -121,11 +130,14 @@ private fun List<@Composable () -> Unit>.asCardRows(): Array<@Composable ColumnS
  * in the error colour), the most important first, the same order as the Reminder card warning.
  */
 @Composable
-fun remindersLine(state: AlarmSetupState): String = stringResource(
-    when (state.missing.firstOrNull()) {
-        null -> R.string.reminders_all_allowed
+fun remindersLine(state: AlarmSetupState, alarms: Boolean): String = stringResource(
+    when (reminderProblem(state, alarms)) {
+        null -> if (alarms) R.string.reminders_all_allowed else R.string.reminders_allowed
         AlarmNeed.NOTIFICATIONS -> R.string.reminders_off_notifications
         AlarmNeed.EXACT_ALARMS -> R.string.reminders_off_exact
         AlarmNeed.FULL_SCREEN -> R.string.reminders_off_full_screen
     },
 )
+
+/** The first thing not allowed. Without [alarms] only notifications count. */
+fun reminderProblem(state: AlarmSetupState, alarms: Boolean): AlarmNeed? = state.missing.firstOrNull { alarms || it == AlarmNeed.NOTIFICATIONS }

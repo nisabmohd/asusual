@@ -63,9 +63,11 @@ def clear_app():
 
 def start_with_samples():
     """The app past Get started with the sample habits, which the checks after the first two use.
-    A new install starts empty since 2.0.0; the debug build's SampleDataActivity fills it."""
+    A new install starts empty since 2.0.0; the debug build's SampleDataActivity fills it and turns
+    everything on in More → Features."""
     clear_app()
-    d.shell(f"am start -W -n {d.PACKAGE}/.SampleDataActivity")
+    # No -W: on Android 8 it never returns for an activity that draws nothing.
+    d.shell(f"am start -n {d.PACKAGE}/.SampleDataActivity --es features all")
     time.sleep(2)
     d.open_app()
     assert d.exists("Wake up at 7", timeout=15), "SampleDataActivity didn't fill the app (is this a debug build?)"
@@ -95,6 +97,15 @@ def card_line(name):
 
 @check
 def welcome_shows_once():
+    # The Undo bar's 4 s can be less than two looks at the screen; Android's own setting for people who need longer.
+    d.shell("settings put secure accessibility_interactive_ui_timeout_ms 12000")
+    try:
+        walk_get_started()
+    finally:
+        d.shell("settings delete secure accessibility_interactive_ui_timeout_ms")
+
+
+def walk_get_started():
     assert d.exists("Get started", timeout=12), "welcome screen missing on first launch"
     d.tap("Get started")
     # Two steps, each with Skip (2.0.0). Step 1: five suggestions and "Add your own habit".
@@ -650,6 +661,7 @@ def insights_render():
 def more_settings_and_about():
     d.nav("More")
     assert d.exists("Backups"), "Backups row missing"
+    assert d.exists("Features") and d.exists("Timer, alarms, groups and more"), "Features row missing"
     assert d.exists("Theme"), "appearance section missing"
     d.tap("Dark")
     assert d.exists("Dark"), "theme option missing"
@@ -992,6 +1004,16 @@ def widget_streak_follows():
         assert d.widget_wait(lambda l: count in l, WIDGET_S), "streak didn't go back after undo"
 
 
+def set_clock(epoch):
+    """The phone's clock, given as local time: Android 8 reads `date @seconds` in the wrong zone. The phone is in the computer's zone."""
+    d.shell(time.strftime("date %m%d%H%M%Y.%S", time.localtime(epoch)))
+
+
+def midnight_after(epoch):
+    day = time.localtime(epoch)
+    return int(time.mktime((day.tm_year, day.tm_mon, day.tm_mday + 1, 0, 0, 0, 0, 0, -1)))
+
+
 @check
 def widget_rolls_over_at_midnight():
     """Needs a rootable emulator (adb root) to move the clock; restores it afterwards."""
@@ -1009,18 +1031,18 @@ def widget_rolls_over_at_midnight():
     d.shell("settings put global auto_time 0")
     try:
         # 20 s before local midnight. Setting the clock is itself a TIME_SET the app must handle.
-        tomorrow = int(d.shell("date -d \"$(date +%Y-%m-%d) 00:00:00\" +%s").strip()) + 86400
-        d.shell(f"date @{tomorrow - 20}")
+        tomorrow = midnight_after(int(d.shell("date +%s").strip()))
+        set_clock(tomorrow - 20)
         time.sleep(2)
         d.home()
         assert d.widget_wait(lambda l: today_ratio(l)[0] > 0, WIDGET_S), "a clock change dropped today's Done"
         # The midnight alarm: no log, no app open, the widget must move to the new day by itself.
         assert d.widget_wait(lambda l: today_ratio(l)[0] == 0, 60), "widget still shows yesterday after midnight"
         # A clock change back (TIME_SET) must bring yesterday's day back.
-        d.shell(f"date @{real + int(time.time() - start)}")
+        set_clock(real + int(time.time() - start))
         assert d.widget_wait(lambda l: today_ratio(l)[0] > 0, WIDGET_S + 4), "widget didn't follow the clock back"
     finally:
-        d.shell(f"date @{real + int(time.time() - start)}")
+        set_clock(real + int(time.time() - start))
         d.shell("settings put global auto_time 1")
     app_today()
     if d.scroll_to(f"Mark {habit} not done"):
@@ -1155,8 +1177,9 @@ def drive_state(account=None, last_backup_ms=None, failed=None, count=None):
             extras += f" --ei count {count}"
         if failed:
             extras += f" --es failed {failed}"
-    d.shell(f"am start -W -f 0x10008000 -n {d.PACKAGE}/.DriveStateActivity{extras}")
-    time.sleep(1)
+    # No -W: on Android 8 it never returns for an activity that draws nothing.
+    d.shell(f"am start -f 0x10008000 -n {d.PACKAGE}/.DriveStateActivity{extras}")
+    time.sleep(2)
 
 
 def backup_screen():
@@ -1287,10 +1310,16 @@ def drive_account_sheet():
     assert d.exists("Connect Google Drive", timeout=6), "Disconnect didn't go back to Connect Google Drive"
 
 
+def offline(on):
+    # Wi-Fi and mobile data by themselves: Android 8 has no command for airplane mode.
+    state = "disable" if on else "enable"
+    d.shell(f"svc wifi {state}; svc data {state}; cmd connectivity airplane-mode {'enable' if on else 'disable'} 2>/dev/null")
+
+
 @check
 def drive_offline_says_so():
     drive_state("tester@example.com")
-    d.shell("cmd connectivity airplane-mode enable")
+    offline(True)
     time.sleep(3)
     try:
         for label in ["Back up now", "Restore from Drive"]:
@@ -1307,7 +1336,7 @@ def drive_offline_says_so():
         d.tap("Connect Google Drive")
         assert d.exists("No internet connection", contains=True, timeout=4), "Connect offline didn't say so"
     finally:
-        d.shell("cmd connectivity airplane-mode disable")
+        offline(False)
         time.sleep(3)
 
 
@@ -1447,6 +1476,11 @@ def touch_targets_48dp():
 #   for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
 
 
+def needs_android(sdk, why):
+    if int(d.shell("getprop ro.build.version.sdk")) < sdk:
+        raise Skip(why)
+
+
 class Skip(Exception):
     pass
 
@@ -1510,7 +1544,8 @@ def press_action(h, action):
 
 
 def ringing():
-    return "channel=alarms" in d.shell("dumpsys notification --noredact")
+    # Only what is posted now: Android 8 lists the dismissed ones too.
+    return any("NotificationRecord(" in l and "channel=alarms" in l for l in d.shell("dumpsys notification --noredact").splitlines())
 
 
 def sound_playing():
@@ -1518,7 +1553,7 @@ def sound_playing():
 
 
 def top_activity():
-    return d.shell("dumpsys activity activities | grep -m1 topResumedActivity")
+    return d.shell("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")  # the second on Android 8
 
 
 def screen(on):
@@ -1747,6 +1782,7 @@ def alarm_volume_and_power_keys_silence():
 @check
 def alarm_swiping_the_card_away_dismisses():
     """User, 2026-12-10: swiping the alarm's card away left the sound playing."""
+    needs_android(33, "a running service's card can't be swiped away before Android 13")
     h = make_alarm()
     screen(True)
     d.home()
@@ -1810,6 +1846,7 @@ def alarm_unanswered_posts_missed():
 
 @check
 def alarm_falls_back_without_full_screen_permission():
+    needs_android(34, "the full-screen permission is from Android 14")
     h = make_alarm()
     d.shell(f"appops set {d.PACKAGE} USE_FULL_SCREEN_INTENT deny")
     try:
@@ -1826,6 +1863,7 @@ def alarm_falls_back_without_full_screen_permission():
 
 @check
 def alarm_without_exact_alarms_opens_setup():
+    needs_android(31, "the exact alarm permission is from Android 12")
     root()
     # Off the battery allow-list (root() puts it there): Android lets allow-listed apps set exact alarms.
     d.shell(f"dumpsys deviceidle whitelist -{d.PACKAGE}")
@@ -1870,8 +1908,9 @@ def more_reminders_alarms_screen():
     assert not d.exists("Default reminder", timeout=1), "Default reminder is still in More → General"
     assert d.scroll_to("Reminders & alarms"), "no Reminders & alarms row in More"
     d.tap("Reminders & alarms")
-    for label in ("Reminders", "Default reminder", "Allow Asusual to", "Send notifications", "Ring alarms on time",
-                  "Show alarms full screen", "On this phone", "Show over other apps", "Lock screen & pop-ups", "Battery",
+    sdk = int(d.shell("getprop ro.build.version.sdk"))
+    newer = [label for label, since in (("Ring alarms on time", 31), ("Show alarms full screen", 34)) if sdk >= since]
+    for label in ("Reminders", "Default reminder", "Allow Asusual to", "Send notifications", *newer, "On this phone", "Show over other apps", "Lock screen & pop-ups", "Battery",
                   "Sound", "Alarm sound", "Vibrate", "Notification sound"):
         assert d.scroll_to(label), f"Reminders & alarms is missing {label!r}"
     d.tap("Alarm sound")
@@ -1903,18 +1942,22 @@ def alarm_is_an_alarm_clock_and_survives_reboot():
 def late_reminder_switches_phone_to_alarm_clocks():
     """Any phone that holds back an exact reminder (not only the known makers) gets every reminder
     as an alarm clock from then on (user, 2026-11-09)."""
+    def queued():
+        # Android 8 keeps naming a removed alarm under "Next wake from idle": only the queue counts.
+        return d.shell("dumpsys alarm").split("Next wake from idle")[0]
+
     root()
     d.shell(f"am force-stop {d.PACKAGE}")
     d.shell(f"rm -f /data/data/{d.PACKAGE}/shared_prefs/device.xml")
     sql("update habit set reminderType='NOTIFICATION', reminderMinutes=1200")
     d.open_app()
     time.sleep(3)
-    assert f"{d.PACKAGE} startActivity" not in d.shell("dumpsys alarm"), "reminders were alarm clocks before any came late"
+    assert f"{d.PACKAGE} startActivity" not in queued(), "reminders were alarm clocks before any came late"
     read = habit_id("Read")
     late = int(time.time() * 1000) - 5 * 60_000
     d.shell(f"am broadcast -n {RECEIVER} -a app.sprout.habits.action.REMINDER --el habitId {read} --el exactAt {late}")
     time.sleep(3)
-    assert f"{d.PACKAGE} startActivity" in d.shell("dumpsys alarm"), "a late reminder didn't switch reminders to alarm clocks"
+    assert f"{d.PACKAGE} startActivity" in queued(), "a late reminder didn't switch reminders to alarm clocks"
     d.shell(f"am force-stop {d.PACKAGE}")
     d.shell(f"rm -f /data/data/{d.PACKAGE}/shared_prefs/device.xml")
     d.shell("cmd notification cancel_all 2>/dev/null")
@@ -1964,7 +2007,7 @@ def sound_playing():
     fired here by a broadcast ring through the fallback Ringtone (Android doesn't let a broadcast
     start the sound service); real alarm-clock alarms ring through AlarmSoundService."""
     out = d.shell("dumpsys audio")
-    return any("USAGE_ALARM" in l and "state:started" in l for l in out.splitlines())
+    return any(("USAGE_ALARM" in l or "usage=4 " in l) and "state:started" in l for l in out.splitlines())  # Android 8 says usage=4
 
 
 def alarm_cards():

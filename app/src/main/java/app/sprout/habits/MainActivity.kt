@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                         app.sprout.habits.ui.components.LocalPendingUndo provides container.pendingUndo,
                         app.sprout.habits.ui.LocalUndoableActions provides container.actions,
                         app.sprout.habits.notify.LocalHabitTimer provides container.habitTimer,
+                        app.sprout.habits.ui.LocalFeatures provides current.features,
                     ) {
                         AsusualNavHost(container, current, link = link, onLinkHandled = { pendingLink.value = null })
                     }

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.sprout.habits.ui.theme.BodyFont
 import app.sprout.habits.ui.theme.DEFAULT_ACCENT_HUE
@@ -67,8 +68,10 @@ data class Settings(
     val lastUpdateCheckAt: Long? = null,
     /** The release the user answered "Later" to; its dialog doesn't come back on its own. */
     val dismissedUpdate: String? = null,
-    /** Today's "Back up, steps and alarms" card was answered (Not now, or its sheet was opened): it stays away. */
-    val extrasCardHidden: Boolean = false,
+    /** What is turned on in More → Features; nothing on a new install. */
+    val features: Set<Feature> = emptySet(),
+    /** Today's "Want more?" card was answered (Not now or See features): it stays away. */
+    val featuresCardHidden: Boolean = false,
     /** Starter phrases, past notes and sentence completion in New note (More → Journal). */
     val writingSuggestions: Boolean = true,
     /** Epoch millis of "Clear suggestion history": notes last written before it aren't learned from. */
@@ -137,7 +140,21 @@ class SettingsRepository(context: Context) {
         it[LAST_UPDATE_CHECK] = at
     }
     suspend fun dismissUpdate(version: String) = store.edit { it[DISMISSED_UPDATE] = version }
-    suspend fun hideExtrasCard() = store.edit { it[EXTRAS_CARD_HIDDEN] = true }
+    suspend fun hideFeaturesCard() = store.edit { it[FEATURES_CARD_HIDDEN] = true }
+    suspend fun setFeature(feature: Feature, on: Boolean) = store.edit {
+        val keys = it[FEATURES].orEmpty()
+        it[FEATURES] = if (on) keys + feature.key else keys - feature.key
+    }
+
+    /**
+     * The first start with Features: what the habits already use is on, so an update takes no
+     * controls away from them. [used] is only asked for then.
+     */
+    suspend fun startFeatures(used: suspend () -> Set<Feature>) {
+        if (store.data.first()[FEATURES] != null) return
+        val keys = used().mapTo(HashSet()) { it.key }
+        store.edit { if (it[FEATURES] == null) it[FEATURES] = keys }
+    }
 
     /**
      * Also keeps the look of installs from before 1.2: they followed the wallpaper with a green
@@ -179,6 +196,7 @@ class SettingsRepository(context: Context) {
         it[DEFAULT_REMINDER] = settings.defaultReminderMinutes
         it[ALARM_SOUND] = settings.alarmSound
         it[ALARM_VIBRATE] = settings.alarmVibrate
+        it[FEATURES] = settings.features.mapTo(HashSet()) { feature -> feature.key }
     }
 
     private fun Preferences.toSettings(): Settings {
@@ -211,7 +229,8 @@ class SettingsRepository(context: Context) {
             availableUpdate = this[AVAILABLE_UPDATE],
             lastUpdateCheckAt = this[LAST_UPDATE_CHECK],
             dismissedUpdate = this[DISMISSED_UPDATE],
-            extrasCardHidden = this[EXTRAS_CARD_HIDDEN] == true,
+            features = Feature.of(this[FEATURES].orEmpty()),
+            featuresCardHidden = this[FEATURES_CARD_HIDDEN] == true,
             writingSuggestions = this[WRITING_SUGGESTIONS] ?: defaults.writingSuggestions,
             suggestionsClearedAt = this[SUGGESTIONS_CLEARED_AT] ?: 0,
             alarmSound = this[ALARM_SOUND] ?: defaults.alarmSound,
@@ -245,7 +264,8 @@ class SettingsRepository(context: Context) {
         val AVAILABLE_UPDATE = stringPreferencesKey("availableUpdateVersion")
         val LAST_UPDATE_CHECK = longPreferencesKey("lastUpdateCheckAt")
         val DISMISSED_UPDATE = stringPreferencesKey("dismissedUpdateVersion")
-        val EXTRAS_CARD_HIDDEN = booleanPreferencesKey("extrasCardHidden")
+        val FEATURES = stringSetPreferencesKey("features")
+        val FEATURES_CARD_HIDDEN = booleanPreferencesKey("featuresCardHidden")
         val WRITING_SUGGESTIONS = booleanPreferencesKey("writingSuggestions")
         val SUGGESTIONS_CLEARED_AT = longPreferencesKey("suggestionsClearedAt")
         val ALARM_SOUND = stringPreferencesKey("alarmSound")

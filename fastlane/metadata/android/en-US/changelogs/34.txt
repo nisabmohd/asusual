@@ -5,7 +5,7 @@
 • Log days from before you added a habit
 • Steps, sleep or exercise from Health Connect
 • Bring old data in from a CSV file
-• Today in groups: morning, afternoon, evening
+• Turn on only what you use, in More > Features
 • Share a picture of your streak
 • A fresh green look and a shorter start
 • Better dark theme

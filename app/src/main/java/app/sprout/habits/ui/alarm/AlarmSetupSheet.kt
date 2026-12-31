@@ -200,9 +200,15 @@ private fun alarmNeedLine(need: AlarmNeed, state: AlarmSetupState, short: Boolea
     },
 )
 
-/** The permission rows of [state], each its own composable so a screen can group them. */
-fun permissionRows(state: AlarmSetupState, padding: PaddingValues, short: Boolean = false, open: (AlarmNeed) -> Unit = state.open): List<@Composable () -> Unit> =
-    state.needs.map { need ->
+/** The permission rows of [state], each its own composable so a screen can group them. Without [alarms], only notifications. */
+fun permissionRows(
+    state: AlarmSetupState,
+    padding: PaddingValues,
+    short: Boolean = false,
+    alarms: Boolean = true,
+    open: (AlarmNeed) -> Unit = state.open,
+): List<@Composable () -> Unit> =
+    state.needs.filter { alarms || it == AlarmNeed.NOTIFICATIONS }.map { need ->
         @Composable { SetupSwitchRow(alarmNeedTitle(need), alarmNeedLine(need, state, short), need !in state.missing, padding) { open(need) } }
     }
 
@@ -243,7 +249,7 @@ fun AlarmSetupSheet(onDismiss: () -> Unit, onUseNotification: (() -> Unit)? = nu
             val place = Modifier.fillMaxWidth().padding(horizontal = SheetSidePadding).padding(top = SheetActionGap).sheetBottomPadding()
             if (!state.allSet) {
                 ButtonPair(
-                    stringResource(if (onUseNotification != null) R.string.alarm_use_notification else R.string.extras_not_now),
+                    stringResource(if (onUseNotification != null) R.string.alarm_use_notification else R.string.not_now),
                     onUseNotification ?: onDismiss,
                     stringResource(R.string.allow),
                     { allow(state.missing.first()) },

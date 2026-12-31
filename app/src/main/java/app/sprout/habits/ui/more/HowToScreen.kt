@@ -27,8 +27,8 @@ private class Tip(@DrawableRes val icon: Int, val title: String, val line: Strin
 
 /**
  * More → How to use Asusual: what each gesture does and where things are (design 2026-12-24, 13).
- * The rows are only read, so they don't look or act like buttons. [drive] and [health] are false in
- * builds and on phones without them.
+ * The rows are only read, so they don't look or act like buttons. [drive] is false
+ * in builds without it, [health] while Health Connect is off in Features or not on the phone.
  */
 @Composable
 fun HowToScreen(drive: Boolean, health: Boolean, onBack: () -> Unit) {
@@ -57,6 +57,7 @@ fun HowToScreen(drive: Boolean, health: Boolean, onBack: () -> Unit) {
                 stringResource(R.string.how_your_data),
                 Tip(if (drive) R.drawable.ic_cloud else R.drawable.ic_smartphone, stringResource(R.string.how_back_up), stringResource(if (drive) R.string.how_back_up_desc else R.string.how_back_up_file_desc, backups)),
                 if (health) Tip(R.drawable.ic_sym_favorite, stringResource(R.string.health_connect), stringResource(R.string.how_health_desc)) else null,
+                Tip(R.drawable.ic_features, stringResource(R.string.how_features, stringResource(R.string.features)), stringResource(R.string.how_features_desc)),
             )
             Spacer(Modifier.height(Space24))
         }

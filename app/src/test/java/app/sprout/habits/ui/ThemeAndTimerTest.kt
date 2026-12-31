@@ -7,7 +7,7 @@ import app.sprout.habits.ui.theme.ThemeSettings
 import app.sprout.habits.ui.theme.currentAccent
 import app.sprout.habits.ui.theme.inkOnContainerTile
 import app.sprout.habits.ui.theme.seedColorScheme
-import app.sprout.habits.ui.today.showsExtras
+import app.sprout.habits.ui.today.showsFeaturesCard
 import java.time.LocalDate
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
@@ -45,12 +45,12 @@ class ThemeAndTimerTest {
         assertEquals(30 * 60_000L, timer.elapsed(timer.endsAt(ZoneOffset.UTC)))
     }
 
-    @Test fun theExtrasCardIsForTheFirstWeekUntilAnswered() {
+    @Test fun theFeaturesCardIsForTheFirstWeekUntilAnswered() {
         val days = 24 * 60 * 60 * 1000L
         val fresh = Settings(firstOpenAt = 0)
-        assertTrue(showsExtras(fresh, 6 * days))
-        assertFalse(showsExtras(fresh, 7 * days))
-        assertFalse(showsExtras(fresh.copy(extrasCardHidden = true), 0))
-        assertFalse(showsExtras(Settings(firstOpenAt = null), 0))
+        assertTrue(showsFeaturesCard(fresh, 6 * days))
+        assertFalse(showsFeaturesCard(fresh, 7 * days))
+        assertFalse(showsFeaturesCard(fresh.copy(featuresCardHidden = true), 0))
+        assertFalse(showsFeaturesCard(Settings(firstOpenAt = null), 0))
     }
 }

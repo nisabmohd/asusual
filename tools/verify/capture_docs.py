@@ -25,6 +25,7 @@ ROOT = c.ROOT
 
 def shot(path):
     time.sleep(1.2)
+    d.shell("am broadcast -a com.android.systemui.demo -e command notifications -e visible false")
     with open(path, "wb") as f:
         f.write(d.subprocess.run([d.ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
     print("saved", os.path.relpath(path, ROOT))
@@ -195,7 +196,7 @@ def store(out):
     long_press_read(); shot(p("amount-sheet")); d.back()
     d.nav("Habits"); d.tap("Week"); shot(p("habits-week"))
     d.nav("Today"); d.tap("Read"); shot(p("habit-detail")); d.back()
-    d.nav("Journal"); d.tap("Write"); d.tap("Not today"); shot(p("journal"))
+    d.nav("Journal"); shot(p("journal"))
     d.nav("Insights"); d.scroll_to_top(); insights_at_patterns(); shot(p("insights"))
     d.shell("cmd uimode night yes"); time.sleep(2)
     front(); d.nav("Today"); d.scroll_to_top(); shot(p("today-dark"))

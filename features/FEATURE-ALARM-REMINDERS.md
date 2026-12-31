@@ -59,6 +59,8 @@ Designs: `alarm-7-two-alarms-1-of-2.png`, `alarm-8-two-alarms-2-of-2.png`.
 - **Snooze** snoozes only the habit on screen and moves on to the next one. **Open Asusual** opens the app on Today and leaves the rest unanswered (their notifications stay).
 - **A notification reminder at the same minute** (another habit, reminder type Notification): the alarm is the only thing that pops up and sounds; the reminder goes into the shade quietly (no banner, no sound, no `NotificationChime`), whichever arrives first: while an alarm rings or waits (`AlarmRinger` queue), or when another habit's alarm is due at that minute today and isn't done or skipped (`ReminderNotifier.alarmDueWith`). Alone, a reminder pops up as usual (user, 2026-11-11: a reminder and an alarm came a second apart on a OnePlus 13s). Tests: `AlarmTogetherTest`, smoke `notification_and_alarm_at_the_same_time`.
 
+**Since 2026-12-31** alarms are a switch in More → Features, off on a new install. Off hides the Alarm type, Set up alarms and the alarm rows in More; a habit that has an alarm keeps ringing.
+
 ## 7. Set up alarms sheet (`alarm-9a/b/c-setup-sheet-*.png`)
 Plain language, short, and built like the app's other sheets.
 

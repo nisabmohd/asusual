@@ -4,6 +4,7 @@
 
 New:
 
+- **Features you turn on.** More → Features has a switch for time-of-day groups, the Journal's note prompt, limits, the timer, alarms and Health Connect. They are off on a new install, so the app starts simple. Turning one off only hides it: habits that use it keep working. An update turns on what your habits already use, and a backup brings your choices with it.
 - **Days a week.** A habit can ask for 1 to 6 days a week on any days, like "3 days a week". A day without it is free, not a skip, and the score and streak go by the week ("4-week streak"). Once the goal is reached, the habit waits under "Done for this week" and stops reminding.
 - **Log earlier days.** Tap a day before a habit's start, in Habits → Week or on its calendar, and the habit starts from that day.
 - **Pause.** Edit habit → Pause, for a few days, until a date or until you resume it. Paused days don't count, don't end the streak and don't remind.
@@ -16,7 +17,7 @@ New:
 - **How did today go?** The Journal offers to write about today's habits that have no note yet. "Not today" puts it away until tomorrow.
 - **How to use Asusual,** in More: every gesture and where to find things.
 - **Bring your old data.** Import from file reads CSV too: date, habit and status are enough. It adds to what you have, shows what it will add first, and one Undo takes it all out. "Copy instructions for AI" gives any AI chat what it needs to turn another app's data into that file.
-- **Connected apps.** Google Drive and Health Connect in About, and for the first days one card on Today that offers backup, steps and alarms. "Not now" puts it away for good.
+- **Connected apps.** Google Drive and Health Connect in About, and for the first days one card on Today that shows where to find more. "Not now" puts it away for good.
 
 Changed:
 
@@ -48,6 +49,7 @@ Fixed:
 - Opening a link to a habit while another habit was open showed the old one.
 - Opening Today, or another tab, from a widget, an alarm or a link while a habit's page was open stayed on that page.
 - The circles on the Today widget did nothing in the published app.
+- Android 8 to 12: widgets stayed in the old language after a language was picked in Asusual.
 - Add note opened a note already written when nothing was logged that day. It now starts on a habit without one.
 - A backup file saved again by some Windows programs, such as Notepad, was refused.
 - With dynamic color in the dark theme, icons and buttons on the coloured cards could be too dark to see.

@@ -20,9 +20,19 @@ Every tab starts with the same header (`ui/components/TabHeader.kt`): the title,
 
 The first run (`ui/WelcomeScreen.kt`) is one page that shows what Asusual looks like in use, then two steps with dots on top and Skip at the top right. Step 1 picks habits: five suggestions (Wake up at 7, Read, Drink water, Workout, Evening journal; `data/StarterHabits.kt`), or your own from the last row, which opens a sheet with the Name field (a name that is already in the list ticks that one). Step 2 is a practice card (the real Today card and amount sheet, nothing saved) that ticks off swipe right, swipe left, tap the circle, press and hold, Undo and add a note; the note then shows as a Journal note card. Nothing is saved until the end. With nothing picked, Today opens on its empty state.
 
-There are no sample habits since 2.0.0; installs from before keep theirs as ordinary habits. For the first week Today offers **Back up, steps and alarms** under the score (`ui/today/Extras.kt`; it names only what the build and phone have, so just "Alarms" in the F-Droid build without Health Connect): Not now, or Set up, which opens a sheet with Google Drive, Health Connect and Alarms. Either answer puts the card away for good; everything on it is also in More.
+There are no sample habits since 2.0.0; installs from before keep theirs as ordinary habits. For the first week Today has one card under the score, **Want more?**, with Not now and See features (`ui/today/FeaturesCard.kt`). Either answer puts it away for good.
 
-Debug builds have the designs' habits with two weeks of history for screenshots: `adb shell am start -n app.sprout.habits/.SampleDataActivity` on an empty app.
+Debug builds have the designs' habits with two weeks of history for screenshots: `adb shell am start -n app.sprout.habits/.SampleDataActivity` on an empty app (`--es features all` turns on everything in More → Features).
+
+## Features
+
+A new install has only what every habit needs. **More → Features** (`ui/more/FeaturesScreen.kt`) turns on the rest, one switch each: time-of-day groups on Today, the Journal's note prompt, limits, the timer, alarms, and Health Connect where the phone has it. The last row opens Backups, in builds with Google Drive.
+
+Turning one off only hides its controls. A habit that already has a limit, an alarm or Health Connect keeps it, also when it is edited; if habits use it, a sheet names them and asks first. A timer that is running can still be stopped. With Alarms off, More's "Reminders & alarms" is "Reminders" and has only what notifications need.
+
+An update from an earlier version turns on what the habits already use, once. The switches are in the JSON backup; a backup from before turns on what its habits use.
+
+Code: `data/Feature.kt` (the stored keys never change), `SettingsRepository.setFeature` / `startFeatures`, `LocalFeatures` in the UI.
 
 ## Habits
 

@@ -1,5 +1,8 @@
 package app.sprout.habits.ui.nav
 
+import app.sprout.habits.ui.more.backupsRowLine
+import app.sprout.habits.ui.more.FeaturesScreen
+import app.sprout.habits.data.Feature
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -10,8 +13,8 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
-import app.sprout.habits.ui.today.Extras
-import app.sprout.habits.ui.today.showsExtras
+import app.sprout.habits.ui.today.FeaturesCard
+import app.sprout.habits.ui.today.showsFeaturesCard
 import app.sprout.habits.ui.more.HowToScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sprout.habits.ui.theme.AutoSizeStep
@@ -186,15 +189,10 @@ fun AsusualNavHost(
                     onAddHabit = { navController.navigate(EditHabitRoute()) },
                     onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) },
                     onAddNote = { day -> navController.navigate(WriteNoteRoute(epochDay = day)) },
-                    extras = if (!showsExtras(settings, System.currentTimeMillis())) null else remember(container, settings.driveAccount) {
-                        Extras(
-                            container.drive,
-                            container.health,
-                            driveConnected = settings.driveAccount != null,
-                            onDriveConnected = { token -> container.appScope.launch { container.drive.backUpNow(token) } },
-                            onHide = { container.appScope.launch { container.settings.hideExtrasCard() } },
-                        )
-                    },
+                    featuresCard = if (!showsFeaturesCard(settings, System.currentTimeMillis())) null else { {
+                        fun hide() = container.appScope.launch { container.settings.hideFeaturesCard() }
+                        FeaturesCard(container.health.available, onNotNow = { hide() }, onSee = { hide(); navController.navigate(FeaturesRoute) { launchSingleTop = true } })
+                    } },
                 )
                 }
             }
@@ -283,6 +281,7 @@ fun AsusualNavHost(
                     container.settings,
                     container.drive,
                     onOpenBackup = { navController.navigate(BackupRoute) },
+                    onOpenFeatures = { navController.navigate(FeaturesRoute) },
                     onOpenAlarms = { navController.navigate(RemindersAlarmsRoute) },
                     onOpenAbout = { navController.navigate(AboutRoute) },
                     onOpenHowTo = { navController.navigate(HowToRoute) },
@@ -291,6 +290,23 @@ fun AsusualNavHost(
             }
             composable<BackupRoute> {
                 BackupRestoreScreen(settings, container.settings, container.backup, container.drive, onBack = { navController.popBackStack() })
+            }
+            composable<FeaturesRoute> {
+                val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())
+                val backingUp by container.drive.backingUp.collectAsStateWithLifecycle()
+                FeaturesScreen(
+                    settings.features,
+                    habits,
+                    health = container.health.available,
+                    driveLine = when {
+                        !container.drive.enabled -> null
+                        settings.driveAccount == null -> stringResource(R.string.feature_drive_line)
+                        else -> backupsRowLine(settings, true, backingUp)
+                    },
+                    onChange = { feature, on -> container.appScope.launch { container.settings.setFeature(feature, on) } },
+                    onOpenBackup = { navController.navigate(BackupRoute) },
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable<RemindersAlarmsRoute> {
                 RemindersAlarmsScreen(settings, container.settings, onBack = { navController.popBackStack() })
@@ -304,7 +320,7 @@ fun AsusualNavHost(
                     onOpenLicences = { navController.navigate(LicencesRoute) },
                 )
             }
-            composable<HowToRoute> { HowToScreen(container.drive.enabled, container.health.available, onBack = { navController.popBackStack() }) }
+            composable<HowToRoute> { HowToScreen(container.drive.enabled, container.health.available && Feature.HEALTH in settings.features, onBack = { navController.popBackStack() }) }
             composable<LicencesRoute> { LicencesScreen(onBack = { navController.popBackStack() }) }
         }
         AnimatedVisibility(

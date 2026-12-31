@@ -33,6 +33,8 @@ def screen(fn):
 
 def save(name, wait=1.2):
     """Saves the screen as design/<name>.png once the UI has settled."""
+    # Again before each shot: a notice posted since (USB debugging) brings the icons back.
+    d.shell("am broadcast -a com.android.systemui.demo -e command notifications -e visible false")
     time.sleep(wait)
     with open(os.path.join(DESIGN, name + ".png"), "wb") as f:
         f.write(d.subprocess.run([d.ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
@@ -63,14 +65,22 @@ def demo_status_bar():
         d.shell(f"am broadcast -a com.android.systemui.demo {cmd}")
 
 
-def fresh(extras=False):
-    """An empty app past Get started, filled with the debug build's sample habits."""
+def fresh(card=False, features=""):
+    """An empty app past Get started, filled with the debug build's sample habits; [features] are on, as on a new install none."""
     d.shell(f"pm clear {d.PACKAGE}")
     d.shell(f"pm grant {d.PACKAGE} android.permission.POST_NOTIFICATIONS")
-    d.shell(f"am start -W -n {d.PACKAGE}/.SampleDataActivity --ez extras {'true' if extras else 'false'}")
+    d.shell(f"am start -W -n {d.PACKAGE}/.SampleDataActivity --ez card {str(card).lower()} --es features '{features}'")
     time.sleep(1.5)
     d.shell(f"am start -W -n {d.PACKAGE}/.MainActivity")
     assert d.exists("Today", timeout=20)
+
+
+def turn_on(features):
+    """Exactly these keys (or "all") in More → Features; the habits stay."""
+    d.shell(f"am start -W -n {d.PACKAGE}/.SampleDataActivity --es features '{features}'")
+    time.sleep(1.5)
+    d.shell(f"am start -W -n {d.PACKAGE}/.MainActivity")
+    time.sleep(1)
 
 
 def setup():
@@ -123,23 +133,46 @@ def welcome():
 
 
 @screen
-def extras():
-    """The first days' card on Today and the sheet it opens."""
-    fresh(extras=True)
-    save("today-extras-card")
-    d.tap("Set up")
-    save("extras-sheet")
+def features():
+    """The first days' card on Today, the Features screen, and the question before one in use goes off."""
+    fresh(card=True)
+    save("today-features-card")
+    dark(True)
+    save("today-features-card-dark")
+    dark(False)
+    link("more")
+    d.tap("Features")
+    save_full_length("features", 2760)
+    link("habit/new")
+    d.tap("Measure")
+    save_full_length("new-habit-plain", 3000)
     d.back()
-    assert not d.exists("Set up", timeout=2)
+    if d.exists("Discard", contains=True, timeout=1):
+        d.tap("Discard", contains=True)
+    turn_on("all")
+    seed([COFFEE, dict(COFFEE, name="Phone time", icon="mobile_off", colorHue=215, target=2, unit="h")])
+    link("more")
+    d.tap("Features")
+    save_full_length("features-all-on", 2760)
+    dark(True)
+    save_full_length("features-all-on-dark", 2760)
+    dark(False)
+    d.scroll_to("Limits")
+    d.tap("Limits")
+    save("features-turn-off-sheet")
+    d.back()
+    fresh()
 
 
 @screen
 def journal_prompt():
+    turn_on("notePrompt")
     d.nav("Journal")
     save("journal-prompt")
     d.tap("Write")
     save("write-about-sheet")
     d.back()
+    turn_on("")
 
 
 @screen
@@ -155,7 +188,7 @@ def how_to():
 def more():
     d.nav("More")
     d.scroll_to_top()
-    save_full_length("more", 3800)
+    save_full_length("more", 4000)
     d.scroll_to("Accent")
     save("more-accent-picker")
     dark(True)
@@ -380,8 +413,8 @@ def date_range_sheet():
 @screen
 def reminder_time_sheet():
     d.nav("More")
-    d.scroll_to("Reminders & alarms")
-    d.tap("Reminders & alarms")
+    d.scroll_to("Reminders")
+    d.tap("Reminders")
     d.tap("Default reminder")
     save("reminder-time-sheet")
     d.back()
@@ -491,6 +524,7 @@ def alarm_permissions_reset():
 @screen
 def alarm_setup():
     """Set up alarms (alarm-9a/b/c), opened by picking Alarm on New habit's Reminder sheet."""
+    turn_on("alarms")
     alarm_permissions(False, False, False)
     d.nav("Today")
     d.tap("New habit")
@@ -511,16 +545,24 @@ def alarm_setup():
     if d.exists("Discard", contains=True, timeout=1):
         d.tap("Discard", contains=True)
     alarm_permissions_reset()
+    turn_on("")
 
 
 @screen
 def more_reminders_alarms():
     """More with its Reminders & alarms row (full screen can't ring), the screen with On this phone,
-    and the Alarm sound sheet (design 2026-12-24)."""
+    and the Alarm sound sheet (design 2026-12-24). Without Alarms in Features it is Reminders."""
+    turn_on("")
+    link("more")
+    d.scroll_to("Reminders")
+    d.tap("Reminders")
+    save("more-reminders-screen")
+    d.back()
+    turn_on("alarms")
     alarm_permissions(True, True, False)
     d.nav("More")
     d.scroll_to_top()
-    save_full_length("more-reminders-alarms-row", 3800)
+    save_full_length("more-reminders-alarms-row", 4000)
     d.scroll_to("Reminders & alarms")
     d.tap("Reminders & alarms")
     assert d.exists("Allow Asusual to", timeout=5)
@@ -532,6 +574,7 @@ def more_reminders_alarms():
     d.back()
     d.back()
     alarm_permissions_reset()
+    turn_on("")
 
 
 @screen
@@ -618,6 +661,7 @@ SWIM = dict(name="Swim", icon="pool", colorHue=192, timesPerWeek=2)
 
 
 def flexible_data(workout_today=False, **changes):
+    turn_on("all")
     habits = [dict(h) for h in (WAKE, READ, WORKOUT, WALK, COFFEE, SWIM)]
     for h in habits:
         h.update(changes)
@@ -705,6 +749,7 @@ def habit_editor():
     save("new-habit-several-reminders")
     d.back()
     alarm_permissions(True, True, True)
+    turn_on("all")
     seed([dict(WAKE, reminderMinutes=390, reminderType="ALARM")])
     link("habit/1")
     d.tap("Edit habit")
@@ -768,6 +813,7 @@ def timer():
 @screen
 def card_lines():
     """Every line a Today card can have (design 2026-12-24, 15)."""
+    turn_on("")
     seed(
         [
             dict(WORKOUT, target=45, reminderMinutes="null"), dict(name="Walk outside", icon="directions_walk", colorHue=150, reminderMinutes=780),
@@ -802,6 +848,7 @@ def paused():
 @screen
 def days_before_start():
     """Habits → Week on the week a habit was added: the days before it can be logged."""
+    turn_on("")
     now = int(d.shell("date +%s").strip()) * 1000
     seed([dict(READ, createdAt=now - 10 * 86_400_000), dict(WAKE, createdAt=now - 80 * 86_400_000)],
          [(1, a, "DONE", 20) for a in range(1, 11)] + [(2, a, "DONE", 1) for a in range(1, 60) if a % 11])
@@ -813,6 +860,7 @@ def days_before_start():
 @screen
 def nothing_yet():
     """The empty states (Journal filtered is journal-empty)."""
+    turn_on("")
     seed([])
     save("today-empty")
     link("habits")
@@ -826,6 +874,7 @@ def nothing_yet():
 @screen
 def import_csv():
     """Import from file with a CSV: the question, what it added, a file that can't be read, and the copied instructions."""
+    turn_on("")
     seed([dict(READ)], [(1, 1, "DONE", 20)])
     folder = "/sdcard/Download"
     days = [f"2026-09-{n:02d}" for n in range(1, 27)]

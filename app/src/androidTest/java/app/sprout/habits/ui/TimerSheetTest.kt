@@ -17,7 +17,9 @@ import app.sprout.habits.data.EntryStatus
 import app.sprout.habits.data.HabitRepository
 import app.sprout.habits.data.SettingsRepository
 import app.sprout.habits.data.TrackType
+import app.sprout.habits.data.Feature
 import app.sprout.habits.notify.HabitTimer
+import app.sprout.habits.ui.LocalFeatures
 import app.sprout.habits.notify.LocalHabitTimer
 import app.sprout.habits.notify.NotificationUndo
 import app.sprout.habits.ui.theme.AsusualTheme
@@ -58,7 +60,7 @@ class TimerSheetTest {
 
     private fun open(habitId: Long) = rule.setContent {
         AsusualTheme {
-            CompositionLocalProvider(LocalHabitTimer provides timer) {
+            CompositionLocalProvider(LocalHabitTimer provides timer, LocalFeatures provides setOf(Feature.TIMER)) {
                 LogSheet(
                     LogSheetUi(
                         habitId, today, "Workout", R.drawable.ic_sym_menu_book, 12f, TrackType.AMOUNT, 45.0, "min", 5.0, true, "Today",

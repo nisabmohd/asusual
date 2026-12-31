@@ -85,8 +85,8 @@ fun TodayScreen(
     onOpenHabit: (Long) -> Unit,
     /** Habit to preselect (0 = none) and the epoch day shown. */
     onAddNote: (epochDay: Long) -> Unit,
-    /** The first days' offer to turn on backup, Health Connect and alarms; null once it was answered. */
-    extras: Extras? = null,
+    /** The first days' "Want more?" card; null once it was answered. */
+    featuresCard: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -128,7 +128,7 @@ fun TodayScreen(
             onLongPress = viewModel::openLogSheet,
             onOpen = onOpenHabit,
             onStopTimer = viewModel::stopTimer,
-            extras = extras,
+            featuresCard = featuresCard,
         )
         val addNote = stringResource(R.string.add_note)
         // Lift the button above the Undo snackbar while it shows, so the two never overlap.
@@ -162,7 +162,7 @@ private fun TodayContent(
     onLongPress: (Long) -> Unit,
     onOpen: (Long) -> Unit,
     onStopTimer: () -> Unit,
-    extras: Extras?,
+    featuresCard: (@Composable () -> Unit)?,
 ) {
     // The header stays put while the list scrolls under it, so its buttons are always in reach.
     Column(Modifier.fillMaxSize()) {
@@ -197,9 +197,9 @@ private fun TodayContent(
         if (state.loading) return@LazyColumn
         // Nothing to score on a day with only rest days and open limits.
         if (state.habits.any { it.counted }) item(key = "score") { ScoreCard(state) }
-        if (extras != null) item(key = "extras") {
+        if (featuresCard != null) item(key = "features") {
             // The score card already leaves 16 dp under itself; the habits get the same.
-            Box(Modifier.padding(bottom = SectionGap - CardGap)) { ExtrasCard(extras) }
+            Box(Modifier.padding(bottom = SectionGap - CardGap)) { featuresCard() }
         }
         state.sections.forEachIndexed { index, section ->
         if (section.title != null) item(key = "section-${section.key}") {

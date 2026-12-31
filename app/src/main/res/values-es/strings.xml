@@ -884,10 +884,6 @@
     <string name="health_steps_lower">pasos</string>
     <string name="health_sleep_lower">sueño</string>
     <string name="health_exercise_lower">ejercicio</string>
-    <string name="welcome_apps_drive">Copia de seguridad cada día</string>
-    <string name="welcome_apps_health">Rellena pasos y sueño</string>
-    <string name="action_connect">Conectar</string>
-    <string name="connected">Conectado</string>
     <string name="how_to_use_asusual">Cómo usar Asusual</string>
     <string name="how_to_line">Deslizar, mantener, notas y más</string>
     <string name="how_to">Cómo se usa</string>
@@ -921,23 +917,12 @@
         <item quantity="other">Lee %1$s para %2$d hábitos</item>
     </plurals>
 
-    <!-- 2.0.0: extras, limits, CSV import (design 2026-12-24) -->
+    <!-- 2.0.0: limits, CSV import (design 2026-12-24) -->
     <string name="count_it_as">Contarlo como</string>
     <string name="count_it_as_text">Puedes cambiarlo cuando quieras.</string>
     <string name="limit">Límite</string>
     <string name="count_target_desc">Al menos esta cantidad, como 20 páginas</string>
     <string name="count_limit_desc">Como máximo esta cantidad, como 2 tazas</string>
-    <string name="extras_title">Copias, pasos y alarmas</string>
-    <string name="extras_title_steps">Pasos y alarmas</string>
-    <string name="extras_title_backup">Copias y alarmas</string>
-    <string name="extras_line">Todo es opcional. Activa lo que te ayude, cuando quieras.</string>
-    <string name="extras_sheet_text">Activa lo que te ayude. Nada de esto es necesario.</string>
-    <string name="extras_not_now">Ahora no</string>
-    <string name="extras_set_up">Configurar</string>
-    <string name="extras_all_set">Listo</string>
-    <string name="extras_alarms">Alarmas</string>
-    <string name="extras_alarms_line">A tiempo, incluso con el teléfono bloqueado</string>
-    <string name="extras_later">Luego los encontrarás en Más.</string>
     <string name="ai_instructions">Copiar instrucciones para IA</string>
     <string name="ai_instructions_short">Copiar para IA</string>
     <string name="ai_instructions_desc">Pégalas en cualquier chat de IA con tus datos antiguos</string>
@@ -960,5 +945,56 @@
         <item quantity="one">No se pudo leer %1$d fila</item>
         <item quantity="many">No se pudieron leer %1$d filas</item>
         <item quantity="other">No se pudieron leer %1$d filas</item>
+    </plurals>
+
+    <!-- More → Features and Today's card that leads there (design 2026-12-31). -->
+    <string name="alarms">Alarmas</string>
+    <string name="not_now">Ahora no</string>
+    <string name="turn_off">Desactivar</string>
+    <string name="features">Funciones</string>
+    <string name="features_line">Temporizador, alarmas, grupos y más</string>
+    <string name="features_text">Activa solo lo que uses. Lo demás no molesta.</string>
+    <string name="features_for_habits">Para tus hábitos</string>
+    <string name="features_safe">A salvo</string>
+    <string name="features_footer">Al desactivar una función solo se oculta. Los hábitos que ya la usan siguen igual.</string>
+    <string name="feature_groups">Grupos por momento del día</string>
+    <string name="feature_groups_line">Mañana, tarde y noche</string>
+    <string name="feature_note_prompt">Pregunta para notas</string>
+    <string name="feature_note_prompt_line">Pregunta «¿Qué tal ha ido hoy?» en el Diario</string>
+    <string name="feature_limits">Límites</string>
+    <string name="feature_limits_line">Para lo que quieres reducir, como el café</string>
+    <string name="feature_timer_line">Inicia y para un temporizador en hábitos por minutos</string>
+    <string name="feature_alarms_line">Recordatorios que suenan a pantalla completa</string>
+    <string name="feature_health_line">Anota los pasos por ti</string>
+    <string name="feature_drive_line">Cada día, con Wi-Fi</string>
+    <string name="features_off_limits">¿Desactivar los límites?</string>
+    <string name="features_off_alarms">¿Desactivar las alarmas?</string>
+    <string name="features_off_health">¿Desactivar Health Connect?</string>
+    <string name="features_card_title">¿Quieres más?</string>
+    <string name="features_card_line">Temporizador, alarmas, grupos y más. Activa solo lo que te ayude.</string>
+    <string name="features_card_see">Ver funciones</string>
+    <string name="how_features">Más en %1$s</string>
+    <string name="how_features_desc">Activa el temporizador, las alarmas y más</string>
+    <string name="reminders_allowed">Notificaciones permitidas</string>
+    <string name="reminder_card_hint_time">Toca el recordatorio para cambiar la hora.</string>
+    <plurals name="features_off_limits_text">
+        <item quantity="one">%1$s usa un límite. Seguirá igual, y Límite ya no saldrá en Nuevo hábito.</item>
+        <item quantity="many">%1$s usan un límite. Seguirán igual, y Límite ya no saldrá en Nuevo hábito.</item>
+        <item quantity="other">%1$s usan un límite. Seguirán igual, y Límite ya no saldrá en Nuevo hábito.</item>
+    </plurals>
+    <plurals name="features_off_alarms_text">
+        <item quantity="one">%1$s usa una alarma. Seguirá sonando, y Alarma ya no saldrá en Nuevo hábito.</item>
+        <item quantity="many">%1$s usan una alarma. Seguirán sonando, y Alarma ya no saldrá en Nuevo hábito.</item>
+        <item quantity="other">%1$s usan una alarma. Seguirán sonando, y Alarma ya no saldrá en Nuevo hábito.</item>
+    </plurals>
+    <plurals name="features_off_health_text">
+        <item quantity="one">%1$s usa Health Connect. Seguirá igual, y Health Connect ya no saldrá en Nuevo hábito.</item>
+        <item quantity="many">%1$s usan Health Connect. Seguirán igual, y Health Connect ya no saldrá en Nuevo hábito.</item>
+        <item quantity="other">%1$s usan Health Connect. Seguirán igual, y Health Connect ya no saldrá en Nuevo hábito.</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="one">%1$s, %2$s y %3$d más</item>
+        <item quantity="many">%1$s, %2$s y %3$d más</item>
+        <item quantity="other">%1$s, %2$s y %3$d más</item>
     </plurals>
 </resources>

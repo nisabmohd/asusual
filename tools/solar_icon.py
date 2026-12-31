@@ -30,6 +30,7 @@ ICONS = {
     "ic_trophy": "cup-star", "ic_undo": "undo-left",
     "ic_arrow_right": "arrow-right", "ic_copy": "copy", "ic_warning": "danger-triangle",
     "ic_play": "play", "ic_stop": "stop", "ic_pause": "pause", "ic_question": "question-circle", "ic_cursor": "cursor",
+    "ic_features": "widget-plus", "ic_stopwatch": "stopwatch",
     "ic_switch": "transfer-horizontal", "ic_link": "link-minimalistic-2", "ic_pen": "pen",
     # Nav bar
     "ic_nav_today": "home-smile", "ic_nav_habits": "checklist-minimalistic", "ic_nav_journal": "notebook",

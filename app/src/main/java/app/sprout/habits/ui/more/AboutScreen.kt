@@ -1,5 +1,7 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.ui.LocalFeatures
+import app.sprout.habits.data.Feature
 import app.sprout.habits.ui.components.AppLogo
 import app.sprout.habits.ui.components.HabitTile
 import app.sprout.habits.ui.components.ActionTileSize
@@ -131,7 +133,9 @@ fun AboutScreen(
 /** What Asusual is connected to (design 2026-12-24, 13): Google Drive and Health Connect, each only where it exists. */
 @Composable
 private fun ConnectedApps(drive: DriveBackup, health: HealthConnect, driveAccount: String?, habits: List<Habit>, onOpenBackup: () -> Unit) {
-    if (!drive.enabled && !health.available) return
+    // Health Connect belongs to its switch in Features.
+    val showHealth = health.available && Feature.HEALTH in LocalFeatures.current
+    if (!drive.enabled && !showHealth) return
     val context = LocalContext.current
     // Read again when coming back from Health Connect.
     var resumes by remember { mutableIntStateOf(0) }
@@ -157,7 +161,7 @@ private fun ConnectedApps(drive: DriveBackup, health: HealthConnect, driveAccoun
                     )
                 }
             } else null,
-            if (health.available) {
+            if (showHealth) {
                 {
                     val line = when {
                         reading.isNotEmpty() -> {
@@ -171,7 +175,7 @@ private fun ConnectedApps(drive: DriveBackup, health: HealthConnect, driveAccoun
                         stringResource(R.string.health_connect),
                         line,
                         leading = { AppTile(R.drawable.ic_sym_favorite) },
-                        // Not connected: Android's question, the same as in Get started.
+                        // Not connected: Android's question.
                         onClick = { if (allowed.isEmpty()) ask(listOf(HealthSource.STEPS, HealthSource.SLEEP)) else SystemPages.health(context) },
                         trailing = chevron,
                     )
@@ -181,7 +185,7 @@ private fun ConnectedApps(drive: DriveBackup, health: HealthConnect, driveAccoun
     }
 }
 
-/** A connected app's 40 dp tile, as on the extras sheet. */
+/** A connected app's 40 dp tile. */
 @Composable
 private fun AppTile(@DrawableRes icon: Int) {
     val colors = MaterialTheme.colorScheme

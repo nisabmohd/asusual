@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.journal
 
+import app.sprout.habits.data.Feature
 import app.sprout.habits.data.Entry
 import app.sprout.habits.data.Habit
 import app.sprout.habits.domain.DayOutcome
@@ -44,6 +45,9 @@ data class WriteAboutUi(val habitId: Long, val name: String, val icon: Int, val 
 /** A range picked in the date sheet. The Journal has no preset ranges and opens on every note. */
 private data class DateRange(val from: LocalDate, val to: LocalDate)
 
+/** What the settings say about "How did today go?"; [on] is its switch in More → Features. */
+private data class Prompt(val on: Boolean, val hiddenOn: Long?, val weekStart: DayOfWeek)
+
 @Immutable
 data class JournalUi(
     /** Newest day first, already filtered. */
@@ -83,7 +87,7 @@ class JournalViewModel(
             repository.observeAllHabits(),
             repository.observeEntries(0, Long.MAX_VALUE),
             filterIds,
-            combine(dates, settings.settings.map { it.journalPromptHiddenOn to it.weekStart }.distinctUntilChanged()) { d, prompt -> d to prompt },
+            combine(dates, settings.settings.map { Prompt(Feature.NOTE_PROMPT in it.features, it.journalPromptHiddenOn, it.weekStart) }.distinctUntilChanged()) { d, prompt -> d to prompt },
         ) { notes, habits, entries, filter, (date, prompt) ->
             val byId = habits.associateBy { it.id }
             val entryOf = entries.associateBy { it.habitId to it.date }
@@ -98,8 +102,8 @@ class JournalViewModel(
                     NoteCardUi.of(note, habit, entryOf[note.habitId to note.date], today, strings)
                 }
             // Not while a filter is on: then the list is about something else.
-            val writeAbout = if (r != null || filter.isNotEmpty() || prompt.first == today.toEpochDay()) emptyList()
-                else writeAbout(habits, entries, notes, today.toEpochDay(), prompt.second)
+            val writeAbout = if (!prompt.on || r != null || filter.isNotEmpty() || prompt.hiddenOn == today.toEpochDay()) emptyList()
+                else writeAbout(habits, entries, notes, today.toEpochDay(), prompt.weekStart)
             // Notes arrive newest day first, so grouping keeps that order.
             val days = cards.groupBy { it.day }.map { (day, list) -> JournalDayUi(day, dayHeader(LocalDate.ofEpochDay(day), today, strings), list) }
             JournalUi(

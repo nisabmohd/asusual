@@ -100,9 +100,9 @@ val RoundCheckSize = 26.dp
 val AccentSwatchSize = 44.dp
 val AccentRingSize = 54.dp
 val AccentRingStroke = 3.dp
-/** Today's extras card: 36 dp circles over each other, with a 2 dp ring in the card's colour. */
-val ExtraIconSize = 36.dp
-val ExtraIconOverlap = 10.dp
+/** Today's "Want more?" card: 36 dp circles over each other, with a 2 dp ring in the card's colour. */
+val FeatureIconSize = 36.dp
+val FeatureIconOverlap = 10.dp
 /** A small pill button inside a row or sheet header (Remove, Undo, Check for updates). */
 val SmallButtonHeight = 40.dp
 /** A full-screen form's top bar (back or close, the title, Save): 64 dp, 8 dp from the status bar. */

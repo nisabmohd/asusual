@@ -4,10 +4,17 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
@@ -16,6 +23,7 @@ import app.sprout.habits.ResourceStrings
 import app.sprout.habits.data.AsusualDatabase
 import app.sprout.habits.data.Entry
 import app.sprout.habits.data.EntryStatus
+import app.sprout.habits.data.Feature
 import app.sprout.habits.data.Habit
 import app.sprout.habits.data.HabitRepository
 import app.sprout.habits.data.SettingsRepository
@@ -23,6 +31,7 @@ import app.sprout.habits.data.TrackType
 import app.sprout.habits.notify.HabitTimer
 import app.sprout.habits.notify.LocalHabitTimer
 import app.sprout.habits.notify.NotificationUndo
+import app.sprout.habits.ui.LocalFeatures
 import app.sprout.habits.ui.LocalUndoableActions
 import app.sprout.habits.ui.UndoableActions
 import app.sprout.habits.ui.components.LocalPendingUndo
@@ -80,6 +89,8 @@ abstract class ScreenTest(
             settings.setWeekStart(today.minusDays(3).dayOfWeek)
             settings.hideJournalPrompt(0)
         }
+        // Most tests are about something that is off until it is turned on.
+        turnOn(*Feature.entries.toTypedArray())
     }
 
     @After fun closeApp() {
@@ -89,13 +100,27 @@ abstract class ScreenTest(
         // The database is in memory and goes with the test; closing it here would race the last queries.
     }
 
+    private var features by mutableStateOf(emptySet<Feature>())
+
+    /** Exactly [on] is on in More → Features. */
+    protected fun turnOn(vararg on: Feature) {
+        runBlocking { Feature.entries.forEach { settings.setFeature(it, it in on) } }
+        features = on.toSet()
+    }
+
+    /** Scrolls a lazy list to [text]. */
+    protected fun listRow(text: String): SemanticsNodeInteraction {
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+        return rule.onNodeWithText(text)
+    }
+
     protected fun grant(permission: String) =
         InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName, permission)
 
     /** Shows [content] the way MainActivity does, with Undo and the timer in reach. */
     protected fun show(content: @Composable () -> Unit) = rule.setContent {
         AsusualTheme {
-            CompositionLocalProvider(LocalPendingUndo provides pending, LocalUndoableActions provides actions, LocalHabitTimer provides timer, content = content)
+            CompositionLocalProvider(LocalPendingUndo provides pending, LocalUndoableActions provides actions, LocalHabitTimer provides timer, LocalFeatures provides features, content = content)
         }
     }
 

@@ -109,14 +109,14 @@ From the design review of December 2026, for every screen, old and new.
 
 ## 21. Setup never blocks
 - Every welcome step has **Skip** at the top right. Continue stays disabled until something is picked, and Skip is always there.
-- Optional extras (backup, steps from Health Connect, alarms) never get a setup step or a popup. They show as one quiet primaryContainer card on Today, with "Not now" and "Set up", and they're also listed under More › How to.
+- Optional features never get a setup step or a popup. They are in More › Features (rule 26); for the first week one quiet primaryContainer card on Today says so, with "Not now" and "See features".
 
 ## 22. Pick lists use round checks
 - In a list where someone picks several items (Welcome › pick habits), the check is a 26 dp circle: a 2 dp onSurfaceVariant outline when off, and a primary fill with a white check when on. In Compose it is `RoundCheck`; don't use the square M3 `Checkbox`.
 - To pick one item, keep using `ChoiceRow` with a radio (rule 4).
 
 ## 23. Prompts and info cards
-- A gentle prompt inside a list, like the Journal's "How did today go?" or the Today extras card, is an **info row**: primaryContainer, a 40 dp tile, a title and one line, and one text action. That way it can't be mistaken for a habit card.
+- A gentle prompt inside a list, like the Journal's "How did today go?" or Today's "Want more?" card, is an **info row**: primaryContainer, a 40 dp tile, a title and one line, and one text action. That way it can't be mistaken for a habit card.
 
 ## 24. Accent colours
 - There are six accents: **Green** (the default, matching the logo), Teal, Blue, Purple, Rose and Rust. The accent only changes the accent roles: primary, primaryContainer, secondaryContainer, switches and text buttons.
@@ -126,3 +126,10 @@ From the design review of December 2026, for every screen, old and new.
 ## 25. Keep it simple
 - The app is for every age group. Use one line where one line is enough, no jargon, and no feature lists or bragging on first-run screens. Add a new control only when an existing one can't do the job.
 - Before adding anything, check the existing screens and these rules. Reuse what's there (sheets, ChoiceRow, grouped rows, the one button pair, info rows, chips).
+
+## 26. Optional features stay out of the way
+- Something many people won't use gets a switch in **More › Features**, off on a new install. Core things never do: Check off and Measure, Partial, Skip, days, reminders, notes, Pause, Undo, Share.
+- Off hides its controls everywhere (rows, menus, pills, headers, How to tips), and leaves no hint that something is hidden.
+- Off never changes a habit. One that uses the feature keeps working, and saving it keeps what is hidden. Turning off something habits use asks first and names them.
+- Switching on takes effect at once. A permission is asked for when the feature is first used, not at the switch.
+- The switches are part of a backup. An update turns on what the habits already use.

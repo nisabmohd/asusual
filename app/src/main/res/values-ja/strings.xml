@@ -829,10 +829,6 @@
     <string name="health_steps_lower">歩数</string>
     <string name="health_sleep_lower">睡眠</string>
     <string name="health_exercise_lower">運動</string>
-    <string name="welcome_apps_drive">毎日バックアップ</string>
-    <string name="welcome_apps_health">歩数と睡眠を自動で入力</string>
-    <string name="action_connect">接続</string>
-    <string name="connected">接続済み</string>
     <string name="how_to_use_asusual">Asusual の使い方</string>
     <string name="how_to_line">スワイプ、長押し、メモなど</string>
     <string name="how_to">使い方</string>
@@ -864,23 +860,12 @@
         <item quantity="other">%2$d件の習慣で%1$sを読み取り</item>
     </plurals>
 
-    <!-- 2.0.0: extras, limits, CSV import (design 2026-12-24) -->
+    <!-- 2.0.0: limits, CSV import (design 2026-12-24) -->
     <string name="count_it_as">数え方</string>
     <string name="count_it_as_text">いつでも変更できます。</string>
     <string name="limit">上限</string>
     <string name="count_target_desc">この量以上（例：20ページ）</string>
     <string name="count_limit_desc">この量以下（例：2杯）</string>
-    <string name="extras_title">バックアップ、歩数、アラーム</string>
-    <string name="extras_title_steps">歩数とアラーム</string>
-    <string name="extras_title_backup">バックアップとアラーム</string>
-    <string name="extras_line">すべて任意です。役立つものを、好きなときにオンに。</string>
-    <string name="extras_sheet_text">役立つものをオンに。必須のものはありません。</string>
-    <string name="extras_not_now">今はしない</string>
-    <string name="extras_set_up">設定</string>
-    <string name="extras_all_set">設定済み</string>
-    <string name="extras_alarms">アラーム</string>
-    <string name="extras_alarms_line">ロック中でも時間どおり</string>
-    <string name="extras_later">あとで「その他」から設定できます。</string>
     <string name="ai_instructions">AI向けの説明をコピー</string>
     <string name="ai_instructions_short">説明をコピー</string>
     <string name="ai_instructions_desc">古いデータと一緒にAIチャットに貼り付け</string>
@@ -899,5 +884,48 @@
     </plurals>
     <plurals name="csv_rows_failed">
         <item quantity="other">%1$d行を読み取れませんでした</item>
+    </plurals>
+
+    <!-- More → Features and Today's card that leads there (design 2026-12-31). -->
+    <string name="alarms">アラーム</string>
+    <string name="not_now">今はしない</string>
+    <string name="turn_off">オフにする</string>
+    <string name="features">機能</string>
+    <string name="features_line">タイマー、アラーム、グループなど</string>
+    <string name="features_text">使うものだけをオンにできます。ほかは表示されません。</string>
+    <string name="features_for_habits">習慣のために</string>
+    <string name="features_safe">データを守る</string>
+    <string name="features_footer">オフにしても表示されなくなるだけです。すでに使っている習慣はそのまま動きます。</string>
+    <string name="feature_groups">時間帯のグループ</string>
+    <string name="feature_groups_line">朝、昼、夜</string>
+    <string name="feature_note_prompt">メモの問いかけ</string>
+    <string name="feature_note_prompt_line">日記で「今日はどうでしたか？」とたずねます</string>
+    <string name="feature_limits">上限</string>
+    <string name="feature_limits_line">コーヒーなど、減らしたいものに</string>
+    <string name="feature_timer_line">分で測る習慣でタイマーを使えます</string>
+    <string name="feature_alarms_line">全画面で鳴るリマインダー</string>
+    <string name="feature_health_line">歩数を自動で記録します</string>
+    <string name="feature_drive_line">毎日、Wi-Fi で</string>
+    <string name="features_off_limits">上限をオフにしますか？</string>
+    <string name="features_off_alarms">アラームをオフにしますか？</string>
+    <string name="features_off_health">ヘルスコネクトをオフにしますか？</string>
+    <string name="features_card_title">もっと使いますか？</string>
+    <string name="features_card_line">タイマー、アラーム、グループなど。役立つものだけオンにできます。</string>
+    <string name="features_card_see">機能を見る</string>
+    <string name="how_features">「%1$s」でもっと</string>
+    <string name="how_features_desc">タイマーやアラームなどをオンにする</string>
+    <string name="reminders_allowed">通知は許可済み</string>
+    <string name="reminder_card_hint_time">リマインダーをタップして時刻を変更できます。</string>
+    <plurals name="features_off_limits_text">
+        <item quantity="other">%1$sは上限を使っています。そのまま動きますが、「新しい習慣」に上限は表示されなくなります。</item>
+    </plurals>
+    <plurals name="features_off_alarms_text">
+        <item quantity="other">%1$sはアラームを使っています。そのまま鳴りますが、「新しい習慣」にアラームは表示されなくなります。</item>
+    </plurals>
+    <plurals name="features_off_health_text">
+        <item quantity="other">%1$sはヘルスコネクトを使っています。そのまま動きますが、「新しい習慣」にヘルスコネクトは表示されなくなります。</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="other">%1$s、%2$s、ほか%3$d件</item>
     </plurals>
 </resources>

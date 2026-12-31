@@ -886,10 +886,6 @@
     <string name="health_steps_lower">pas</string>
     <string name="health_sleep_lower">sommeil</string>
     <string name="health_exercise_lower">exercice</string>
-    <string name="welcome_apps_drive">Sauvegarde chaque jour</string>
-    <string name="welcome_apps_health">Remplit les pas et le sommeil</string>
-    <string name="action_connect">Connecter</string>
-    <string name="connected">Connecté</string>
     <string name="how_to_use_asusual">Comment utiliser Asusual</string>
     <string name="how_to_line">Balayer, appui long, notes et plus</string>
     <string name="how_to">Mode d’emploi</string>
@@ -923,23 +919,12 @@
         <item quantity="other">Données lues : %1$s · %2$d habitudes</item>
     </plurals>
 
-    <!-- 2.0.0: extras, limits, CSV import (design 2026-12-24) -->
+    <!-- 2.0.0: limits, CSV import (design 2026-12-24) -->
     <string name="count_it_as">Compter comme</string>
     <string name="count_it_as_text">Vous pouvez changer à tout moment.</string>
     <string name="limit">Limite</string>
     <string name="count_target_desc">Au moins cette quantité, comme 20 pages</string>
     <string name="count_limit_desc">Au plus cette quantité, comme 2 tasses</string>
-    <string name="extras_title">Sauvegarde, pas et alarmes</string>
-    <string name="extras_title_steps">Pas et alarmes</string>
-    <string name="extras_title_backup">Sauvegarde et alarmes</string>
-    <string name="extras_line">Tout est facultatif. Activez ce qui vous aide, quand vous voulez.</string>
-    <string name="extras_sheet_text">Activez ce qui vous aide. Rien n’est obligatoire.</string>
-    <string name="extras_not_now">Pas maintenant</string>
-    <string name="extras_set_up">Configurer</string>
-    <string name="extras_all_set">Prêt</string>
-    <string name="extras_alarms">Alarmes</string>
-    <string name="extras_alarms_line">À l’heure, même verrouillé</string>
-    <string name="extras_later">Vous les retrouverez plus tard dans Plus.</string>
     <string name="ai_instructions">Copier les instructions pour l’IA</string>
     <string name="ai_instructions_short">Copier pour l’IA</string>
     <string name="ai_instructions_desc">À coller dans un chat IA avec vos anciennes données</string>
@@ -962,5 +947,56 @@
         <item quantity="one">%1$d ligne illisible</item>
         <item quantity="many">%1$d lignes illisibles</item>
         <item quantity="other">%1$d lignes illisibles</item>
+    </plurals>
+
+    <!-- More → Features and Today's card that leads there (design 2026-12-31). -->
+    <string name="alarms">Alarmes</string>
+    <string name="not_now">Pas maintenant</string>
+    <string name="turn_off">Désactiver</string>
+    <string name="features">Fonctionnalités</string>
+    <string name="features_line">Minuteur, alarmes, groupes et plus</string>
+    <string name="features_text">Activez seulement ce que vous utilisez. Le reste ne vous gêne pas.</string>
+    <string name="features_for_habits">Pour vos habitudes</string>
+    <string name="features_safe">En sécurité</string>
+    <string name="features_footer">Désactiver une fonctionnalité la masque seulement. Les habitudes qui l’utilisent déjà continuent.</string>
+    <string name="feature_groups">Groupes par moment de la journée</string>
+    <string name="feature_groups_line">Matin, après-midi, soir</string>
+    <string name="feature_note_prompt">Invitation à noter</string>
+    <string name="feature_note_prompt_line">Demande « Comment s’est passée la journée ? » dans le Journal</string>
+    <string name="feature_limits">Limites</string>
+    <string name="feature_limits_line">Pour ce que vous voulez réduire, comme le café</string>
+    <string name="feature_timer_line">Un minuteur pour les habitudes en minutes</string>
+    <string name="feature_alarms_line">Des rappels qui sonnent en plein écran</string>
+    <string name="feature_health_line">Note vos pas pour vous</string>
+    <string name="feature_drive_line">Chaque jour, en Wi-Fi</string>
+    <string name="features_off_limits">Désactiver les limites ?</string>
+    <string name="features_off_alarms">Désactiver les alarmes ?</string>
+    <string name="features_off_health">Désactiver Santé Connect ?</string>
+    <string name="features_card_title">Envie de plus ?</string>
+    <string name="features_card_line">Minuteur, alarmes, groupes et plus. Activez seulement ce qui vous aide.</string>
+    <string name="features_card_see">Voir les fonctionnalités</string>
+    <string name="how_features">Plus dans %1$s</string>
+    <string name="how_features_desc">Activez le minuteur, les alarmes et plus</string>
+    <string name="reminders_allowed">Notifications autorisées</string>
+    <string name="reminder_card_hint_time">Touchez le rappel pour changer l’heure.</string>
+    <plurals name="features_off_limits_text">
+        <item quantity="one">%1$s utilise une limite. Rien ne change pour elle, mais Limite disparaît de Nouvelle habitude.</item>
+        <item quantity="many">%1$s utilisent une limite. Rien ne change pour elles, mais Limite disparaît de Nouvelle habitude.</item>
+        <item quantity="other">%1$s utilisent une limite. Rien ne change pour elles, mais Limite disparaît de Nouvelle habitude.</item>
+    </plurals>
+    <plurals name="features_off_alarms_text">
+        <item quantity="one">%1$s utilise une alarme. Elle sonnera toujours, mais Alarme disparaît de Nouvelle habitude.</item>
+        <item quantity="many">%1$s utilisent une alarme. Elles sonneront toujours, mais Alarme disparaît de Nouvelle habitude.</item>
+        <item quantity="other">%1$s utilisent une alarme. Elles sonneront toujours, mais Alarme disparaît de Nouvelle habitude.</item>
+    </plurals>
+    <plurals name="features_off_health_text">
+        <item quantity="one">%1$s utilise Santé Connect. Rien ne change pour elle, mais Santé Connect disparaît de Nouvelle habitude.</item>
+        <item quantity="many">%1$s utilisent Santé Connect. Rien ne change pour elles, mais Santé Connect disparaît de Nouvelle habitude.</item>
+        <item quantity="other">%1$s utilisent Santé Connect. Rien ne change pour elles, mais Santé Connect disparaît de Nouvelle habitude.</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="one">%1$s, %2$s et %3$d autre</item>
+        <item quantity="many">%1$s, %2$s et %3$d autres</item>
+        <item quantity="other">%1$s, %2$s et %3$d autres</item>
     </plurals>
 </resources>

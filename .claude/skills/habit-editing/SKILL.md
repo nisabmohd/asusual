@@ -18,3 +18,5 @@ description: Creating, editing, reordering, archiving and deleting habits, and h
 - Several reminder times: the form's `times` are always sorted; the first is `reminderMinutes`, the rest `extraReminders` ("780,1080"). Every time is a chip, the first one included; removing the only one turns the reminder off.
 - At most hides Any days: `HabitForm.weekly` is false for a limit even if `anyDays` was left on.
 - Pause and Resume act at once and close the editor; they don't save other edits in the form.
+
+- **More → Features** hides Limits (▾ and Count it as), Health Connect and the Alarm type; the form keeps their values, so saving never drops them (`FeaturesTest.editingKeepsWhatIsHidden`).

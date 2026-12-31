@@ -6,13 +6,11 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
@@ -21,7 +19,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import app.sprout.habits.data.Habit
 import app.sprout.habits.data.HealthConnect
 import app.sprout.habits.data.HealthSource
@@ -71,7 +68,7 @@ class MoreScreensTest : ScreenTest() {
     private fun openMore() {
         show {
             val s by settings.settings.collectAsState(now)
-            MoreScreen(s, settings, drive, { opened += "backups" }, { opened += "alarms" }, { opened += "about" }, { opened += "how to" })
+            MoreScreen(s, settings, drive, { opened += "backups" }, { opened += "features" }, { opened += "alarms" }, { opened += "about" }, { opened += "how to" })
         }
         waitForText("More")
     }
@@ -84,10 +81,7 @@ class MoreScreensTest : ScreenTest() {
     // ---- More ----
 
     /** More is a lazy list: its rows exist once they are scrolled to. */
-    private fun row(text: String): SemanticsNodeInteraction {
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
-        return rule.onNodeWithText(text)
-    }
+    private fun row(text: String) = listRow(text)
 
     private fun pick(text: String) {
         row(text).performClick()
@@ -100,8 +94,8 @@ class MoreScreensTest : ScreenTest() {
 
     @Test fun everyRowOpensItsScreen() {
         openMore()
-        listOf("Backups", "Reminders & alarms", "How to use Asusual", "About Asusual").forEach(::pick)
-        assertEquals(listOf("backups", "alarms", "how to", "about"), opened)
+        listOf("Backups", "Features", "Reminders & alarms", "How to use Asusual", "About Asusual").forEach(::pick)
+        assertEquals(listOf("backups", "features", "alarms", "how to", "about"), opened)
         // How to use is the row above About.
         row("About Asusual")
         fun top(text: String) = rule.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
@@ -168,7 +162,7 @@ class MoreScreensTest : ScreenTest() {
         waitForText("How to use")
         listOf(
             "Swipe right", "Swipe left", "Tap the circle", "Press and hold", "Add a note",
-            "Tap any day in Habits › Week", "Add time under the habit’s reminder", "Edit habit › Pause. Your streak stays safe.",
+            "More in Features", "Tap any day in Habits › Week", "Add time under the habit’s reminder", "Edit habit › Pause. Your streak stays safe.",
         ).forEach { rule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
     }
 

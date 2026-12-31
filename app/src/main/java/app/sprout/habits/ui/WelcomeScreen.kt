@@ -279,7 +279,7 @@ internal fun Pitch() {
         Text(stringResource(R.string.welcome_body), style = AsusualType.body, color = colors.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space8))
         Spacer(Modifier.height(Space16))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(ItemGap, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(ItemGap)) {
-            FeatureChip(R.drawable.ic_sym_alarm, stringResource(R.string.extras_alarms))
+            FeatureChip(R.drawable.ic_sym_alarm, stringResource(R.string.alarms))
             FeatureChip(R.drawable.ic_nav_journal, stringResource(R.string.journal_title))
             FeatureChip(R.drawable.ic_sym_favorite, stringResource(R.string.health_connect))
         }

@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
+import app.sprout.habits.widget.WidgetConfig
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -70,10 +71,16 @@ object AppLanguage {
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
         val tag = base.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return base
-        val locale = Locale.forLanguageTag(tag)
-        Locale.setDefault(locale)
-        val config = Configuration(base.resources.configuration).apply { setLocale(locale) }
-        return base.createConfigurationContext(config)
+        Locale.setDefault(Locale.forLanguageTag(tag))
+        return base.createConfigurationContext(inAppLanguage(base, base.resources.configuration))
+    }
+
+    /** [config] in the language Asusual is in. Before Android 13 the phone's configuration doesn't know the one picked here. */
+    fun inAppLanguage(context: Context, config: Configuration): Configuration {
+        val own = Configuration(config)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return own
+        val tag = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return own
+        return own.apply { setLocale(Locale.forLanguageTag(tag)) }
     }
 
     @Suppress("DEPRECATION")
@@ -82,6 +89,8 @@ object AppLanguage {
         Locale.setDefault(locale)
         val config = Configuration(resources.configuration).apply { setLocale(locale) }
         resources.updateConfiguration(config, resources.displayMetrics)
+        // The system announces its own language changes (AsusualApp.onConfigurationChanged), not this one.
+        WidgetConfig.current.value = config
     }
 
     /** "pt-BR" matches pt-BR, "hi-IN" matches hi. */

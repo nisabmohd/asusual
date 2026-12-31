@@ -28,5 +28,5 @@ description: How the Today screen logs habits (swipe, tap, hold, undo, score) an
 - Limits (`limitPercent != null`): swipe right and the circle open the sheet, the card never fills, the sheet has no Partial.
 - Timer: `notify/HabitTimer.kt` keeps only the start time in the `timer` preferences; the sheet gets it from `LocalHabitTimer` (null in Get started and over a ringing alarm). To test long runs, move `startedAt` back in `shared_prefs/timer.xml` with the app stopped.
 - The timer stops at midnight and logs to the day it started (`RunningTimer.endsAt`, the loop in `HabitTimer.start`).
-- `Extras.kt` is the first week's card (`showsExtras`) and its sheet; closing the sheet or Not now sets `extrasCardHidden`.
+- `FeaturesCard.kt` is the first week's "Want more?" (`showsFeaturesCard`); Not now or See features sets `featuresCardHidden`. Day parts need `Feature.GROUPS`, the Timer pill `Feature.TIMER` (a running timer keeps its pill).
 - `data/HealthConnect.kt` fills entries in on resume; `entry.fromHealth` marks them, and any log by hand clears it.

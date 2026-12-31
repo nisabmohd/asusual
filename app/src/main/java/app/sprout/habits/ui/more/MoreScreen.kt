@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.data.Feature
 import app.sprout.habits.ui.components.stepTick
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -110,6 +111,7 @@ fun MoreScreen(
     repository: SettingsRepository,
     drive: DriveBackup,
     onOpenBackup: () -> Unit,
+    onOpenFeatures: () -> Unit,
     onOpenAlarms: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenHowTo: () -> Unit,
@@ -148,11 +150,10 @@ fun MoreScreen(
                     settings.driveAccount != null -> R.drawable.ic_cloud_done
                     else -> R.drawable.ic_cloud
                 }
-                SettingsCard {
-                    SettingsRow(stringResource(R.string.backups), backupsRowLine(settings, drive.enabled, backingUp), icon = icon, onClick = onOpenBackup) {
-                        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.padding(start = Space4).size(IconSizeSmall))
-                    }
-                }
+                SettingsGroup(
+                    { SettingsRow(stringResource(R.string.backups), backupsRowLine(settings, drive.enabled, backingUp), icon = icon, onClick = onOpenBackup) { Chevron() } },
+                    { SettingsRow(stringResource(R.string.features), stringResource(R.string.features_line), icon = R.drawable.ic_features, onClick = onOpenFeatures) { Chevron() } },
+                )
             }
 
             item(key = "appearance") {
@@ -206,12 +207,14 @@ fun MoreScreen(
                     {
                         // Reminders & alarms (more-reminders-alarms-row.png): what's wrong, in plain
                         // words and the error colour; everything about reminders is on its screen.
-                        val alarms = rememberAlarmSetup()
+                        // With Alarms off in Features it is only about reminders.
+                        val setup = rememberAlarmSetup()
+                        val alarms = Feature.ALARMS in settings.features
                         SettingsRow(
-                            stringResource(R.string.reminders_alarms),
-                            remindersLine(alarms),
+                            stringResource(if (alarms) R.string.reminders_alarms else R.string.reminders_section),
+                            remindersLine(setup, alarms),
                             onClick = onOpenAlarms,
-                            subtitleColor = if (alarms.allSet) Color.Unspecified else MaterialTheme.colorScheme.error,
+                            subtitleColor = if (reminderProblem(setup, alarms) == null) Color.Unspecified else MaterialTheme.colorScheme.error,
                         ) { Chevron() }
                     },
                 )

@@ -17,7 +17,7 @@ More: [welcome](docs/screenshots/01-welcome.png), [filter by habit](docs/screens
 
 ### Alarms
 
-Make any reminder an alarm and it rings full screen, even on a locked phone, until you slide it done, log an amount, skip today or dismiss it. Snooze up to three times. One screen shows what your phone needs to allow, and you pick the sound.
+Turn on Alarms in More → Features and any reminder can be an alarm. It rings full screen, even on a locked phone, until you slide it done, log an amount, skip today or dismiss it. Snooze up to three times. One screen shows what your phone needs to allow, and you pick the sound.
 
 | Ringing | Reminders & alarms |
 | --- | --- |
@@ -37,6 +37,7 @@ Each day, every habit is done, partly done (with an amount such as 15 of 20 page
 
 You can also:
 
+- keep it as simple as that, or turn on only the features you use (limits, a timer, alarms, Health Connect, groups on Today) in More → Features
 - ask for a habit every day, on chosen weekdays, or 1 to 6 times a week on any days
 - set a limit ("at most 2 cups"), time habits measured in minutes or hours, and pause a habit without losing its streak
 - fill in steps, sleep or exercise from Health Connect (Android 14 and later), read only

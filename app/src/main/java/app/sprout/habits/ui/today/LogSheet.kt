@@ -1,5 +1,7 @@
 package app.sprout.habits.ui.today
 
+import app.sprout.habits.ui.LocalFeatures
+import app.sprout.habits.data.Feature
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.AnnotatedString
 import app.sprout.habits.rememberStrings
@@ -123,7 +125,9 @@ fun LogSheet(
 
     val haptics = LocalHapticFeedback.current
 
-    // Duration habits can be timed today: the timer counts the amount up from what is there.
+    // Duration habits can be timed today: the timer counts the amount up from what is there. With
+    // Timer off in Features, one that still runs keeps its pill until it is stopped.
+    val timerOn = Feature.TIMER in LocalFeatures.current
     val timer = LocalHabitTimer.current?.takeIf { sheet.isToday && sheet.minutesPerUnit != null }
     val perUnit = sheet.minutesPerUnit ?: 1.0
     val scope = rememberCoroutineScope()
@@ -178,7 +182,7 @@ fun LogSheet(
                 .imePadding(),
             verticalArrangement = Arrangement.spacedBy(Space20),
         ) {
-            val timerPill: (@Composable () -> Unit)? = timer?.let {
+            val timerPill: (@Composable () -> Unit)? = timer?.takeIf { timerOn || running != null }?.let {
                 {
                     TimerPill(elapsed, resume = stoppedAt != null, showTime = !sheet.hasEntry) {
                         haptics.confirm()
