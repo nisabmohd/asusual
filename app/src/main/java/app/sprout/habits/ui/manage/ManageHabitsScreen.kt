@@ -232,7 +232,7 @@ private fun HabitRow(
             .height(HabitCardMinHeight)
             .then(if (elevated) Modifier.shadow(Space8, shape) else Modifier)
             .background(colors.surfaceContainerLowest, shape)
-            .padding(start = Space12, end = Space4),
+            .padding(start = Space16, end = Space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HabitTile(HabitIcon.fromKey(habit.icon).drawable, hc.soft, hc.ink)

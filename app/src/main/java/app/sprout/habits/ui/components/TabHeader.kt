@@ -62,7 +62,7 @@ fun TabHeader(
                 Text(title, style = AsusualType.screenTitle, color = colors.onBackground)
             }
             if (subtitle != null) {
-                Text(subtitle, style = AsusualType.label, color = colors.onSurfaceVariant)
+                Text(subtitle, style = AsusualType.supporting, color = colors.onSurfaceVariant)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(ItemGap), content = actions)

@@ -21,7 +21,7 @@ val Space2 = 2.dp
 val Space4 = 4.dp
 /** 8 dp: between cards, chips and header buttons; an icon to its text. */
 val Space8 = 8.dp
-/** 12 dp: a tile to its text, a card's header to its content, text to a trailing control. */
+/** 12 dp: a card's header to its content, text to a trailing control. */
 val Space12 = 12.dp
 /** 16 dp: page sides, inside every card, between sections. */
 val Space16 = 16.dp
@@ -47,7 +47,7 @@ val CardGap = Space8
 /** Between sections that have no header. */
 val SectionGap = Space16
 /** A habit tile or row icon to the text next to it. */
-val TileTextGap = Space12
+val TileTextGap = Space16
 /** A card's header to its content (marks, heatmap, the score bar). */
 val CardContentGap = Space12
 /** Text to the switch, value or chevron on its right. */
@@ -82,9 +82,10 @@ val RowMinHeight = 56.dp
 
 // --- Sizes ---------------------------------------------------------------------------------------
 
-/** Today's habit card, the model for every habit card: at least 68 dp, 12 dp at the sides and 8 dp above and below. */
+/** Today's habit card, the model for every habit card: at least 68 dp, 8 dp above and below and 16 dp at the sides (12 dp at the end: the round
+ * button's touch target reaches 4 dp past its 40 dp circle). */
 val HabitCardMinHeight = 68.dp
-val HabitCardPadding = PaddingValues(horizontal = Space12, vertical = Space8)
+val HabitCardPadding = PaddingValues(start = Space16, end = Space12, top = Space8, bottom = Space8)
 /** The round Done / to-do circle on a habit card (40 dp, in a 48 dp touch target). */
 val CheckCircleSize = 40.dp
 /** Get started's bottom buttons (Continue, Skip for now): 56 dp. */

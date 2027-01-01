@@ -1,5 +1,6 @@
 package app.sprout.habits.ui
 
+import app.sprout.habits.ui.theme.TrailingGap
 import app.sprout.habits.data.HABIT_HUES
 import app.sprout.habits.ui.components.AppLogo
 import app.sprout.habits.ui.components.RoundCheck
@@ -302,7 +303,7 @@ private fun PeekCard(
         if (fill > 0f) Box(Modifier.matchParentSize()) { Box(Modifier.fillMaxHeight().fillMaxWidth(fill).background(fillColor)) }
         Row(Modifier.fillMaxWidth().heightIn(min = HabitCardMinHeight).padding(HabitCardPadding), verticalAlignment = Alignment.CenterVertically) {
             tile()
-            Column(Modifier.weight(1f).padding(horizontal = TileTextGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
+            Column(Modifier.weight(1f).padding(start = TileTextGap, end = TrailingGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
                 Text(title, style = AsusualType.cardTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(line, style = AsusualType.supporting, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -395,11 +396,11 @@ private fun AddOwnRow(shape: RoundedCornerShape, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainerLowest).clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = HabitCardMinHeight).padding(start = Space12, top = Space12, end = Space16, bottom = Space12),
+            .heightIn(min = HabitCardMinHeight).padding(start = Space16, top = Space12, end = Space16, bottom = Space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HabitTile(R.drawable.ic_plus, colors.surfaceContainerHigh, colors.onSurface)
-        Column(Modifier.weight(1f).padding(horizontal = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
+        Column(Modifier.weight(1f).padding(start = TileTextGap, end = TrailingGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
             Text(stringResource(R.string.welcome_own_row), style = AsusualType.cardTitle, color = colors.onSurface)
             Text(stringResource(R.string.welcome_own_row_desc), style = AsusualType.supporting, color = colors.onSurfaceVariant)
         }
@@ -463,11 +464,11 @@ private fun PickRow(habit: Habit, line: String, on: Boolean, shape: RoundedCorne
     Row(
         Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainerLowest)
             .toggleable(on, role = Role.Checkbox) { haptics.toggle(it); onChange(it) }
-            .heightIn(min = HabitCardMinHeight).padding(start = Space12, end = Space16, top = Space12, bottom = Space12),
+            .heightIn(min = HabitCardMinHeight).padding(start = Space16, end = Space16, top = Space12, bottom = Space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HabitTile(HabitIcon.fromKey(habit.icon).drawable, habit.colorHue.toFloat())
-        Column(Modifier.weight(1f).padding(horizontal = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
+        Column(Modifier.weight(1f).padding(start = TileTextGap, end = TrailingGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
             Text(habit.name, style = AsusualType.cardTitle, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(line, style = AsusualType.supporting, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -620,7 +621,7 @@ private fun GestureRow(gesture: Gesture, title: String, line: String, tried: Boo
     val colors = MaterialTheme.colorScheme
     val hc = habitColors(hue)
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainerLowest).heightIn(min = HabitCardMinHeight).padding(start = Space12, top = Space12, end = Space16, bottom = Space12),
+        Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainerLowest).heightIn(min = HabitCardMinHeight).padding(start = Space16, top = Space12, end = Space16, bottom = Space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HabitTile(hc.soft) {
@@ -635,7 +636,7 @@ private fun GestureRow(gesture: Gesture, title: String, line: String, tried: Boo
                 Gesture.HOLD -> Canvas(glyph) { drawRing(0.6f, hc.solid, hc.mid, ProgressRingStroke.toPx()) }
             }
         }
-        Column(Modifier.weight(1f).padding(horizontal = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
+        Column(Modifier.weight(1f).padding(start = TileTextGap, end = TrailingGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
             Text(title, style = AsusualType.cardTitle, color = colors.onSurface)
             Text(line, style = AsusualType.supporting, color = colors.onSurfaceVariant)
         }

@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.today
 
+import app.sprout.habits.ui.theme.Space4
 import app.sprout.habits.notify.clockText
 import app.sprout.habits.ui.theme.tabular
 import app.sprout.habits.ui.theme.IconSizeTiny
@@ -193,7 +194,9 @@ private fun TrailingControl(habit: HabitRowUi, hc: HabitColors, onToggle: () -> 
     }
     when (habit.outcome) {
         DayOutcome.SKIP -> Box(
+            // The round buttons' 4 dp, so the chip ends where their circles do.
             Modifier
+                .padding(end = Space4)
                 .height(ChipHeight)
                 .background(colors.surfaceContainerLowest, CircleShape)
                 .padding(horizontal = Space12),

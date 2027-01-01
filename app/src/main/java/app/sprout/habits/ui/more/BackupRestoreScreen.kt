@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.ui.theme.TileTextGap
 import app.sprout.habits.ui.components.PendingUndoHost
 import app.sprout.habits.ui.theme.BorderThick
 import app.sprout.habits.ui.theme.IconSizeChip
@@ -144,7 +145,7 @@ internal fun StatusCard(icon: Int, tile: Color, ink: Color, title: String, subti
     SettingsCard {
         // Card header → its content is 12 dp, as in every card (docs/SPACING.md).
         Column(Modifier.padding(Space16), verticalArrangement = Arrangement.spacedBy(Space12)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space12)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TileTextGap)) {
                 HabitTile(icon, tile, ink)
                 Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
                     Text(title, style = AsusualType.cardTitle, color = MaterialTheme.colorScheme.onSurface)

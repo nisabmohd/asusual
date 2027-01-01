@@ -350,7 +350,7 @@ private fun HabitRow(habit: Habit, entry: Entry?, date: LocalDate, onPickHabit: 
             .clip(RoundedCornerShape(HabitCardCorner))
             .background(hc.soft)
             .clickable(onClickLabel = stringResource(R.string.choose_habit), onClick = onPickHabit)
-            .padding(start = Space12, end = Space4),
+            .padding(start = Space16, end = Space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HabitTile(HabitIcon.fromKey(habit.icon).drawable, hc.mid, hc.ink)

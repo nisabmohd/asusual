@@ -481,7 +481,7 @@ private fun EditHabitContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f).padding(end = TrailingGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-                            Text(stringResource(if (pause != null) R.string.resume else R.string.pause), style = AsusualType.cardTitle, color = colors.onSurface)
+                            Text(stringResource(if (pause != null) R.string.resume else R.string.pause), style = AsusualType.settingName, color = colors.onSurface)
                             Text(
                                 when {
                                     pause == null -> stringResource(R.string.pause_desc)
@@ -684,7 +684,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = TrailingGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-            Text(title, style = AsusualType.cardTitle, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = AsusualType.settingName, color = MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = null)

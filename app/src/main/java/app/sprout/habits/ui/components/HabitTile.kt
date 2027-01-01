@@ -83,7 +83,7 @@ fun HabitTile(@DrawableRes icon: Int, hue: Float, modifier: Modifier = Modifier)
 
 /**
  * The partial ring: the arc in the habit's solid colour on a track in its mid tone, [label] inside
- * (12sp SemiBold, text colour; shrinks to stay inside the ring).
+ * (12sp Medium, text colour; shrinks to stay inside the ring).
  * With [icon] that is inside instead (the running timer's stop). [progress] is clamped to 0..1; at 0 only the track shows.
  */
 @Composable

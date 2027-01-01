@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.ui.theme.TileTextGap
 import app.sprout.habits.ui.LocalFeatures
 import app.sprout.habits.data.Feature
 import app.sprout.habits.ui.components.AppLogo
@@ -221,11 +222,11 @@ private fun MidAppsRow(onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space12),
+        horizontalArrangement = Arrangement.spacedBy(TileTextGap),
     ) {
         Image(painterResource(R.drawable.ic_mid_apps), contentDescription = null, modifier = Modifier.size(HabitTileSize))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(app.sprout.habits.ui.components.TitleLineGap)) {
-            Text(stringResource(R.string.mid_apps), style = AsusualType.cardTitle, color = colors.onSurface)
+            Text(stringResource(R.string.mid_apps), style = AsusualType.settingName, color = colors.onSurface)
             Text(stringResource(R.string.about_contact, BuildConfig.CONTACT_EMAIL), style = AsusualType.supporting, color = colors.onSurfaceVariant)
         }
         Icon(painterResource(R.drawable.ic_sym_mail), contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(IconSizeSmall))

@@ -99,7 +99,7 @@ fun HealthRow(source: HealthSource, health: HealthConnect, onOpen: () -> Unit, o
     ) {
         HabitTile(R.drawable.ic_sym_favorite, colors.surfaceContainerHigh, colors.onSurface)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-            Text(stringResource(R.string.health_fill), style = AsusualType.cardTitle, color = colors.onSurface)
+            Text(stringResource(R.string.health_fill), style = AsusualType.settingName, color = colors.onSurface)
             Text(
                 when {
                     source == HealthSource.NONE -> stringResource(R.string.health_off)

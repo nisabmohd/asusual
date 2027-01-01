@@ -22,6 +22,7 @@ New:
 Changed:
 
 - **A shorter New habit.** Tap the habit's icon to change it and its colour, in one sheet; the rest of the form fits on about one screen.
+- **Calmer text.** Lighter weights, a bigger score on Today and Insights, and a little more room in the cards.
 - **A tidier More.** Four groups: Backup & restore, Appearance, General and Help. The first day of the week is in Habit options, and the writing suggestions are in Journal.
 - **Green is the default colour,** the logo's, with calmer greys around it. Your own choice stays. There are six accents, each with its name; Plum is now Rose.
 - **No sample habits.** Get started is shorter (one page and two steps, with Skip on both), and Today starts with your own habits, or tells you how to add one. Habits already on your phone stay.

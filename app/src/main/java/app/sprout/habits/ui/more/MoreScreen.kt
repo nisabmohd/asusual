@@ -151,7 +151,7 @@ fun MoreScreen(
                 SettingsGroup(
                     {
                         Column(Modifier.padding(Space16), verticalArrangement = Arrangement.spacedBy(Space12)) {
-                            Text(stringResource(R.string.theme), style = AsusualType.cardTitle)
+                            Text(stringResource(R.string.theme), style = AsusualType.settingName)
                             Segments(
                                 listOf(
                                     ThemeMode.SYSTEM to stringResource(R.string.theme_system),
@@ -262,7 +262,7 @@ private fun AccentPicker(selectedHue: Float, onSelect: (Float) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val ring = AccentRingSize - AccentSwatchSize
     Column(Modifier.padding(vertical = Space12), verticalArrangement = Arrangement.spacedBy(Space8)) {
-        Text(stringResource(R.string.accent), style = AsusualType.cardTitle, modifier = Modifier.padding(horizontal = Space16))
+        Text(stringResource(R.string.accent), style = AsusualType.settingName, modifier = Modifier.padding(horizontal = Space16))
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // The first swatch starts and the last one ends at the card's padding, like the rows around
             // them. On a narrow phone they shrink, so the ring always has room and stays round.
@@ -310,7 +310,7 @@ private fun TextSizeRow(scale: Float, onChange: (Float) -> Unit) {
     val label = stringResource(TEXT_SCALES[index].second)
     Column(Modifier.padding(RowPadding)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.text_size), style = AsusualType.cardTitle, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.text_size), style = AsusualType.settingName, modifier = Modifier.weight(1f))
             Text(label, style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Slider(

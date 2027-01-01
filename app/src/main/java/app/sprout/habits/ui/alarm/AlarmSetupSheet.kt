@@ -181,7 +181,7 @@ fun SetupLinkRow(title: String, text: String?, padding: PaddingValues, onOpen: (
 @Composable
 private fun RowText(title: String, text: String?, modifier: Modifier) {
     Column(modifier.padding(end = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-        Text(title, style = AsusualType.cardTitle, color = MaterialTheme.colorScheme.onSurface)
+        Text(title, style = AsusualType.settingName, color = MaterialTheme.colorScheme.onSurface)
         text?.let { Text(it, style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }

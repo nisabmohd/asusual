@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.today
 
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.runtime.SideEffect
 import app.sprout.habits.ui.components.EmptyState
 import app.sprout.habits.ui.components.SectionHeader
@@ -247,22 +248,22 @@ private fun ScoreCard(state: TodayUiState) {
         verticalArrangement = Arrangement.spacedBy(CardContentGap),
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(stringResource(R.string.percent, state.scorePercent), style = AsusualType.screenTitleNumber, color = colors.onSurface)
+            Text(stringResource(R.string.percent, state.scorePercent), style = AsusualType.score, color = colors.onSurface, modifier = Modifier.alignBy(LastBaseline))
             Spacer(Modifier.width(Space8))
             Text(
                 stringResource(if (state.isToday) R.string.of_today else R.string.of_the_day),
                 style = AsusualType.supporting,
                 color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = Space4),
+                modifier = Modifier.alignBy(LastBaseline),
             )
             Spacer(Modifier.width(Space12))
             // Takes the rest of the row and wraps at large text sizes.
             Text(
                 summary(state),
-                style = AsusualType.label,
+                style = AsusualType.supporting,
                 color = colors.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                modifier = Modifier.weight(1f).padding(bottom = Space4),
+                modifier = Modifier.weight(1f).alignBy(LastBaseline),
             )
         }
         val summary = summary(state)

@@ -106,7 +106,7 @@ fun SettingsRow(
             androidx.compose.foundation.layout.Spacer(Modifier.size(TileTextGap))
         }
         Column(Modifier.weight(1f).padding(end = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-            Text(title, style = AsusualType.cardTitle, color = titleColor.takeOrElse { MaterialTheme.colorScheme.onSurface })
+            Text(title, style = AsusualType.settingName, color = titleColor.takeOrElse { MaterialTheme.colorScheme.onSurface })
             if (badge == null) {
                 subtitle?.let { Text(it, style = AsusualType.supporting, color = subtitleColor.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant }) }
             } else {
@@ -138,7 +138,7 @@ fun SwitchRow(title: String, subtitle: String?, checked: Boolean, icon: Int? = n
             androidx.compose.foundation.layout.Spacer(Modifier.size(TileTextGap))
         }
         Column(Modifier.weight(1f).padding(end = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-            Text(title, style = AsusualType.cardTitle, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = AsusualType.settingName, color = MaterialTheme.colorScheme.onSurface)
             subtitle?.let { Text(it, style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         Switch(checked = checked, onCheckedChange = null)

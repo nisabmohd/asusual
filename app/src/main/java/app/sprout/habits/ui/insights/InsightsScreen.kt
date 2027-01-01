@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.insights
 
+import androidx.compose.ui.layout.LastBaseline
 import app.sprout.habits.ui.components.Segments
 import app.sprout.habits.ui.components.EmptyState
 import app.sprout.habits.ui.components.ActionTileSize
@@ -212,12 +213,12 @@ private fun SummaryCard(ui: InsightsUi) {
         verticalArrangement = Arrangement.spacedBy(CardContentGap),
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(stringResource(R.string.percent, ui.scorePercent), style = AsusualType.screenTitleNumber, color = colors.onSurface, softWrap = false)
+            Text(stringResource(R.string.percent, ui.scorePercent), style = AsusualType.score, color = colors.onSurface, softWrap = false, modifier = Modifier.alignBy(LastBaseline))
             Spacer(Modifier.width(Space8))
-            Text(stringResource(R.string.insights_average), style = AsusualType.supporting, color = colors.onSurfaceVariant, modifier = Modifier.padding(bottom = Space4))
+            Text(stringResource(R.string.insights_average), style = AsusualType.supporting, color = colors.onSurfaceVariant, modifier = Modifier.alignBy(LastBaseline))
             Spacer(Modifier.width(Space12))
             // Takes the rest of the row and wraps at large text sizes.
-            Text(summary, style = AsusualType.label, color = colors.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.weight(1f).padding(bottom = Space4))
+            Text(summary, style = AsusualType.supporting, color = colors.onSurfaceVariant, textAlign = TextAlign.End, modifier = Modifier.weight(1f).alignBy(LastBaseline))
         }
         // One segment per habit, filled up to that habit's score for the range.
         SegmentBar(ui.rates.map { BarSegment(it.hue, it.percent / 100f) }, Modifier.clearAndSetSemantics {})
@@ -472,7 +473,7 @@ private fun HabitBreakdown(rates: List<HabitRateUi>, byStreak: Boolean, onSort: 
                         .clip(groupedShape(index, sorted.size))
                         .background(colors.surfaceContainerLowest)
                         .clickable(onClickLabel = stringResource(R.string.open_habit, r.name)) { onOpenHabit(r.id) }
-                        .padding(start = Space12, top = Space12, end = CardPadding, bottom = Space12)
+                        .padding(start = CardPadding, top = Space12, end = CardPadding, bottom = Space12)
                         .semantics(mergeDescendants = true) {},
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(TileTextGap),
