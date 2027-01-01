@@ -17,7 +17,16 @@ description: How the Today screen logs habits (swipe, tap, hold, undo, score) an
 **Verify:** `python3 tools/verify/smoke.py today` (score, circle toggle, swipe + undo, hold sheet). Unit tests: `ScoringTest`.
 
 **Pitfalls**
-- A partial card has a 44 dp ring with the % inside (drawn in `HabitCard.kt`); tapping it toggles Done like the other circles.
+- A partial card has a 40 dp ring with the % inside (drawn in `HabitCard.kt`); tapping it toggles Done like the other circles.
 - `TodayContent` draws nothing under the header while `state.loading`, or the app opens on a "0% of today" card that is replaced a moment later.
 - Check habits have no Partial in the sheet; a partial amount that reaches the target saves as DONE.
 - The week strip's numbers are in `CappedFontScale`; the cards grow (`heightIn(min = 68.dp)`).
+
+**Since 2026-12-24**
+- `TodayLine.kt` writes every card's line (also for the Journal's Write about sheet); its table and `TodayLineTest` go together. Cards re-sort when logged, and `TodayContent` keeps the scroll where it was.
+- `TodayUiState.sections` (day parts, then Done for this week) is what the screen draws; `HabitRowUi.counted` decides the score card and its segments. Limits and any-days rest days aren't counted.
+- Limits (`limitPercent != null`): swipe right and the circle open the sheet, the card never fills, the sheet has no Partial.
+- Timer: `notify/HabitTimer.kt` keeps only the start time in the `timer` preferences; the sheet gets it from `LocalHabitTimer` (null in Get started and over a ringing alarm). To test long runs, move `startedAt` back in `shared_prefs/timer.xml` with the app stopped.
+- The timer stops at midnight and logs to the day it started (`RunningTimer.endsAt`, the loop in `HabitTimer.start`).
+- `FeaturesCard.kt` is the first week's "Want more?" (`showsFeaturesCard`); Not now sets `featuresCardHidden`; Have a look opens `MakeItYoursSheet`, and closing that sets it too. Day parts need `Feature.GROUPS`, the Timer pill `Feature.TIMER` (a running timer keeps its pill).
+- `data/HealthConnect.kt` fills entries in on resume; `entry.fromHealth` marks them, and any log by hand clears it.

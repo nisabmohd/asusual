@@ -1,12 +1,13 @@
 package app.sprout.habits
 
+import app.sprout.habits.data.Feature
 import app.sprout.habits.widget.WidgetConfig
 import android.content.Context
 import android.app.Application
 import android.content.res.Configuration
-import app.sprout.habits.data.SampleData
 import app.sprout.habits.notify.Notifications
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class AsusualApp : Application() {
@@ -24,15 +25,15 @@ class AsusualApp : Application() {
         container = AppContainer(this)
         Notifications.createChannels(this)
         container.appScope.launch(Dispatchers.IO) {
-            // Sample data first: it only goes in while the first-open time isn't set yet.
-            SampleData.seedOnFirstLaunch(container.repository, container.settings, container.strings)
             container.settings.markFirstOpen()
+            container.settings.startFeatures { Feature.usedIn(container.repository.observeAllHabits().first()) }
             // Drive backup (play, github): make sure the next scheduled backup is set.
             container.drive.ensureScheduled()
         }
         container.reminders.start(container.appScope)
         container.reminderNotifier.start(container.appScope)
         container.alarmRinger.start(container.appScope)
+        container.habitTimer.start(container.appScope)
         container.widgets.start(container.appScope)
         lastUiMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         lastLocales = resources.configuration.locales.toLanguageTags()
@@ -50,7 +51,7 @@ class AsusualApp : Application() {
         if (uiMode != lastUiMode || locales != lastLocales) {
             lastUiMode = uiMode
             lastLocales = locales
-            WidgetConfig.current.value = Configuration(newConfig)
+            WidgetConfig.current.value = AppLanguage.inAppLanguage(this, newConfig)
             container.appScope.launch { container.widgets.updateAll() }
         }
     }

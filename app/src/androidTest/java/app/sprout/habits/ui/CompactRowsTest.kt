@@ -36,17 +36,17 @@ class CompactRowsTest {
     )
 
     @Test fun infoRowShowsTitleLineAndItsButtonWorks() {
-        var removed = 0
+        var opened = 0
         rule.setContent {
             AsusualTheme {
-                InfoRow(R.drawable.ic_test_tube, "Sample habits", "Swipe or hold to try them", Modifier.testTag("row"), button = "Remove", onButton = { removed++ })
+                InfoRow(R.drawable.ic_code, "Free and open source", "No ads · no tracking", Modifier.testTag("row"), button = "Open", onButton = { opened++ })
             }
         }
-        rule.onNodeWithText("Sample habits").assertIsDisplayed()
-        rule.onNodeWithText("Swipe or hold to try them").assertIsDisplayed()
+        rule.onNodeWithText("Free and open source").assertIsDisplayed()
+        rule.onNodeWithText("No ads · no tracking").assertIsDisplayed()
         rule.onNodeWithTag("row").assertHeightIsAtLeast(64.dp)
-        rule.onNodeWithText("Remove").performClick()
-        assertEquals(1, removed)
+        rule.onNodeWithText("Open").performClick()
+        assertEquals(1, opened)
     }
 
     @Test fun infoRowWithoutAButton() {

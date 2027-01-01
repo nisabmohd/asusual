@@ -17,7 +17,7 @@ More: [welcome](docs/screenshots/01-welcome.png), [filter by habit](docs/screens
 
 ### Alarms
 
-Make any reminder an alarm and it rings full screen, even on a locked phone, until you slide it done, log an amount, skip today or dismiss it. Snooze up to three times. One screen shows what your phone needs to allow, and you pick the sound.
+Turn on Ring like an alarm in More → Reminders & alarms and any reminder can be an alarm. It rings full screen, even on a locked phone, until you slide it done, log an amount, skip today or dismiss it. Snooze up to three times. One screen shows what your phone needs to allow, and you pick the sound.
 
 | Ringing | Reminders & alarms |
 | --- | --- |
@@ -37,12 +37,16 @@ Each day, every habit is done, partly done (with an amount such as 15 of 20 page
 
 You can also:
 
-- see each week at a glance, or the last 26 weeks as a heatmap, with scores and streaks
+- keep it as simple as that, or turn on only the features you use (limits, a timer, alarms, Health Connect, groups on Today), each in the part of More it belongs to
+- ask for a habit every day, on chosen weekdays, or 1 to 6 times a week on any days
+- set a limit ("at most 2 cups"), time habits measured in minutes or hours, and pause a habit without losing its streak
+- fill in steps, sleep or exercise from Health Connect (Android 14 and later), read only
+- see each week at a glance, or the last 26 weeks as a heatmap, with scores and streaks, and share a streak as a picture
 - keep a Journal of short notes tied to a habit and a day, filtered by habit or by dates
 - look back at any date range in Insights, for all habits or a few, with each habit ranked by score or by streak
 - get a reminder at the time you pick, as a notification with Done / +step / Dismiss buttons or as an alarm that rings full screen until you slide it done, snoozing up to three times (with Asusual's own tone or any sound on your phone, and one place to allow what alarms need), and a nudge in the evening to add a note when you skip a habit that asks for one
 - add four home-screen widgets that stay in sync with the app; the Today widget marks habits done from the home screen
-- export everything, including your settings, to a JSON file and import it again, or export a CSV for spreadsheets
+- export everything, including your settings, to a JSON file and import it again, export a CSV for spreadsheets, or bring old data in from a CSV
 - back up to your own Google Drive, by hand or every night while charging, and restore any of the last 10 backups (Google Play and GitHub builds)
 - long-press the app icon for Add note and New habit
 - choose light or dark, dynamic color from your wallpaper or an accent color, one of five fonts and a text size
@@ -64,7 +68,7 @@ Asusual runs on Android 8.0 and later.
 
 ## Privacy
 
-Asusual has no ads, no analytics and no trackers. It asks for notifications, for reminders; "Alarms & reminders" if you want them on the minute (and for alarm reminders); and full-screen notifications, so an alarm reminder can ring over the lock screen. On some phones (OnePlus, Xiaomi and others) it can also ask to display over other apps, which is optional and only used to open a ringing alarm. Your data only leaves the phone when you export it or turn on Google Drive backup, which writes to a hidden folder in your own Drive that only Asusual can see. See the [privacy policy](https://nisabmohd.com/asusual/privacy) ([`PRIVACY.md`](PRIVACY.md)).
+Asusual has no ads, no analytics and no trackers. It asks for notifications, for reminders; "Alarms & reminders" if you want them on the minute (and for alarm reminders); and full-screen notifications, so an alarm reminder can ring over the lock screen. Displaying over other apps is optional and only used to open a ringing alarm. On Android 14 and later it can read steps, sleep or exercise from Health Connect, only if you turn that on. Your data only leaves the phone when you export it or turn on Google Drive backup, which writes to a hidden folder in your own Drive that only Asusual can see. See the [privacy policy](https://nisabmohd.com/asusual/privacy) ([`PRIVACY.md`](PRIVACY.md)).
 
 ## Build
 

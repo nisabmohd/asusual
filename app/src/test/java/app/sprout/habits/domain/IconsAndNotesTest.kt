@@ -32,10 +32,11 @@ class IconsAndNotesTest {
         assertEquals(77, HabitIcon.entries.map { it.key }.toSet().size)
     }
 
-    @Test fun suggestionsPutTheCurrentIconFirstAndStaySeven() {
+    @Test fun suggestionsPutTheCurrentIconFirstAndStayTwelve() {
         assertEquals(HabitIcon.SUGGESTED, HabitIcon.suggestedFor(HabitIcon.SLEEP))
         val withMoney = HabitIcon.suggestedFor(HabitIcon.MONEY)
-        assertEquals(7, withMoney.size)
+        assertEquals(12, withMoney.size)
+        assertEquals(12, HabitIcon.SUGGESTED.toSet().size)
         assertEquals(HabitIcon.MONEY, withMoney.first())
     }
 

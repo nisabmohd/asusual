@@ -1,5 +1,16 @@
 package app.sprout.habits.ui.detail
 
+import app.sprout.habits.ui.components.InfoRow
+import app.sprout.habits.ui.components.editable
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
+import app.sprout.habits.ui.theme.BorderThin
+import app.sprout.habits.ui.theme.Space2
 import app.sprout.habits.ui.theme.AutoSizeStep
 import app.sprout.habits.ui.theme.BorderThick
 import app.sprout.habits.ui.theme.CalendarDaySize
@@ -63,7 +74,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -88,7 +98,6 @@ import androidx.compose.material3.SnackbarHostState
 import app.sprout.habits.ui.today.DayLogHost
 import app.sprout.habits.ui.today.UndoSnackbarHost
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -116,6 +125,8 @@ fun HabitDetailScreen(
     var deleting by remember { mutableStateOf(false) }
     var archiving by remember { mutableStateOf(false) }
     val actions = LocalUndoableActions.current
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     DayLogHost(viewModel.logger, snackbar)
     PendingUndoHost(snackbar, name = DETAIL)
@@ -131,6 +142,7 @@ fun HabitDetailScreen(
                     HeaderIconButton(R.drawable.ic_arrow_back, stringResource(R.string.action_back), onClick = onBack)
                     Spacer(Modifier.weight(1f))
                     Row(horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
+                        HeaderIconButton(R.drawable.ic_share, stringResource(R.string.share_habit, ui.habit.name)) { scope.launch { shareStreak(context, ui) } }
                         HeaderIconButton(R.drawable.ic_pen, stringResource(R.string.edit_habit), onClick = onEdit)
                         HeaderIconButton(
                             if (ui.habit.archived) R.drawable.ic_unarchive else R.drawable.ic_archive,
@@ -148,17 +160,30 @@ fun HabitDetailScreen(
                     Box(Modifier.size(DetailTileSize).background(hc.soft, DetailTileShape), contentAlignment = Alignment.Center) {
                         Icon(painterResource(ui.icon), contentDescription = null, tint = hc.ink, modifier = Modifier.size(DetailTileIconSize))
                     }
-                    Column(Modifier.padding(start = TileTextGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
+                    Column(Modifier.weight(1f).padding(horizontal = TileTextGap), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
                         Text(ui.habit.name, style = AsusualType.screenTitle, color = colors.onBackground)
                         Text(ui.subtitle, style = AsusualType.supporting, color = colors.onSurfaceVariant)
                     }
                 }
             }
+            if (ui.pausedUntil != null) item(key = "paused") {
+                InfoRow(
+                    R.drawable.ic_pause,
+                    ui.pausedUntil,
+                    stringResource(R.string.paused_desc),
+                    button = stringResource(R.string.resume),
+                    onButton = { actions.resume(ui.habit) },
+                )
+            }
             item(key = "stats") {
                 // One height for all three, so a label that needs two lines doesn't make its card stand out.
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
-                    StatTile(days(ui.monthDone), ui.monthDoneLabel, hc, Modifier.weight(1f))
-                    StatTile(days(ui.bestStreak), stringResource(R.string.best_streak), hc, Modifier.weight(1f))
+                    if (ui.week != null) {
+                        StatTile(stringResource(R.string.week_ratio, ui.week.kept, ui.week.goal), stringResource(R.string.this_week_lower), hc, Modifier.weight(1f))
+                    } else {
+                        StatTile(days(ui.monthDone), ui.monthDoneLabel, hc, Modifier.weight(1f))
+                    }
+                    StatTile(if (ui.weekly) pluralStringResource(R.plurals.week_count, ui.bestStreak, ui.bestStreak) else days(ui.bestStreak), stringResource(R.string.best_streak), hc, Modifier.weight(1f))
                     StatTile("${ui.noteCount}", pluralStringResource(R.plurals.notes_count_label, ui.noteCount), hc, Modifier.weight(1f))
                 }
             }
@@ -279,7 +304,7 @@ private fun MonthCalendar(ui: HabitDetailUi, hc: HabitColors, onPrevious: () -> 
                     for (i in 0 until 7) {
                         val day = week.getOrNull(i)
                         // Any scheduled day up to today can be edited; future and unscheduled days can't.
-                        val editable = day != null && day.mark.kind != MarkKind.FUTURE && day.mark.kind != MarkKind.NOT_SCHEDULED
+                        val editable = day != null && day.mark.editable(day.isFuture)
                         Box(
                             Modifier
                                 .weight(1f)
@@ -306,8 +331,11 @@ private fun CalendarDay(day: CalendarDayUi, hc: HabitColors, editable: Boolean, 
         MarkKind.SKIP -> colors.outlineVariant to colors.onSurfaceVariant
         MarkKind.OPEN_TODAY -> colors.surfaceContainerLowest to colors.onSurface
         MarkKind.FUTURE -> colors.surfaceContainerLowest to colors.onSurfaceVariant
-        MarkKind.NOT_SCHEDULED -> colors.surfaceContainerLowest to colors.outline
+        MarkKind.NOT_SCHEDULED, MarkKind.BEFORE_START -> colors.surfaceContainerLowest to colors.outline
+        MarkKind.PAUSED -> colors.surfaceContainerLowest to colors.onSurfaceVariant
+        MarkKind.FREE -> colors.surfaceContainerLowest to if (day.isFuture) colors.onSurfaceVariant else colors.onSurface
     }
+    val outline = colors.outline
     val description = when (day.mark.kind) {
         MarkKind.DONE -> stringResource(R.string.mark_done_lower)
         MarkKind.PARTIAL -> stringResource(R.string.mark_partial_plain)
@@ -315,6 +343,9 @@ private fun CalendarDay(day: CalendarDayUi, hc: HabitColors, editable: Boolean, 
         MarkKind.OPEN_TODAY -> stringResource(R.string.mark_open_lower)
         MarkKind.FUTURE -> stringResource(R.string.mark_future_lower)
         MarkKind.NOT_SCHEDULED -> stringResource(R.string.mark_not_scheduled_lower)
+        MarkKind.FREE -> stringResource(if (day.isFuture) R.string.mark_future_lower else R.string.mark_free_lower)
+        MarkKind.PAUSED -> stringResource(R.string.mark_paused_lower)
+        MarkKind.BEFORE_START -> stringResource(R.string.mark_before_start_lower)
     }
     val fullDescription = stringResource(R.string.date_description, day.date.format(datePattern("EEEE d MMMM")), description)
     val editLabel = stringResource(R.string.edit_this_day)
@@ -323,6 +354,18 @@ private fun CalendarDay(day: CalendarDayUi, hc: HabitColors, editable: Boolean, 
             .size(CalendarDaySize)
             .clip(CircleShape)
             .background(bg)
+            .drawBehind {
+                when (day.mark.kind) {
+                    MarkKind.PAUSED -> {
+                        val w = BorderThin.toPx()
+                        // Inside today's ring when the pause starts today.
+                        drawCircle(outline, size.minDimension / 2 - w * 3, style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(w * 3, w * 2.5f))))
+                    }
+                    // A free day of an any-days habit: a small dot under the number.
+                    MarkKind.FREE -> if (!day.isFuture) drawCircle(outline, Space2.toPx(), Offset(size.width / 2, size.height - Space4.toPx()))
+                    else -> Unit
+                }
+            }
             .then(if (day.isToday) Modifier.border(BorderThick, colors.primary, CircleShape) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = fullDescription

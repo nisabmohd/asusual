@@ -1,5 +1,14 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.ui.components.AsusualButton
+import app.sprout.habits.ui.components.ButtonRole
+import app.sprout.habits.ui.components.ChoiceLinkRow
+import app.sprout.habits.ui.components.SheetActionGap
+import app.sprout.habits.ui.components.SheetSidePadding
+import app.sprout.habits.ui.components.sheetBottomPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import android.app.Activity
 import android.content.Intent
 import android.media.AudioAttributes
@@ -18,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.IntentCompat
 import app.sprout.habits.R
@@ -26,8 +34,6 @@ import app.sprout.habits.data.AlarmSound
 import app.sprout.habits.notify.AlarmSounds
 import app.sprout.habits.ui.components.ChoiceRow
 import app.sprout.habits.ui.components.ChoiceSheet
-import app.sprout.habits.ui.components.ExtraActionCard
-import app.sprout.habits.ui.components.tick
 
 /** How long tapping a sound plays it. */
 private const val PREVIEW_MS = 4_000L
@@ -36,12 +42,11 @@ private const val PREVIEW_MS = 4_000L
  * Alarm sound (alarm-11-sound-sheet.png): Asusual, Asusual · Soft, the phone's alarm sound, and a sound
  * picked from the phone once there is one; then Choose from phone (Android's sound picker).
  * Tapping a row picks it and plays it for a few seconds on the alarm stream ("Playing"); closing
- * the sheet stops it. No Done button, like the other choice sheets.
+ * the sheet stops it.
  */
 @Composable
 fun AlarmSoundSheet(current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
     val preview = remember { SoundPreview() }
     DisposableEffect(Unit) { onDispose { preview.stop() } }
     var playing by remember { mutableStateOf<String?>(null) }
@@ -50,7 +55,6 @@ fun AlarmSoundSheet(current: String, onPick: (String) -> Unit, onDismiss: () -> 
     var picked by remember { mutableStateOf(current.takeIf { AlarmSounds.isPicked(it) }) }
 
     fun choose(sound: String) {
-        haptics.tick()
         onPick(sound)
         playing = sound
         preview.play(context, AlarmSounds.uri(context, sound))
@@ -80,18 +84,14 @@ fun AlarmSoundSheet(current: String, onPick: (String) -> Unit, onDismiss: () -> 
     ChoiceSheet(
         title = stringResource(R.string.alarm_sound),
         onDismiss = onDismiss,
+        subtitle = stringResource(R.string.alarm_sound_hint),
         footer = {
-            ExtraActionCard(R.drawable.ic_music_note, stringResource(R.string.alarm_sound_choose), stringResource(R.string.alarm_sound_choose_desc)) {
-                preview.stop()
-                playing = null
-                chooser.launch(
-                    Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, picked?.let(Uri::parse)),
-                )
-            }
+            AsusualButton(
+                stringResource(R.string.action_done),
+                ButtonRole.Primary,
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = SheetSidePadding).padding(top = SheetActionGap).sheetBottomPadding(),
+            )
         },
     ) {
         Row(AlarmSound.ASUSUAL, stringResource(R.string.alarm_sound_asusual), stringResource(R.string.alarm_sound_asusual_desc))
@@ -100,6 +100,17 @@ fun AlarmSoundSheet(current: String, onPick: (String) -> Unit, onDismiss: () -> 
         picked?.let { uri ->
             val name = remember(uri) { AlarmSounds.title(context, Uri.parse(uri)) } ?: stringResource(R.string.alarm_sound_choose)
             Row(uri, name, stringResource(R.string.alarm_sound_picked_desc))
+        }
+        ChoiceLinkRow(stringResource(R.string.alarm_sound_choose), stringResource(R.string.alarm_sound_choose_desc), icon = R.drawable.ic_open_external) {
+            preview.stop()
+            playing = null
+            chooser.launch(
+                Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                    .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                    .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                    .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+                    .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, picked?.let(Uri::parse)),
+            )
         }
     }
 }

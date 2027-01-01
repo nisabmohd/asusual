@@ -20,7 +20,7 @@ import app.sprout.habits.ui.theme.AsusualType
  * The grouping rules, the same on every screen (the Journal's day groups are the model):
  * - A group is a list of white rows 2 dp apart, 24 dp corners on the outside of the group and
  *   6 dp between rows. Never a divider line.
- * - A group may have a section header: the title (16 sp SemiBold, text colour) and an optional
+ * - A group may have a section header: the title (14 sp Medium, text colour) and an optional
  *   meta (14 sp muted) or control on the right, 4 dp in from the cards' edge.
  * - 20 dp above a header (none for the first one under the screen header), 8 dp below it.
  */
@@ -59,7 +59,7 @@ fun SectionHeader(
 ) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().padding(horizontal = SectionHeaderInset), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = AsusualType.cardTitle, color = colors.onSurface, modifier = Modifier.weight(1f).padding(end = TrailingGap))
+        Text(title, style = AsusualType.label, color = colors.onSurface, modifier = Modifier.weight(1f).padding(end = TrailingGap))
         when {
             trailing != null -> trailing()
             meta != null -> Text(meta, style = AsusualType.supporting, color = colors.onSurfaceVariant)

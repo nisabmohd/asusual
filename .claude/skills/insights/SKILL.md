@@ -12,9 +12,11 @@ description: The Insights tab (summary card, Patterns, weekly rhythm bars, habit
 - `WeeklyRhythm`: one pill bar per `DayColumnUi` with no track; the full height is the largest column total. Done from the bottom, a 4 dp gap, partial on top (at least 16 dp). `ChartTooltip` is a `Popup` above the tapped bar that closes itself after 2.5 s.
 - `HabitBreakdown`: one group of rows (28 dp outer, 4 dp inner corners), tile on the left, Today's partial ring on the right. `SortToggle` (Score | Streak) sets `InsightsViewModel.breakdownByStreak`, which lives in the ViewModel so it survives scrolling and tab switches; sorted by streak, the ring shows the streak ("5d"). The streak is counted inside the range only (`currentStreak(last, from = first)`), so it never runs past the range. The summary line never shows the streak.
 
-**Verify:** `python3 tools/verify/smoke.py insights`.
+**Nothing yet:** `hasAnything` is false until a habit that isn't archived has an entry; the screen then shows `EmptyState`.
 
-**Filters (shared with Journal):** no line under the title. `FilterChipRow` (scrolls sideways) holds the single-select `RangeChip`s (Insights: This week, 7 days, 30 days; Journal: All, 7 days, 30 days), a `CustomRangeChip` in the default's place while a range from the date sheet is on, and `HabitFilterChip` last. `HeaderIconButton(active)` tints the button and adds a plain 8 dp dot. The Journal opens on All and each tab keeps its own range. Up to 14 days the chart has a bar per weekday (8–14 days add both weeks together), longer one bar per week ("Habits per week", labelled with the day the week starts).
+**Verify:** `python3 tools/verify/smoke.py insights`. Component tests: `InsightsScreenTest`.
+
+**Filters (shared with Journal):** no line under the title. `FilterChipRow` (scrolls sideways) holds `DefaultRangeChip` (Insights only: This week), a `CustomRangeChip` in the default's place while a range from the date sheet is on, and `HabitFilterChip` last. `HeaderIconButton(active)` tints the button and adds a plain 8 dp dot. The Journal opens on All and each tab keeps its own range. Up to 14 days the chart has a bar per weekday (8–14 days add both weeks together), longer one bar per week ("Habits per week", labelled with the day the week starts).
 
 **Score:** `domain/Scoring.kt` `dayCredit`: a logged Skip is left out, a past scheduled day with no entry counts as 0 (it still shows as a Skip mark). Otherwise one Done in an otherwise empty week reads 100%.
 

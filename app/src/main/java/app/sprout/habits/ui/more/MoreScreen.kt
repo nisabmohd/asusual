@@ -1,5 +1,27 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.data.Feature
+import app.sprout.habits.ui.components.stepTick
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.BoxWithConstraints
+import app.sprout.habits.ui.components.Segments
+import app.sprout.habits.ui.components.AppLogo
+import app.sprout.habits.ui.theme.RowLogoSize
+import app.sprout.habits.ui.theme.FieldShape
+import app.sprout.habits.ui.theme.AccentRingSize
+import app.sprout.habits.ui.theme.AccentRingStroke
+import app.sprout.habits.ui.theme.AccentSwatchSize
+import app.sprout.habits.ui.theme.NavLabelMinSize
+import app.sprout.habits.ui.theme.AutoSizeStep
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import app.sprout.habits.ui.theme.IconSizeSmall
 import app.sprout.habits.ui.theme.RowPadding
 import app.sprout.habits.ui.theme.Space12
@@ -11,11 +33,8 @@ import app.sprout.habits.ui.theme.ListEndPadding
 import app.sprout.habits.ui.theme.ScreenPadding
 import app.sprout.habits.ui.theme.TabHeaderPadding
 import app.sprout.habits.ui.components.PendingUndoHost
-import app.sprout.habits.ui.LocalUndoableActions
-import app.sprout.habits.ui.components.PromptSheet
 import androidx.compose.ui.graphics.Color
 import app.sprout.habits.ui.alarm.rememberAlarmSetup
-import app.sprout.habits.ui.components.SectionGapAbove
 import app.sprout.habits.ui.components.tick
 import androidx.compose.ui.platform.LocalHapticFeedback
 import app.sprout.habits.ui.theme.AsusualType
@@ -26,8 +45,6 @@ import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.os.Build
 import app.sprout.habits.AppLanguage
-import app.sprout.habits.ui.components.ChoiceRow
-import app.sprout.habits.ui.components.ChoiceSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,9 +58,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -60,36 +74,24 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.dp
 import app.sprout.habits.BuildConfig
 import androidx.compose.runtime.setValue
 import app.sprout.habits.R
 import app.sprout.habits.data.backup.DriveBackup
 import app.sprout.habits.ui.components.TabHeader
-import app.sprout.habits.ui.components.CappedFontScale
 import app.sprout.habits.data.Settings
 import app.sprout.habits.data.SettingsRepository
-import app.sprout.habits.ui.components.ColorSwatchRow
-import app.sprout.habits.ui.components.Swatch
 import app.sprout.habits.ui.theme.ThemeMode
-import app.sprout.habits.ui.theme.DEFAULT_ACCENT_HUE
+import app.sprout.habits.ui.theme.RUST_HUE
 import app.sprout.habits.ui.theme.LOGO_HUE
 import app.sprout.habits.ui.theme.seedColorScheme
-import app.sprout.habits.ui.today.TodayViewModel
-import java.time.DayOfWeek
-import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-/**
- * Accent choices when dynamic color is off: Rose, Teal, Blue, Purple, Plum, Rust (the default) and
- * the logo green, last (design 2026-11-09; it took Amber's place, the second brown).
- */
-private val ACCENT_HUES = listOf(345f, 192f, 215f, 275f, 330f, DEFAULT_ACCENT_HUE, LOGO_HUE)
-private val ACCENT_NAMES = mapOf(
-    345f to R.string.color_rose, 192f to R.string.color_teal, 215f to R.string.color_blue, 275f to R.string.color_purple,
-    330f to R.string.color_pink, DEFAULT_ACCENT_HUE to R.string.color_rust, LOGO_HUE to R.string.color_green,
+/** Accent choices when dynamic color is off (design 2026-12-24): Green, the logo's and the default, first. */
+private val ACCENTS = listOf(
+    LOGO_HUE to R.string.color_green, 192f to R.string.color_teal, 215f to R.string.color_blue,
+    275f to R.string.color_purple, 345f to R.string.color_rose, RUST_HUE to R.string.color_rust,
 )
 
 private val TEXT_SCALES = listOf(0.85f to R.string.text_small, 1f to R.string.text_default, 1.15f to R.string.text_large, 1.3f to R.string.text_largest)
@@ -101,17 +103,17 @@ fun MoreScreen(
     repository: SettingsRepository,
     drive: DriveBackup,
     onOpenBackup: () -> Unit,
+    onOpenHabitOptions: () -> Unit,
     onOpenAlarms: () -> Unit,
+    onOpenJournal: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenHowTo: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     PendingUndoHost(snackbar)
-    val actions = LocalUndoableActions.current
-    var clearingSuggestions by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val theme = settings.theme
-    var pickingWeekStart by remember { mutableStateOf(false) }
     var pickingLanguage by remember { mutableStateOf(false) }
     var pickingFont by remember { mutableStateOf(false) }
     fun save(block: suspend SettingsRepository.() -> Unit) { scope.launch { repository.block() } }
@@ -139,9 +141,7 @@ fun MoreScreen(
                     else -> R.drawable.ic_cloud
                 }
                 SettingsCard {
-                    SettingsRow(stringResource(R.string.backups), backupsRowLine(settings, drive.enabled, backingUp), icon = icon, onClick = onOpenBackup) {
-                        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.padding(start = Space4).size(IconSizeSmall))
-                    }
+                    SettingsRow(stringResource(R.string.backups), backupsRowLine(settings, drive.enabled, backingUp), icon = icon, onClick = onOpenBackup) { Chevron() }
                 }
             }
 
@@ -151,26 +151,15 @@ fun MoreScreen(
                 SettingsGroup(
                     {
                         Column(Modifier.padding(Space16), verticalArrangement = Arrangement.spacedBy(Space12)) {
-                            Text(stringResource(R.string.theme), style = AsusualType.cardTitle)
-                            // Each segment is a fixed share of the row, so labels stop scaling at 1.3x.
-                            CappedFontScale {
-                            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                                val haptics = LocalHapticFeedback.current
-                                val modes = listOf(ThemeMode.SYSTEM to stringResource(R.string.theme_system), ThemeMode.LIGHT to stringResource(R.string.theme_light), ThemeMode.DARK to stringResource(R.string.theme_dark))
-                                modes.forEachIndexed { i, (mode, label) ->
-                                    SegmentedButton(
-                                        selected = theme.mode == mode,
-                                        onClick = { if (theme.mode != mode) haptics.tick(); save { setThemeMode(mode) } },
-                                        shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                                        icon = {},
-                                        colors = SegmentedButtonDefaults.colors(
-                                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        ),
-                                    ) { Text(label, style = AsusualType.label) }
-                                }
-                            }
-                            }
+                            Text(stringResource(R.string.theme), style = AsusualType.settingName)
+                            Segments(
+                                listOf(
+                                    ThemeMode.SYSTEM to stringResource(R.string.theme_system),
+                                    ThemeMode.LIGHT to stringResource(R.string.theme_light),
+                                    ThemeMode.DARK to stringResource(R.string.theme_dark),
+                                ),
+                                theme.mode,
+                            ) { mode -> save { setThemeMode(mode) } }
                         }
                     },
                     if (dynamicSupported) {
@@ -191,80 +180,59 @@ fun MoreScreen(
 
             item(key = "general") {
                 SectionLabel(stringResource(R.string.general))
+                // Every row opens a page or a sheet, so each has an icon (docs/DESIGN-RULES.md 27).
+                val setup = rememberAlarmSetup()
+                val alarms = Feature.ALARMS in settings.features
                 SettingsGroup(
+                    { SettingsRow(stringResource(R.string.habit_options), stringResource(R.string.habit_options_line), icon = R.drawable.ic_nav_habits, onClick = onOpenHabitOptions) { Chevron() } },
                     {
-                        SettingsRow(stringResource(R.string.language), onClick = { pickingLanguage = true }) {
-                            val tag = AppLanguage.current(context)
-                            TrailingValue(AppLanguage.LANGUAGES.firstOrNull { it.tag == tag }?.nativeName ?: stringResource(R.string.language_system))
-                            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.padding(start = Space4).size(IconSizeSmall))
-                        }
-                    },
-                    {
-                        SettingsRow(stringResource(R.string.week_starts_on), onClick = { pickingWeekStart = true }) {
-                            TrailingValue(settings.weekStart.getDisplayName(TextStyle.FULL, Locale.getDefault()))
-                        }
-                    },
-                    {
-                        // Reminders & alarms (more-reminders-alarms-row.png): what's wrong, in plain
-                        // words and the error colour; everything about reminders is on its screen.
-                        val alarms = rememberAlarmSetup()
+                        // The default reminder, or what's wrong in plain words and the error colour.
                         SettingsRow(
                             stringResource(R.string.reminders_alarms),
-                            remindersLine(alarms),
+                            remindersLine(setup, alarms, settings.defaultReminderMinutes),
+                            icon = R.drawable.ic_bell_filled,
                             onClick = onOpenAlarms,
-                            subtitleColor = if (alarms.allSet) Color.Unspecified else MaterialTheme.colorScheme.error,
+                            subtitleColor = if (reminderProblem(setup, alarms) == null) Color.Unspecified else MaterialTheme.colorScheme.error,
+                        ) { Chevron() }
+                    },
+                    { SettingsRow(stringResource(R.string.journal_title), stringResource(R.string.journal_settings_line), icon = R.drawable.ic_nav_journal, onClick = onOpenJournal) { Chevron() } },
+                    {
+                        val tag = AppLanguage.current(context)
+                        SettingsRow(
+                            stringResource(R.string.language),
+                            AppLanguage.LANGUAGES.firstOrNull { it.tag == tag }?.nativeName ?: stringResource(R.string.language_system),
+                            icon = R.drawable.ic_global,
+                            onClick = { pickingLanguage = true },
                         ) { Chevron() }
                     },
                 )
             }
 
-            item(key = "journal") {
-                SectionLabel(stringResource(R.string.journal_title))
+            item(key = "help") {
+                SectionLabel(stringResource(R.string.help))
+                val update = settings.availableUpdate?.takeIf { isNewerVersion(it, BuildConfig.VERSION_NAME) }
                 SettingsGroup(
                     {
-                        SwitchRow(stringResource(R.string.writing_suggestions), stringResource(R.string.writing_suggestions_desc), settings.writingSuggestions) { on ->
-                            save { setWritingSuggestions(on) }
+                        SettingsRow(stringResource(R.string.how_to_use_asusual), stringResource(R.string.how_to_line), icon = R.drawable.ic_question, onClick = onOpenHowTo) {
+                            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
                         }
                     },
                     {
                         SettingsRow(
-                            stringResource(R.string.clear_suggestion_history),
-                            stringResource(R.string.clear_suggestion_history_desc),
-                            onClick = { clearingSuggestions = true },
-                        )
-                    },
-                )
-            }
-
-            item(key = "about") {
-                Box(Modifier.padding(top = SectionGapAbove - CardGap)) {
-                    SettingsCard {
-                        val update = settings.availableUpdate?.takeIf { isNewerVersion(it, BuildConfig.VERSION_NAME) }
-                        SettingsRow(
                             stringResource(R.string.about_asusual),
                             stringResource(R.string.version_open_source, BuildConfig.VERSION_NAME),
-                            icon = R.drawable.ic_asusual,
+                            leading = { AppLogo(RowLogoSize, CircleShape) },
                             onClick = onOpenAbout,
                             badge = if (update != null) { { UpdateBadge() } } else null,
                         ) {
                             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
                         }
-                    }
-                }
+                    },
+                )
             }
         }
         }
         UndoSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-    }
-
-    if (clearingSuggestions) {
-        PromptSheet(
-            title = stringResource(R.string.clear_suggestions_title),
-            text = stringResource(R.string.clear_suggestions_text),
-            action = stringResource(R.string.action_clear),
-            onAction = { clearingSuggestions = false; actions.clearSuggestionHistory() },
-            onDismiss = { clearingSuggestions = false },
-        )
     }
 
     if (pickingLanguage) {
@@ -285,48 +253,75 @@ fun MoreScreen(
             onDismiss = { pickingFont = false },
         )
     }
+}
 
-    if (pickingWeekStart) {
-        ChoiceSheet(title = stringResource(R.string.week_starts_on), onDismiss = { pickingWeekStart = false }) {
-            listOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY, DayOfWeek.SATURDAY).forEach { day ->
-                ChoiceRow(day.getDisplayName(TextStyle.FULL, Locale.getDefault()), null, settings.weekStart == day) {
-                    save { setWeekStart(day) }
-                    pickingWeekStart = false
+/** Six swatches with their names under them; the picked one has a check and a ring. */
+@Composable
+private fun AccentPicker(selectedHue: Float, onSelect: (Float) -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val colors = MaterialTheme.colorScheme
+    val ring = AccentRingSize - AccentSwatchSize
+    Column(Modifier.padding(vertical = Space12), verticalArrangement = Arrangement.spacedBy(Space8)) {
+        Text(stringResource(R.string.accent), style = AsusualType.settingName, modifier = Modifier.padding(horizontal = Space16))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // The first swatch starts and the last one ends at the card's padding, like the rows around
+            // them. On a narrow phone they shrink, so the ring always has room and stays round.
+            val width = maxWidth - Space16 * 2
+            val gaps = ACCENTS.size - 1
+            val size = minOf(AccentSwatchSize, (width - ring * gaps) / ACCENTS.size)
+            val cell = minOf((width - size) / gaps, size + Space16 * 2)
+            Row(Modifier.padding(start = Space16 - (cell - size) / 2).selectableGroup()) {
+                ACCENTS.forEach { (hue, name) ->
+                    val scheme = seedColorScheme(hue, false)
+                    val on = hue == selectedHue
+                    Column(
+                        Modifier.width(cell).clip(FieldShape).selectable(on, role = Role.RadioButton) { if (!on) haptics.tick(); onSelect(hue) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Space4),
+                    ) {
+                        Box(
+                            Modifier.size(size + ring).then(if (on) Modifier.border(AccentRingStroke, scheme.primary, CircleShape) else Modifier),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(Modifier.size(size).background(scheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+                                if (on) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(IconSizeSmall))
+                            }
+                        }
+                        // Six names in one row: they shrink before they are cut off.
+                        val style = if (on) AsusualType.captionStrong else AsusualType.caption
+                        BasicText(
+                            stringResource(name),
+                            style = style.copy(color = if (on) colors.onSurface else colors.onSurfaceVariant),
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = NavLabelMinSize, maxFontSize = style.fontSize, stepSize = AutoSizeStep),
+                        )
+                    }
                 }
             }
         }
-    }
-
-}
-
-@Composable
-private fun AccentPicker(selectedHue: Float, onSelect: (Float) -> Unit) {
-    Column(Modifier.padding(horizontal = Space8, vertical = Space8), verticalArrangement = Arrangement.spacedBy(Space4)) {
-        Text(stringResource(R.string.accent), style = AsusualType.cardTitle, modifier = Modifier.padding(start = Space8))
-        ColorSwatchRow(
-            swatches = ACCENT_HUES.map { hue ->
-                val scheme = seedColorScheme(hue, false)
-                Swatch(scheme.primary, scheme.onPrimary, stringResource(ACCENT_NAMES.getValue(hue)))
-            },
-            selected = ACCENT_HUES.indexOf(selectedHue),
-            onSelect = { i -> onSelect(ACCENT_HUES[i]) },
-        )
     }
 }
 
 @Composable
 private fun TextSizeRow(scale: Float, onChange: (Float) -> Unit) {
+    val haptics = LocalHapticFeedback.current
     // Unknown saved value → show "Default"; index 0 (Small) is a real choice.
     val index = TEXT_SCALES.indexOfFirst { it.first == scale }.takeIf { it >= 0 } ?: 1
     val label = stringResource(TEXT_SCALES[index].second)
     Column(Modifier.padding(RowPadding)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.text_size), style = AsusualType.cardTitle, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.text_size), style = AsusualType.settingName, modifier = Modifier.weight(1f))
             Text(label, style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Slider(
             value = index.toFloat(),
-            onValueChange = { onChange(TEXT_SCALES[it.roundToInt()].first) },
+            onValueChange = {
+                val next = it.roundToInt()
+                if (next != index) {
+                    haptics.stepTick()
+                    onChange(TEXT_SCALES[next].first)
+                }
+            },
             valueRange = 0f..(TEXT_SCALES.size - 1).toFloat(),
             steps = TEXT_SCALES.size - 2,
             modifier = Modifier.semantics { stateDescription = label },

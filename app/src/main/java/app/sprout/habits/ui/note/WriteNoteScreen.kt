@@ -1,5 +1,8 @@
 package app.sprout.habits.ui.note
 
+import app.sprout.habits.ui.components.tick
+import app.sprout.habits.ui.components.confirm
+import androidx.compose.ui.platform.LocalHapticFeedback
 import app.sprout.habits.ui.components.ActionRowHeight
 import app.sprout.habits.ui.theme.CardPadding
 import app.sprout.habits.ui.theme.HabitCardCorner
@@ -30,7 +33,7 @@ import app.sprout.habits.domain.SUGGESTIONS_MAX_LENGTH
 import app.sprout.habits.domain.TextEdit
 import app.sprout.habits.domain.insertEnding
 import app.sprout.habits.domain.insertPhrase
-import app.sprout.habits.domain.isScheduled
+import app.sprout.habits.domain.emptyIsSkip
 import app.sprout.habits.domain.replaceSentence
 import app.sprout.habits.domain.typedSentence
 import androidx.compose.foundation.rememberScrollState
@@ -96,7 +99,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -129,6 +131,7 @@ fun WriteNoteScreen(viewModel: WriteNoteViewModel, weekStart: DayOfWeek, writing
     LaunchedEffect(viewModel) { viewModel.done.collect { onClose() } }
     if (!form.loaded) return
 
+    val haptics = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
     var pickingHabit by remember { mutableStateOf(false) }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
@@ -139,7 +142,7 @@ fun WriteNoteScreen(viewModel: WriteNoteViewModel, weekStart: DayOfWeek, writing
     // What the day's log says, for the placeholder and the Quick start chips. A past scheduled
     // day with nothing logged counts as Skip.
     val status: EntryStatus? = entry?.status ?: habit?.takeIf {
-        form.date.isBefore(LocalDate.now()) && isScheduled(it.daysMask, form.date)
+        form.date.isBefore(LocalDate.now()) && it.emptyIsSkip(form.date)
     }?.let { EntryStatus.SKIP }
 
     // The field keeps its own text and cursor and tells the view model; it takes the view model's
@@ -184,7 +187,7 @@ fun WriteNoteScreen(viewModel: WriteNoteViewModel, weekStart: DayOfWeek, writing
                 HeaderIconButton(R.drawable.ic_delete, stringResource(R.string.action_delete), danger = true) { confirmDelete = true }
                 Spacer(Modifier.width(ItemGap))
             }
-            HeaderIconButton(R.drawable.ic_check, stringResource(R.string.action_save), primary = true, enabled = form.canSave, onClick = viewModel::save)
+            HeaderIconButton(R.drawable.ic_check, stringResource(R.string.action_save), primary = true, enabled = form.canSave) { haptics.confirm(); viewModel.save() }
         }
 
         val noteCard: @Composable (Modifier, Modifier) -> Unit = { cardModifier, fieldModifier ->
@@ -290,6 +293,7 @@ private fun HabitPickerSheet(
     onDismiss: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
     // Fully open right away so every habit is visible; the list scrolls if there are many.
     AsusualSheet(onDismissRequest = onDismiss) {
         SheetHeader(stringResource(R.string.choose_habit))
@@ -303,7 +307,7 @@ private fun HabitPickerSheet(
                         .heightIn(min = ActionRowHeight)
                         .clip(RoundedCornerShape(Space16))
                         .background(if (selected) c.soft else colors.surfaceContainerLowest)
-                        .selectable(selected, role = Role.RadioButton) { onPick(h.id) }
+                        .selectable(selected, role = Role.RadioButton) { if (!selected) haptics.tick(); onPick(h.id) }
                         .padding(horizontal = Space12),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -346,7 +350,7 @@ private fun HabitRow(habit: Habit, entry: Entry?, date: LocalDate, onPickHabit: 
             .clip(RoundedCornerShape(HabitCardCorner))
             .background(hc.soft)
             .clickable(onClickLabel = stringResource(R.string.choose_habit), onClick = onPickHabit)
-            .padding(start = Space12, end = Space4),
+            .padding(start = Space16, end = Space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HabitTile(HabitIcon.fromKey(habit.icon).drawable, hc.mid, hc.ink)

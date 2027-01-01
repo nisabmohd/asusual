@@ -1,5 +1,10 @@
 package app.sprout.habits.ui.components
 
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import app.sprout.habits.ui.theme.ItemGap
 import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space8
@@ -15,14 +20,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,11 +117,21 @@ fun TimePickerSheet(
 
     AsusualSheet(onDismissRequest = onDismiss) {
         SheetHeader(title, line)
+        // Sideways there isn't room for everything: the wheel keeps its height and scrolls with the
+        // rows under it, starting on the picked time, and the button stays on screen.
+        val scroll = rememberScrollState()
+        val wheelHeight = with(LocalDensity.current) { (WheelRow * VISIBLE_ROWS).roundToPx() }
+        LaunchedEffect(scroll, wheelHeight) {
+            val room = snapshotFlow { scroll.viewportSize }.first { it > 0 }
+            if (room < wheelHeight) scroll.scrollTo((wheelHeight - room) / 2)
+        }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(scroll)) {
         Column(Modifier.padding(horizontal = SheetSidePadding)) {
             // Drags in the wheel area belong to the wheels: the sheet must not move or close when a
-            // wheel runs past its first or last row, or when the drag starts between the columns.
+            // wheel runs past its first or last row, when the drag starts between the columns, or when
+            // flicks follow each other quickly (holdsSheet).
             Box(
-                Modifier.fillMaxWidth().padding(bottom = Space16)
+                Modifier.fillMaxWidth().holdsSheet().padding(bottom = Space16)
                     .nestedScroll(KeepInWheels)
                     .pointerInput(Unit) { detectVerticalDragGestures { change, _ -> change.consume() } },
                 contentAlignment = Alignment.Center,
@@ -139,6 +152,7 @@ fun TimePickerSheet(
         }
         // Rows under the wheel run edge to edge, like every ChoiceRow.
         below?.invoke()
+        }
         AsusualButton(
             applyLabel ?: stringResource(R.string.set_time),
             ButtonRole.Primary,

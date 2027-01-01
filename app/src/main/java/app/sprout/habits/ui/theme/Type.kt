@@ -14,25 +14,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import app.sprout.habits.R
 
-private val weights = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
-
 /**
- * One bundled variable font, instanced at each weight the app uses. [axis] maps a weight to the
- * value set on the font's wght axis, for a font that draws lighter than the others at the same weight.
+ * One bundled variable font at the app's two weights, Regular and Medium (calmer type, 2027-01-02).
+ * The designs are drawn in a browser, whose strokes are heavier than Android's, so each font's wght
+ * axis is set a step above its name to match them: the same values as in Unspent. Bold is only for
+ * Android's "Bold text" setting, which asks for heavier weights than the app's styles do.
  */
 @OptIn(ExperimentalTextApi::class)
-private fun variableFamily(@FontRes res: Int, axis: (Int) -> Int = { it }) = FontFamily(
-    weights.map { w ->
-        Font(res, weight = w, variationSettings = FontVariation.Settings(FontVariation.weight(axis(w.weight))))
+private fun variableFamily(@FontRes res: Int, regular: Int, medium: Int) = FontFamily(
+    listOf(FontWeight.Normal to regular, FontWeight.Medium to medium, FontWeight.Bold to 700).map { (weight, axis) ->
+        Font(res, weight = weight, variationSettings = FontVariation.Settings(FontVariation.weight(axis)))
     },
 )
 
-private val OutfitFamily = variableFamily(R.font.outfit)
-// Space Grotesk's strokes are about 17% thinner than Lexend's and Outfit's at the same weight, so
-// Regular is drawn at 470 and SemiBold at its heaviest, 700, to look as heavy as the other fonts.
-private val SpaceGroteskFamily = variableFamily(R.font.space_grotesk) { w -> if (w <= 400) w + 70 else minOf(w + 100, 700) }
-private val LexendFamily = variableFamily(R.font.lexend)
-private val AtkinsonFamily = variableFamily(R.font.atkinson_hyperlegible)
+private val OutfitFamily = variableFamily(R.font.outfit, 450, 550)
+// Space Grotesk's strokes are about 17% thinner than Lexend's at the same weight.
+private val SpaceGroteskFamily = variableFamily(R.font.space_grotesk, 490, 620)
+private val LexendFamily = variableFamily(R.font.lexend, 440, 540)
+private val AtkinsonFamily = variableFamily(R.font.atkinson_hyperlegible, 440, 680)
 
 fun BodyFont.family(): FontFamily = when (this) {
     BodyFont.SYSTEM -> FontFamily.Default
@@ -49,21 +48,24 @@ fun BodyFont.family(): FontFamily = when (this) {
  */
 fun asusualTypography(body: BodyFont, scale: Float): Typography {
     val bodyFamily = body.family()
-    fun style(family: FontFamily, size: Int, weight: FontWeight, lineHeight: Float = 1.3f) = TextStyle(
-        fontFamily = family,
+    fun style(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
+        fontFamily = bodyFamily,
         fontWeight = weight,
         fontSize = (size * scale).sp,
-        lineHeight = (size * lineHeight * scale).sp,
+        lineHeight = (line * scale).sp,
+        letterSpacing = (tracking * scale).sp,
     )
     // Every style follows the chosen font, titles included (user, 2026-10-19).
-    val display = style(bodyFamily, 40, FontWeight.SemiBold)
-    val screenTitle = style(bodyFamily, 28, FontWeight.SemiBold)
-    val title = style(bodyFamily, 22, FontWeight.SemiBold)
-    val label = style(bodyFamily, 14, FontWeight.SemiBold)
+    val display = style(40, 52, FontWeight.Medium)
+    val score = style(44, 52, FontWeight.Medium, tracking = -0.5f)
+    val screenTitle = style(28, 36, FontWeight.Medium)
+    val title = style(22, 28, FontWeight.Medium)
+    val label = style(14, 20, FontWeight.Medium)
     return Typography(
         // display
         displayLarge = display,
-        displayMedium = display,
+        // score
+        displayMedium = score,
         displaySmall = display,
         // screenTitle
         headlineLarge = screenTitle,
@@ -72,17 +74,17 @@ fun asusualTypography(body: BodyFont, scale: Float): Typography {
         headlineSmall = title,
         titleLarge = title,
         // cardTitle and body (body reads at 1.5)
-        titleMedium = style(bodyFamily, 16, FontWeight.SemiBold),
-        bodyLarge = style(bodyFamily, 16, FontWeight.Normal, lineHeight = 1.5f),
+        titleMedium = style(16, 22, FontWeight.Medium),
+        bodyLarge = style(16, 24, FontWeight.Normal),
         // supporting and label
-        bodyMedium = style(bodyFamily, 14, FontWeight.Normal),
+        bodyMedium = style(14, 20, FontWeight.Normal),
         titleSmall = label,
         labelLarge = label,
-        // caption (Regular) and its SemiBold form
-        bodySmall = style(bodyFamily, 12, FontWeight.Normal),
-        labelMedium = style(bodyFamily, 12, FontWeight.SemiBold),
+        // caption (Regular) and its Medium form
+        bodySmall = style(12, 16, FontWeight.Normal),
+        labelMedium = style(12, 16, FontWeight.Medium),
         // tiny
-        labelSmall = style(bodyFamily, 11, FontWeight.SemiBold),
+        labelSmall = style(11, 14, FontWeight.Medium),
     )
 }
 
@@ -94,34 +96,40 @@ fun asusualTypography(body: BodyFont, scale: Float): Typography {
 val AutoSizeStep = 0.5.sp
 
 object AsusualType {
-    /** 40 SemiBold: big input numbers, the Welcome headline. */
+    /** 40 Medium: big input numbers, the Welcome headline. */
     val display: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayLarge
 
-    /** 28 SemiBold: tab titles, the habit name in habit detail, hero numbers. */
+    /** 44 Medium: the score on Today and Insights, the one loud thing on a screen. */
+    val score: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayMedium
+
+    /** 28 Medium: tab titles, the habit name in habit detail. */
     val screenTitle: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.headlineMedium
 
-    /** 22 SemiBold: top-bar, sheet and dialog titles, stat values. */
+    /** 22 Medium: top-bar, sheet and dialog titles, stat values. */
     val title: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.titleLarge
 
-    /** 16 SemiBold: habit names, card titles, list row titles. */
+    /** 16 Medium: habit names, card titles, choices and actions in sheets, button labels. */
     val cardTitle: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.titleMedium
+
+    /** 16 Regular: the name of a setting, in More and its pages and in New habit's rows. */
+    val settingName: TextStyle @Composable @ReadOnlyComposable get() = cardTitle.copy(fontWeight = FontWeight.Normal)
 
     /** 16 Regular, 1.5 line height: note text, paragraphs, text fields. */
     val body: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.bodyLarge
 
-    /** 14 Regular: the line under a cardTitle, plain trailing text, descriptions. */
+    /** 14 Regular: the line under a name, dates and day summaries, plain trailing text, descriptions. */
     val supporting: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.bodyMedium
 
-    /** 14 SemiBold: buttons, chips, section labels, main trailing values, calendar day numbers. */
+    /** 14 Medium: section headers, small buttons, chips, main trailing values, calendar day numbers. */
     val label: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.labelLarge
 
     /** 12 Regular: helper text, legends, font descriptions. */
     val caption: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.bodySmall
 
-    /** 12 SemiBold: field labels, nav bar labels, small labels inside rings. */
+    /** 12 Medium: field labels, nav bar labels, small labels inside rings. */
     val captionStrong: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.labelMedium
 
-    /** 11 SemiBold: weekday names, heatmap month labels. */
+    /** 11 Medium: weekday names, heatmap month labels. */
     val tiny: TextStyle @Composable @ReadOnlyComposable get() = MaterialTheme.typography.labelSmall
 
     /**
@@ -135,11 +143,11 @@ object AsusualType {
     @Composable @ReadOnlyComposable
     private fun TextStyle.inBodyFont() = copy(fontFamily = body.fontFamily)
 
-    /** Exception: the time on the alarm ringing screen, 88 SemiBold in the body font (design 2026-11-08). */
+    /** Exception: the time on the alarm ringing screen, 88 Medium in the body font (design 2026-11-08). */
     val alarmTime: TextStyle
         @Composable @ReadOnlyComposable get() = displayNumber.let { it.copy(fontSize = it.fontSize * (88f / 40f), lineHeight = it.fontSize * (88f / 40f)) }
 
-    /** Exception: the value in Insights' Patterns cards ("Tuesday", "No sugar"), 18 SemiBold (design 2026-11-08). */
+    /** Exception: the value in Insights' Patterns cards ("Tuesday", "No sugar"), 18 Medium (design 2026-11-08). */
     val patternValue: TextStyle
         @Composable @ReadOnlyComposable get() = cardTitle.let { it.copy(fontSize = it.fontSize * (18f / 16f), lineHeight = it.fontSize * (18f / 16f) * 1.3f) }
 
@@ -167,3 +175,6 @@ object WidgetType {
     val caption = 12.sp
     val tiny = 11.sp
 }
+
+/** Every digit the same width, so a running clock or a counting number doesn't jitter. */
+fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")

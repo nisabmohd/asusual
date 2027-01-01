@@ -1,5 +1,12 @@
 package app.sprout.habits.ui.today
 
+import app.sprout.habits.ui.theme.Space4
+import app.sprout.habits.notify.clockText
+import app.sprout.habits.ui.theme.tabular
+import app.sprout.habits.ui.theme.IconSizeTiny
+import app.sprout.habits.ui.theme.IconLabelGap
+import app.sprout.habits.ui.components.confirm
+import app.sprout.habits.ui.components.tick
 import app.sprout.habits.ui.theme.BorderThick
 import app.sprout.habits.ui.theme.CheckCircleSize
 import app.sprout.habits.ui.theme.ChipHeight
@@ -67,15 +74,22 @@ fun HabitCard(
     onLongPress: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onStopTimer: () -> Unit = {},
 ) {
     val haptics = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
     val hc = habitColors(habit.hue)
     val skipped = habit.outcome == DayOutcome.SKIP
-    val fillFraction = when (habit.outcome) {
+    val elapsed = habit.timer?.let { rememberElapsed(it) }
+    val fillFraction = when {
+        elapsed != null -> timerProgress(elapsed, habit)
+        // A limit never fills the card up on the day: that would look like progress (design 2026-12-24).
+        habit.limitPercent != null && habit.outcome != DayOutcome.DONE -> 0f
+        else -> when (habit.outcome) {
         DayOutcome.DONE -> 1f
         DayOutcome.PARTIAL -> habit.progress
         else -> 0f
+        }
     }
     Box(
         modifier
@@ -100,7 +114,7 @@ fun HabitCard(
                 Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(fillFraction)
-                    .background(if (habit.outcome == DayOutcome.DONE) hc.mid else hc.soft),
+                    .background(if (habit.outcome == DayOutcome.DONE && elapsed == null) hc.done else hc.soft),
             )
         }
         Row(
@@ -113,21 +127,40 @@ fun HabitCard(
                 Text(
                     habit.name,
                     style = AsusualType.cardTitle,
-                    color = if (skipped) colors.onSurfaceVariant else colors.onSurface,
+                    color = colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    habit.subtitle,
-                    style = AsusualType.supporting,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IconLabelGap)) {
+                    if (habit.weekDone) {
+                        Box(Modifier.size(IconSizeTiny).background(hc.solid, CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = hc.on, modifier = Modifier.size(Space12))
+                        }
+                    }
+                    if (habit.fromHealth && elapsed == null) {
+                        Icon(painterResource(R.drawable.ic_sym_favorite), contentDescription = stringResource(R.string.health_from), tint = colors.onSurfaceVariant, modifier = Modifier.size(IconSizeTiny))
+                    }
+                    Text(
+                        if (elapsed != null) stringResource(R.string.timer_line, clockText(elapsed), habit.timerGoal) else habit.subtitle,
+                        style = if (elapsed != null) AsusualType.supporting.tabular() else AsusualType.supporting,
+                        // Over its limit, the line is an error until it is back under.
+                        color = when {
+                            (habit.limitPercent ?: 0) > 100 -> colors.error
+                            habit.outcome == DayOutcome.DONE && !habit.weekDone -> colors.onSurface
+                            else -> colors.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             Spacer(Modifier.width(TrailingGap))
-            TrailingControl(habit, hc) {
-                haptics.toggle(habit.outcome != DayOutcome.DONE)
+            if (elapsed != null) {
+                CircleButton(stringResource(R.string.timer_stop_for, habit.name), { haptics.confirm(); onStopTimer() }) {
+                    ProgressRing(timerProgress(elapsed, habit), habit.hue, "", icon = R.drawable.ic_stop)
+                }
+            } else TrailingControl(habit, hc) {
+                if (habit.limitPercent != null) haptics.tick() else haptics.toggle(habit.outcome != DayOutcome.DONE)
                 onToggle()
             }
         }
@@ -150,15 +183,26 @@ private fun IconTile(habit: HabitRowUi, hc: HabitColors) {
 private fun TrailingControl(habit: HabitRowUi, hc: HabitColors, onToggle: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val label = stringResource(if (habit.outcome == DayOutcome.DONE) R.string.mark_not_done else R.string.mark_done, habit.name)
+    // A limit's ring fills towards it; tapping it logs an amount.
+    if (habit.limitPercent != null && habit.outcome == DayOutcome.OPEN) {
+        CircleButton(stringResource(R.string.log_amount), onToggle) {
+            // The % only once it's over: under a limit there is nothing to work towards.
+            val percent = stringResource(R.string.percent, habit.limitPercent)
+            ProgressRing(habit.progress, habit.hue, if (habit.limitPercent > 100) percent else "", description = percent)
+        }
+        return
+    }
     when (habit.outcome) {
         DayOutcome.SKIP -> Box(
+            // The round buttons' 4 dp, so the chip ends where their circles do.
             Modifier
+                .padding(end = Space4)
                 .height(ChipHeight)
                 .background(colors.surfaceContainerLowest, CircleShape)
                 .padding(horizontal = Space12),
             contentAlignment = Alignment.Center,
         ) {
-            Text(stringResource(R.string.outcome_skipped), style = AsusualType.label, color = colors.onSurfaceVariant)
+            Text(stringResource(R.string.outcome_skipped), style = AsusualType.label, color = colors.onSurface)
         }
 
         DayOutcome.DONE -> CircleButton(label, onToggle) {
@@ -167,17 +211,22 @@ private fun TrailingControl(habit: HabitRowUi, hc: HabitColors, onToggle: () -> 
             }
         }
 
-        // A 44 dp ring (4 dp stroke, round cap) in the habit's solid colour on its mid tone, which
+        // A ring (4 dp stroke, round cap) in the habit's solid colour on its mid tone, which
         // stays visible on the card's soft fill, with the % inside. It toggles Done like the circles.
         DayOutcome.PARTIAL -> CircleButton(label, onToggle) {
             ProgressRing(habit.progress, habit.hue, stringResource(R.string.percent, (habit.progress * 100).roundToInt()))
         }
 
         DayOutcome.OPEN -> CircleButton(label, onToggle) {
-            Box(Modifier.size(CheckCircleSize).border(BorderThick, hc.solid, CircleShape))
+            Box(Modifier.size(CheckCircleSize).border(BorderThick, if (habit.weekDone) colors.outlineVariant else hc.solid, CircleShape), contentAlignment = Alignment.Center) {
+                if (habit.weekDone) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(IconSizeSmall))
+            }
         }
     }
 }
+
+private fun timerProgress(elapsed: Long, habit: HabitRowUi): Float =
+    if (habit.timerTarget > 0) (elapsed.toFloat() / habit.timerTarget).coerceIn(0f, 1f) else 0f
 
 /** 48 dp touch target around the visible circle. */
 @Composable

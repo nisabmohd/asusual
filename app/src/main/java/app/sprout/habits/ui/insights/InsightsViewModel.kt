@@ -17,10 +17,10 @@ import app.sprout.habits.data.HabitIcon
 import app.sprout.habits.data.SettingsRepository
 import app.sprout.habits.ui.components.HabitFilterOption
 import app.sprout.habits.domain.DayOutcome
-import app.sprout.habits.domain.dayCredit
+import app.sprout.habits.domain.scoredDays
+import app.sprout.habits.domain.bestStreak
 import app.sprout.habits.domain.currentStreak
 import app.sprout.habits.domain.history
-import app.sprout.habits.domain.outcomeOf
 import app.sprout.habits.domain.score
 import app.sprout.habits.domain.weekOf
 import java.time.DayOfWeek
@@ -67,6 +67,12 @@ data class HabitRateUi(
     val scheduledDays: Int,
     /** The habit's streak at the end of the range, counted inside the range only. */
     val streak: Int,
+    /** [streak] counts weeks (an any-days habit). */
+    val weekly: Boolean = false,
+    /** The longest streak ever, in days or weeks. */
+    val bestStreak: Int = 0,
+    /** The longest [streak] the range has room for. */
+    val streakMax: Int = scheduledDays,
 )
 
 @Immutable
@@ -97,6 +103,8 @@ data class InsightsUi(
     val byWeek: Boolean,
     val columns: List<DayColumnUi>,
     val rates: List<HabitRateUi>,
+    /** False until the first log of a habit that isn't archived: there is nothing to show yet. */
+    val hasAnything: Boolean = true,
 )
 
 /** A range from the date sheet; without one, Insights shows this week. */
@@ -176,32 +184,33 @@ class InsightsViewModel(
         // The habit that fell most against the range before this one, and by how many points.
         var dropped: Pair<Long, Int>? = null
         val rates = habits.map { habit ->
-            val history = habit.history(byHabit[habit.id].orEmpty())
+            val history = habit.history(byHabit[habit.id].orEmpty(), weekStart)
             val habitCredits = mutableListOf<Double?>()
             var habitDone = 0
             var habitPartial = 0
             var scheduled = 0
-            for (day in first..last) {
-                if (!history.isScheduled(day)) continue
-                val entry = history.entries[day]
+            // Any-days habits count on the days they were logged; a time that was missed belongs to
+            // the week, so it lowers the score but no weekday.
+            for (scored in history.scoredDays(first, last, todayDay)) {
+                val day = scored.day
                 val c = columnOf(day)
                 scheduled++
                 total[c]++
-                when (outcomeOf(entry, day, todayDay)) {
+                if (scored.tied) when (history.outcome(day, todayDay)) {
                     DayOutcome.DONE -> { done[c]++; habitDone++ }
                     DayOutcome.PARTIAL -> { partial[c]++; habitPartial++ }
                     else -> Unit
                 }
-                val credit = dayCredit(entry, habit.target, day, todayDay)
+                val credit = scored.credit
                 habitCredits += credit
-                credits[c] += credit
-                weekdayCredits[weekdayOf(day)] += credit
+                if (byWeek || scored.tied) credits[c] += credit
+                if (scored.tied) weekdayCredits[weekdayOf(day)] += credit
             }
             allCredits += habitCredits
             val current = score(habitCredits)
             val percent = (current * 100).roundToInt()
             // Only a habit that already existed before the range has something to compare with.
-            if (length > 0 && history.firstDay < first) {
+            if (length > 0 && history.firstDay < first && habitCredits.isNotEmpty()) {
                 val before = (1..8).map { k -> first - k * length }.filter { it + length - 1 >= history.firstDay }
                     .map { start -> history.score(start, start + length - 1, todayDay) }
                 val fall = (before.first() * 100).roundToInt() - percent
@@ -218,7 +227,11 @@ class InsightsViewModel(
                 // Days that count toward the score: a logged Skip is left out.
                 doneShare = habitCredits.count { it != null }.let { if (it == 0) 0f else habitDone.toFloat() / it },
                 scheduledDays = scheduled,
-                streak = history.currentStreak(last, from = first),
+                // Weeks count from before the range: inside "This week" there is only one to count.
+                streak = if (history.weekly) history.currentStreak(last) else history.currentStreak(last, from = first),
+                weekly = history.weekly,
+                bestStreak = history.bestStreak(todayDay),
+                streakMax = if (history.weekly) history.bestStreak(todayDay).coerceAtLeast(1) else scheduled,
             )
         }.sortedByDescending { it.percent }
 
@@ -246,8 +259,9 @@ class InsightsViewModel(
         }
 
         // With nothing down, the lowest habit, as long as there is more than one to pick from.
-        val focus = dropped?.let { (id, _) -> rates.firstOrNull { it.id == id } } ?: rates.takeIf { it.size > 1 }?.last()
+        val focus = dropped?.let { (id, _) -> rates.firstOrNull { it.id == id } } ?: rates.filter { it.scheduledDays > 0 }.takeIf { it.size > 1 }?.last()
         return InsightsUi(
+            hasAnything = allHabits.any { byHabit[it.id] != null },
             thisWeek = thisWeek,
             rangeLabel = if (thisWeek) strings(R.string.this_week) else chipRangeLabel(from, to, today),
             from = from,

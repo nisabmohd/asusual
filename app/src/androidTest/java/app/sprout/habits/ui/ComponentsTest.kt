@@ -28,9 +28,9 @@ class ComponentsTest {
         rule.onNodeWithTag(ComponentTags.HABIT_TILE).assertWidthIsEqualTo(44.dp).assertHeightIsEqualTo(44.dp)
     }
 
-    @Test fun progressRingIs44dpWithItsLabel() {
+    @Test fun progressRingIs40dpWithItsLabel() {
         rule.setContent { AsusualTheme { ProgressRing(0.75f, 215f, "75%") } }
-        rule.onNodeWithTag(ComponentTags.PROGRESS_RING).assertWidthIsEqualTo(44.dp).assertHeightIsEqualTo(44.dp)
+        rule.onNodeWithTag(ComponentTags.PROGRESS_RING).assertWidthIsEqualTo(40.dp).assertHeightIsEqualTo(40.dp)
         rule.onNodeWithText("75%", useUnmergedTree = true).assertIsDisplayed()
     }
 

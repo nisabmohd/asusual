@@ -1,5 +1,10 @@
 package app.sprout.habits.ui.today
 
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.runtime.SideEffect
+import app.sprout.habits.ui.components.EmptyState
+import app.sprout.habits.ui.components.SectionHeader
+import app.sprout.habits.ui.components.SectionGapAbove
 import app.sprout.habits.ui.theme.CardContentGap
 import app.sprout.habits.ui.theme.CardPadding
 import app.sprout.habits.ui.theme.CardShape
@@ -11,21 +16,13 @@ import app.sprout.habits.ui.theme.SnackbarLift
 import app.sprout.habits.ui.theme.SnackbarSideMargin
 import app.sprout.habits.ui.theme.Space12
 import app.sprout.habits.ui.theme.Space4
-import app.sprout.habits.ui.theme.Space48
 import app.sprout.habits.ui.theme.Space8
 import app.sprout.habits.ui.theme.CardGap
 import app.sprout.habits.ui.theme.FabListEndPadding
 import app.sprout.habits.ui.theme.ScreenPadding
 import app.sprout.habits.ui.theme.TabHeaderPadding
 import app.sprout.habits.ui.components.PendingUndoHost
-import app.sprout.habits.ui.components.InfoRow
-import app.sprout.habits.ui.components.TitleLineGap
-import app.sprout.habits.ui.components.PromptSheet
-import app.sprout.habits.ui.components.ButtonRole
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.TextButton
 import app.sprout.habits.ui.theme.AsusualType
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -43,14 +40,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,9 +86,8 @@ fun TodayScreen(
     onOpenHabit: (Long) -> Unit,
     /** Habit to preselect (0 = none) and the epoch day shown. */
     onAddNote: (epochDay: Long) -> Unit,
-    /** True while the sample habits a fresh install starts with are still there. */
-    hasSampleData: Boolean = false,
-    onRemoveSampleData: () -> Unit = {},
+    /** The first days' "Want more?" card; null once it was answered. */
+    featuresCard: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -123,17 +117,6 @@ fun TodayScreen(
     }
     DayLogHost(viewModel.logger, snackbar)
     PendingUndoHost(snackbar)
-    var confirmRemoveSample by remember { mutableStateOf(false) }
-    if (confirmRemoveSample) {
-        PromptSheet(
-            title = stringResource(R.string.sample_remove_title),
-            text = stringResource(R.string.sample_remove_text),
-            action = stringResource(R.string.action_remove),
-            onAction = { confirmRemoveSample = false; onRemoveSampleData() },
-            onDismiss = { confirmRemoveSample = false },
-            actionRole = ButtonRole.Destructive,
-        )
-    }
     Box(Modifier.fillMaxSize()) {
         TodayContent(
             state,
@@ -145,11 +128,8 @@ fun TodayScreen(
             onToggle = viewModel::toggleDone,
             onLongPress = viewModel::openLogSheet,
             onOpen = onOpenHabit,
-            sampleCard = if (hasSampleData) {
-                { SampleDataCard(onRemove = { confirmRemoveSample = true }) }
-            } else {
-                null
-            },
+            onStopTimer = viewModel::stopTimer,
+            featuresCard = featuresCard,
         )
         val addNote = stringResource(R.string.add_note)
         // Lift the button above the Undo snackbar while it shows, so the two never overlap.
@@ -182,18 +162,30 @@ private fun TodayContent(
     onToggle: (Long) -> Unit,
     onLongPress: (Long) -> Unit,
     onOpen: (Long) -> Unit,
-    sampleCard: (@Composable () -> Unit)?,
+    onStopTimer: () -> Unit,
+    featuresCard: (@Composable () -> Unit)?,
 ) {
     // The header stays put while the list scrolls under it, so its buttons are always in reach.
     Column(Modifier.fillMaxSize()) {
     Box(Modifier.padding(TabHeaderPadding)) {
  Header(state, onAddHabit) 
     }
+    if (!state.loading && state.habits.isEmpty()) {
+        NothingToday(state, onAddHabit, Modifier.weight(1f))
+        return@Column
+    }
     val listState = rememberLazyListState()
-    // On first run the banner can arrive a moment after the list: it is added above the score
-    // card, and the list would stay on that card with the banner hidden above it.
-    LaunchedEffect(sampleCard != null) {
-        if (sampleCard != null && listState.firstVisibleItemIndex <= 1 && listState.firstVisibleItemScrollOffset == 0) listState.scrollToItem(0)
+    // A logged card moves down to the done ones. The list would follow it if it was the first one
+    // on screen, so it is told to stay where it is.
+    val order = remember(state.sections) { state.sections.flatMap { section -> section.habits.map { it.id } } }
+    val shownOrder = remember { mutableListOf<Long>() }
+    if (shownOrder != order) {
+        val moved = shownOrder.isNotEmpty() && shownOrder.toSet() == order.toSet()
+        SideEffect {
+            shownOrder.clear()
+            shownOrder.addAll(order)
+            if (moved) listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+        }
     }
     LazyColumn(
         Modifier.weight(1f).fillMaxWidth(),
@@ -204,21 +196,30 @@ private fun TodayContent(
         // Nothing until the first data is in, or the app opens on a "0% of today" card that
         // is replaced a moment later.
         if (state.loading) return@LazyColumn
-        if (sampleCard != null) item(key = "sample") { sampleCard() }
-        item(key = "score") { ScoreCard(state) }
-        if (state.habits.isEmpty()) {
-            item(key = "empty") { EmptyState() }
+        // Nothing to score on a day with only rest days and open limits.
+        if (state.habits.any { it.counted }) item(key = "score") { ScoreCard(state) }
+        if (featuresCard != null) item(key = "features") {
+            // The score card already leaves 16 dp under itself; the habits get the same.
+            Box(Modifier.padding(bottom = SectionGap - CardGap)) { featuresCard() }
         }
-        items(state.habits, key = { it.id }) { habit ->
+        state.sections.forEachIndexed { index, section ->
+        if (section.title != null) item(key = "section-${section.key}") {
+            // The list already leaves 8 dp, and 16 dp under the score card.
+            SectionHeader(section.title, Modifier.padding(top = SectionGapAbove - if (index == 0) SectionGap else CardGap), meta = section.meta)
+        }
+        items(section.habits, key = { it.id }) { habit ->
             SwipeableHabitCard(
                 habit,
+                onStopTimer = onStopTimer,
                 onDone = { onDone(habit.id) },
                 onSkip = { onSkip(habit.id) },
                 onUndo = { onUndo(habit.id) },
                 onToggle = { onToggle(habit.id) },
                 onLongPress = { onLongPress(habit.id) },
                 onClick = { onOpen(habit.id) },
+                modifier = Modifier.animateItem(),
             )
+        }
         }
     }
     }
@@ -247,26 +248,26 @@ private fun ScoreCard(state: TodayUiState) {
         verticalArrangement = Arrangement.spacedBy(CardContentGap),
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(stringResource(R.string.percent, state.scorePercent), style = AsusualType.screenTitleNumber, color = colors.onSurface)
+            Text(stringResource(R.string.percent, state.scorePercent), style = AsusualType.score, color = colors.onSurface, modifier = Modifier.alignBy(LastBaseline))
             Spacer(Modifier.width(Space8))
             Text(
                 stringResource(if (state.isToday) R.string.of_today else R.string.of_the_day),
                 style = AsusualType.supporting,
                 color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = Space4),
+                modifier = Modifier.alignBy(LastBaseline),
             )
             Spacer(Modifier.width(Space12))
             // Takes the rest of the row and wraps at large text sizes.
             Text(
                 summary(state),
-                style = AsusualType.label,
+                style = AsusualType.supporting,
                 color = colors.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                modifier = Modifier.weight(1f).padding(bottom = Space4),
+                modifier = Modifier.weight(1f).alignBy(LastBaseline),
             )
         }
         val summary = summary(state)
-        Segments(state.habits, Modifier.semantics { contentDescription = summary })
+        Segments(state.habits.filter { it.counted }, Modifier.semantics { contentDescription = summary })
     }
 }
 
@@ -294,31 +295,24 @@ private fun Segments(habits: List<HabitRowUi>, modifier: Modifier = Modifier) {
     )
 }
 
+/** No habits at all, every habit paused, or a day with nothing due. */
 @Composable
-private fun EmptyState() {
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = Space48),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(TitleLineGap),
-    ) {
-        Text(stringResource(R.string.today_empty), style = AsusualType.cardTitle, color = MaterialTheme.colorScheme.onSurface)
-        Text(stringResource(R.string.today_empty_hint), style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/**
- * Shown while the sample habits are there: one info row (design 2026-11-11), "Sample habits ·
- * Swipe or hold to try them" and Remove, which asks first.
- */
-@Composable
-private fun SampleDataCard(onRemove: () -> Unit) {
-    InfoRow(
-        R.drawable.ic_test_tube,
-        stringResource(R.string.sample_card_title),
-        stringResource(R.string.sample_card_body),
-        button = stringResource(R.string.sample_remove),
-        onButton = onRemove,
+private fun NothingToday(state: TodayUiState, onAddHabit: () -> Unit, modifier: Modifier) = when {
+    !state.hasHabits -> EmptyState(
+        R.drawable.ic_nav_habits,
+        stringResource(R.string.today_none_title),
+        stringResource(R.string.today_none_text),
+        modifier,
+        action = stringResource(R.string.add_habit),
+        onAction = onAddHabit,
     )
+    state.allPaused -> EmptyState(
+        R.drawable.ic_pause,
+        stringResource(R.string.everything_paused),
+        state.backOn?.let { stringResource(R.string.everything_paused_until, it) } ?: stringResource(R.string.everything_paused_open),
+        modifier,
+    )
+    else -> EmptyState(R.drawable.ic_nav_today, stringResource(R.string.today_empty), stringResource(R.string.today_empty_hint), modifier)
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

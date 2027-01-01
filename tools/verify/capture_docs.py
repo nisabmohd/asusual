@@ -2,13 +2,13 @@
 """Recaptures the README shots (docs/screenshots/) and the raw shots for the store images.
 
     ./gradlew :app:assemblePlayDebug
-    python3 tools/verify/capture_docs.py docs            # docs/screenshots/*.png (Rust, the default)
+    python3 tools/verify/capture_docs.py docs            # docs/screenshots/*.png (Green, the default)
     python3 tools/verify/capture_docs.py store <dir>     # raw shots for tools/store_shots.py and
                                                          # tools/feature_graphic.py, in the store colours
 
-Same set-up as tools/verify/capture.py: a rootable emulator (Sprout_API_35), sample data on Sunday
-27 Sep, the status bar at 9:30. The store set uses the Green accent, the logo's colour, like the
-store page around it (user, 2026-11-16, as Burrow's shots follow its logo; Rust before). Its widgets
+Same set-up as tools/verify/capture.py: a rootable emulator (Sprout_API_35), the debug build's sample habits on
+Sunday 27 Sep, the status bar at 9:30. Both sets use the default Green accent, the logo's colour, like
+the store page around it (user, 2026-11-16, as Burrow's shots follow its logo). The store's widgets
 shot is the four picker previews (Lexend) on the widget board's green page. The docs widget shots
 are cut out of the home screen by the widget's own bounds; this clears the launcher.
 """
@@ -25,6 +25,7 @@ ROOT = c.ROOT
 
 def shot(path):
     time.sleep(1.2)
+    d.shell("am broadcast -a com.android.systemui.demo -e command notifications -e visible false")
     with open(path, "wb") as f:
         f.write(d.subprocess.run([d.ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
     print("saved", os.path.relpath(path, ROOT))
@@ -47,11 +48,7 @@ def install_fresh():
 
 
 def to_today():
-    d.tap("Get started")
-    d.tap("Skip for now", timeout=10)
-    if d.exists("Go to Today", timeout=4):
-        d.tap("Go to Today")
-    assert d.exists("Today", timeout=10)
+    c.fresh()
     time.sleep(1.5)
 
 
@@ -104,13 +101,6 @@ def widget_board(full_path, crops=None):
             Image.open(full_path).crop(nodes[name]).save(path)
             print("cropped", os.path.relpath(path, ROOT))
     d.back()
-
-
-def pick_green():
-    """The store shots use the Green accent (the logo's hue), chosen in More."""
-    d.nav("More"); d.scroll_to("Accent"); time.sleep(0.5)
-    d.tap("Green"); time.sleep(1.5)
-    d.scroll_to_top(); d.nav("Today"); time.sleep(1)
 
 
 def insights_at_patterns():
@@ -202,18 +192,6 @@ def store(out):
     p = lambda name: os.path.join(out, name + ".png")  # noqa: E731
     install_fresh()
     to_today()
-    # The store shots don't show the sample banner (it goes once a habit is logged): tap Workout's
-    # circle twice (Done, then not done), so the data stays the sample's.
-    w, _ = d.screen_size()
-    for _ in range(2):
-        # Found again each time: the banner goes after the first tap and the list moves up.
-        n = d.find("Workout")
-        d.tap_xy(int(w * 0.86), n.center[1])
-        time.sleep(1.5)
-    assert not d.exists("Sample habits", timeout=1), "the sample banner is still there"
-    # The app in the Green accent, the logo's colour, like the page around it (user, 2026-11-16).
-    front()
-    pick_green()
     d.nav("Today"); d.scroll_to_top(); shot(p("today"))
     long_press_read(); shot(p("amount-sheet")); d.back()
     d.nav("Habits"); d.tap("Week"); shot(p("habits-week"))

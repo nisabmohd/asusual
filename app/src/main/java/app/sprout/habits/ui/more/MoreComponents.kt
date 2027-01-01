@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -50,8 +49,8 @@ import androidx.compose.ui.unit.dp
  * above it (none for the [first]) and 8 dp below it.
  */
 @Composable
-fun SectionLabel(text: String, first: Boolean = false) {
-    SectionHeader(text, Modifier.padding(top = if (first) 0.dp else SectionGapAbove - CardGap, bottom = SectionGapBelow))
+fun SectionLabel(text: String, first: Boolean = false, meta: String? = null) {
+    SectionHeader(text, Modifier.padding(top = if (first) 0.dp else SectionGapAbove - CardGap, bottom = SectionGapBelow), meta = meta)
 }
 
 /** One white card with 24 dp corners, for a row that stands alone. */
@@ -81,6 +80,8 @@ fun SettingsRow(
     title: String,
     subtitle: String? = null,
     icon: Int? = null,
+    /** In place of [icon]: something that isn't a tinted icon (the logo), or is bigger (a tile). */
+    leading: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     titleColor: Color = Color.Unspecified,
     /** The line under the title; error for "2 things to allow" (More → Alarms). */
@@ -97,12 +98,15 @@ fun SettingsRow(
             .padding(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
-            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(IconSize).padding(end = 0.dp))
+        if (leading != null) {
+            leading()
+            androidx.compose.foundation.layout.Spacer(Modifier.size(TileTextGap))
+        } else if (icon != null) {
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(IconSize))
             androidx.compose.foundation.layout.Spacer(Modifier.size(TileTextGap))
         }
         Column(Modifier.weight(1f).padding(end = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-            Text(title, style = AsusualType.cardTitle, color = titleColor.takeOrElse { MaterialTheme.colorScheme.onSurface })
+            Text(title, style = AsusualType.settingName, color = titleColor.takeOrElse { MaterialTheme.colorScheme.onSurface })
             if (badge == null) {
                 subtitle?.let { Text(it, style = AsusualType.supporting, color = subtitleColor.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant }) }
             } else {
@@ -134,7 +138,7 @@ fun SwitchRow(title: String, subtitle: String?, checked: Boolean, icon: Int? = n
             androidx.compose.foundation.layout.Spacer(Modifier.size(TileTextGap))
         }
         Column(Modifier.weight(1f).padding(end = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-            Text(title, style = AsusualType.cardTitle, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = AsusualType.settingName, color = MaterialTheme.colorScheme.onSurface)
             subtitle?.let { Text(it, style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         Switch(checked = checked, onCheckedChange = null)

@@ -1,6 +1,7 @@
 package app.sprout.habits.ui.note
 
-import app.sprout.habits.domain.isScheduled
+import app.sprout.habits.domain.emptyIsSkip
+import app.sprout.habits.domain.isDue
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -106,7 +107,7 @@ class WriteNoteViewModel(
         val today = LocalDate.now().toEpochDay()
         val past = notes.filter { it.updatedAt >= clearedAt && it.text.isNotBlank() }.map { n ->
             val logged = status[n.habitId to n.date]
-            val missed = n.date < today && habitById[n.habitId]?.let { isScheduled(it.daysMask, LocalDate.ofEpochDay(n.date)) } == true
+            val missed = n.date < today && habitById[n.habitId]?.emptyIsSkip(LocalDate.ofEpochDay(n.date)) == true
             PastNote(n.id, n.habitId, n.date, n.text, logged ?: if (missed) EntryStatus.SKIP else null)
         }
         NoteSuggestionData(past, SentenceIndex(past))
@@ -160,7 +161,8 @@ class WriteNoteViewModel(
     /**
      * The habit a new note starts on when none was chosen (Add note on Today and in the Journal):
      * the one logged last on [date] (Done, Partial or Skip) that has no note yet, else the first
-     * habit due that day.
+     * habit due that day without a note, else any habit without one. Only when every habit has its
+     * note does it open one that is written, the first due.
      */
     private suspend fun suggestedHabit(date: LocalDate): Long {
         val day = date.toEpochDay()
@@ -169,8 +171,11 @@ class WriteNoteViewModel(
         val logged = repository.observeEntries(day, day).first()
             .filter { it.habitId in active }
             .sortedByDescending { it.loggedAt ?: 0L }
-        logged.firstOrNull { repository.getNote(it.habitId, day) == null }?.let { return it.habitId }
-        return (habits.firstOrNull { isScheduled(it.daysMask, date) } ?: habits.firstOrNull())?.id ?: 0L
+        val noted = repository.observeNotes().first().filter { it.date == day }.map { it.habitId }.toSet()
+        logged.firstOrNull { it.habitId !in noted }?.let { return it.habitId }
+        // Due habits first, both in the user's order.
+        val inOrder = habits.sortedByDescending { it.isDue(date) }
+        return (inOrder.firstOrNull { it.id !in noted } ?: inOrder.firstOrNull())?.id ?: 0L
     }
 
     fun setText(text: String) = _form.update { it.copy(text = text) }

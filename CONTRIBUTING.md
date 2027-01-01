@@ -16,7 +16,7 @@ cd asusual
 
 In Android Studio the active build variant is **playDebug** (Build → Select Build Variant). Each flavor adds its own folders: `src/drive` (Google Drive backup, play and github), `src/play` (Play updates and review), and the stand-ins `src/noDrive` / `src/noPlay` for builds without them. Files in a folder the active variant doesn't use show "Unresolved reference" in the editor; that's expected, and switching the variant (e.g. to fossDebug) makes those files the active ones.
 
-Debug builds fill an empty database with sample habits and two weeks of history, so every screen has something to show. Release builds never do this.
+A fresh install starts empty. To fill it with the habits from the designs and two weeks of history, run `adb shell am start -n app.sprout.habits/.SampleDataActivity` (debug builds only).
 
 ## Test
 
@@ -26,13 +26,13 @@ Unit tests cover scoring, streaks, reminder timing, notification text, the backu
 ./gradlew :app:testPlayDebugUnitTest
 ```
 
-Component tests (Compose UI tests in `app/src/androidTest`) run the time wheel, the habit tile and progress ring, and Get started's two steps on a connected emulator. They need Android 16 or older with Espresso 3.7+ (pinned in the version catalog). With several emulators running, pick one with `ANDROID_SERIAL`:
+Component tests (Compose UI tests in `app/src/androidTest`) run the shared pieces and every main screen, with its edge cases, on a connected emulator (whole screens extend `ScreenTest` in `ui/screens`). They need Android 16 or older with Espresso 3.7+ (pinned in the version catalog). With several emulators running, pick one with `ANDROID_SERIAL`:
 
 ```sh
 ANDROID_SERIAL=emulator-5556 ./gradlew :app:connectedFossDebugAndroidTest
 ```
 
-The smoke suite checks every feature on a connected emulator or phone. It installs a fresh debug build, runs one short check per feature and fails on touch targets smaller than 48 dp:
+The smoke suite checks every feature on a connected emulator or phone. It installs a fresh debug build, runs one short check per feature and the user journeys in `tools/verify/flows.py`, and fails on touch targets smaller than 48 dp:
 
 ```sh
 ./gradlew :app:assemblePlayDebug
@@ -65,7 +65,7 @@ Asusual ships in English, Hindi, Spanish, German, French, Portuguese (Brazil) an
 
 ## Pull requests
 
-Keep each pull request to one change, explain what it does and why, and include a screenshot for anything visual. CI runs the unit tests and builds both flavors on every pull request.
+Keep each pull request to one change, explain what it does and why, and include a screenshot for anything visual. CI runs the unit tests and builds the foss and play flavors on every pull request.
 
 ## Releases
 

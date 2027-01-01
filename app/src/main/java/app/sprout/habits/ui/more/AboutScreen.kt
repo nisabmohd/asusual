@@ -1,6 +1,30 @@
 package app.sprout.habits.ui.more
 
-import app.sprout.habits.ui.theme.AboutLogoIconSize
+import app.sprout.habits.ui.theme.TileTextGap
+import app.sprout.habits.ui.LocalFeatures
+import app.sprout.habits.data.Feature
+import app.sprout.habits.ui.components.AppLogo
+import app.sprout.habits.ui.components.HabitTile
+import app.sprout.habits.ui.components.ActionTileSize
+import app.sprout.habits.ui.components.ActionIconSize
+import androidx.annotation.DrawableRes
+import app.sprout.habits.data.Habit
+import app.sprout.habits.data.HealthConnect
+import app.sprout.habits.data.HealthSource
+import app.sprout.habits.data.backup.DriveBackup
+import app.sprout.habits.notify.SystemPages
+import app.sprout.habits.ui.edit.rememberHealthAsk
+import app.sprout.habits.ui.components.SectionHeader
+import app.sprout.habits.ui.components.SectionGapAbove
+import app.sprout.habits.ui.components.SectionGapBelow
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.res.pluralStringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.sprout.habits.ui.theme.AboutLogoSize
 import app.sprout.habits.ui.theme.CardShape
 import app.sprout.habits.ui.theme.IconSizeSmall
@@ -24,7 +48,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,7 +58,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +77,17 @@ import app.sprout.habits.ui.openEmail
 import app.sprout.habits.ui.openUrl
 import app.sprout.habits.ui.theme.habitColors
 @Composable
-fun AboutScreen(updates: UpdateManager, playUpdates: PlayUpdates, onBack: () -> Unit, onOpenLicences: () -> Unit) {
+fun AboutScreen(
+    updates: UpdateManager,
+    playUpdates: PlayUpdates,
+    drive: DriveBackup,
+    health: HealthConnect,
+    driveAccount: String?,
+    habits: List<Habit>,
+    onOpenBackup: () -> Unit,
+    onBack: () -> Unit,
+    onOpenLicences: () -> Unit,
+) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().background(colors.background).statusBarsPadding().navigationBarsPadding()) {
@@ -65,9 +97,7 @@ fun AboutScreen(updates: UpdateManager, playUpdates: PlayUpdates, onBack: () -> 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
-            Box(Modifier.padding(top = Space16).size(AboutLogoSize).background(colors.primaryContainer, CardShape), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_asusual), contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(AboutLogoIconSize))
-            }
+            AppLogo(AboutLogoSize, CardShape, Modifier.padding(top = Space16))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.app_name), style = AsusualType.screenTitle, color = colors.onBackground)
                 Text(stringResource(R.string.version_build, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), style = AsusualType.supporting, color = colors.onSurfaceVariant)
@@ -76,6 +106,7 @@ fun AboutScreen(updates: UpdateManager, playUpdates: PlayUpdates, onBack: () -> 
             }
             // One row (design 2026-11-11); the licence itself is under Source code and Open-source licences.
             app.sprout.habits.ui.components.InfoRow(R.drawable.ic_code, stringResource(R.string.free_open_source), stringResource(R.string.about_open_source_line))
+            ConnectedApps(drive, health, driveAccount, habits, onOpenBackup)
             // Not in the play build: Google Play doesn't allow asking for money outside its own billing.
             if (!BuildConfig.PLAY_STORE) SettingsCard { SupportRow { openUrl(context, BuildConfig.SPONSOR_URL) } }
             val repo = BuildConfig.REPO_URL
@@ -100,6 +131,76 @@ fun AboutScreen(updates: UpdateManager, playUpdates: PlayUpdates, onBack: () -> 
     }
 }
 
+/** What Asusual is connected to (design 2026-12-24, 13): Google Drive and Health Connect, each only where it exists. */
+@Composable
+private fun ConnectedApps(drive: DriveBackup, health: HealthConnect, driveAccount: String?, habits: List<Habit>, onOpenBackup: () -> Unit) {
+    // Health Connect belongs to its switch in Habit options.
+    val showHealth = health.available && Feature.HEALTH in LocalFeatures.current
+    if (!drive.enabled && !showHealth) return
+    val context = LocalContext.current
+    // Read again when coming back from Health Connect.
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
+    val allowed = remember(resumes) { HealthSource.entries.filter { it != HealthSource.NONE && health.isAllowed(it) } }
+    val reading = habits.filter { it.healthSource in allowed }
+    val ask = rememberHealthAsk(health)
+    val chevron: @Composable RowScope.() -> Unit = {
+        Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(IconSizeSmall))
+    }
+    Column(Modifier.fillMaxWidth()) {
+        // The page's 16 dp gap and 4 more make the 20 above every section header.
+        SectionHeader(stringResource(R.string.connected_apps), Modifier.padding(top = SectionGapAbove - SectionGap, bottom = SectionGapBelow))
+        SettingsGroup(
+            if (drive.enabled) {
+                {
+                    SettingsRow(
+                        stringResource(R.string.google_drive),
+                        driveAccount?.let { stringResource(R.string.connected_backups, it) } ?: stringResource(R.string.not_connected),
+                        leading = { AppTile(R.drawable.ic_cloud) },
+                        onClick = onOpenBackup,
+                        trailing = chevron,
+                    )
+                }
+            } else null,
+            if (showHealth) {
+                {
+                    val line = when {
+                        reading.isNotEmpty() -> {
+                            val kinds = HealthSource.entries.filter { kind -> reading.any { it.healthSource == kind } }.map { healthKind(it) }.joinToString(", ")
+                            pluralStringResource(R.plurals.connected_health_reads, reading.size, kinds, reading.size)
+                        }
+                        allowed.isNotEmpty() -> stringResource(R.string.connected_health_unused)
+                        else -> stringResource(R.string.not_connected)
+                    }
+                    SettingsRow(
+                        stringResource(R.string.health_connect),
+                        line,
+                        leading = { AppTile(R.drawable.ic_sym_favorite) },
+                        // Not connected: Android's question.
+                        onClick = { if (allowed.isEmpty()) ask(listOf(HealthSource.STEPS, HealthSource.SLEEP)) else SystemPages.health(context) },
+                        trailing = chevron,
+                    )
+                }
+            } else null,
+        )
+    }
+}
+
+/** A connected app's 40 dp tile. */
+@Composable
+private fun AppTile(@DrawableRes icon: Int) {
+    val colors = MaterialTheme.colorScheme
+    HabitTile(icon, colors.surfaceContainerHigh, colors.onSurface, size = ActionTileSize, iconSize = ActionIconSize)
+}
+
+@Composable
+private fun healthKind(source: HealthSource): String = when (source) {
+    HealthSource.STEPS -> stringResource(R.string.health_steps_lower)
+    HealthSource.SLEEP -> stringResource(R.string.health_sleep_lower)
+    HealthSource.EXERCISE -> stringResource(R.string.health_exercise_lower)
+    HealthSource.NONE -> ""
+}
+
 /** "Support Asusual" with a pink heart and a small Sponsor pill. */
 @Composable
 private fun SupportRow(onClick: () -> Unit) {
@@ -121,11 +222,11 @@ private fun MidAppsRow(onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space12),
+        horizontalArrangement = Arrangement.spacedBy(TileTextGap),
     ) {
         Image(painterResource(R.drawable.ic_mid_apps), contentDescription = null, modifier = Modifier.size(HabitTileSize))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(app.sprout.habits.ui.components.TitleLineGap)) {
-            Text(stringResource(R.string.mid_apps), style = AsusualType.cardTitle, color = colors.onSurface)
+            Text(stringResource(R.string.mid_apps), style = AsusualType.settingName, color = colors.onSurface)
             Text(stringResource(R.string.about_contact, BuildConfig.CONTACT_EMAIL), style = AsusualType.supporting, color = colors.onSurfaceVariant)
         }
         Icon(painterResource(R.drawable.ic_sym_mail), contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(IconSizeSmall))

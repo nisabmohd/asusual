@@ -1,5 +1,8 @@
 package app.sprout.habits.widget
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -40,6 +43,20 @@ class WidgetBitmaps(private val context: Context) {
         val image = ImageBitmap(w, h)
         CanvasDrawScope().draw(Density(density), LayoutDirection.Ltr, Canvas(image), Size(w.toFloat(), h.toFloat()), block)
         return image.asAndroidBitmap()
+    }
+
+    /** The habit's tile, for a notification's large icon. */
+    fun tile(icon: Int, hue: Float, sizeDp: Float, iconDp: Float, cornerDp: Float): Bitmap {
+        val hc = habitColors(hue, dark)
+        return draw(sizeDp, sizeDp) {
+            drawRoundRect(hc.soft, cornerRadius = CornerRadius(cornerDp * density))
+            val drawable = context.getDrawable(icon)?.mutate() ?: return@draw
+            val side = (iconDp * density).toInt()
+            val start = ((size.width - side) / 2).toInt()
+            drawable.setTint(hc.ink.toArgb())
+            drawable.setBounds(start, start, start + side, start + side)
+            drawIntoCanvas { drawable.draw(it.nativeCanvas) }
+        }
     }
 
     /** A row of day marks, [markDp] each, spread evenly over [widthDp]. */

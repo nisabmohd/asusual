@@ -1,5 +1,6 @@
 package app.sprout.habits
 
+import kotlinx.coroutines.launch
 import app.sprout.habits.ui.update.UpdatePrompt
 import app.sprout.habits.notify.Notifications
 import android.content.Context
@@ -59,6 +60,8 @@ class MainActivity : ComponentActivity() {
                     androidx.compose.runtime.CompositionLocalProvider(
                         app.sprout.habits.ui.components.LocalPendingUndo provides container.pendingUndo,
                         app.sprout.habits.ui.LocalUndoableActions provides container.actions,
+                        app.sprout.habits.notify.LocalHabitTimer provides container.habitTimer,
+                        app.sprout.habits.ui.LocalFeatures provides current.features,
                     ) {
                         AsusualNavHost(container, current, link = link, onLinkHandled = { pendingLink.value = null })
                     }
@@ -66,6 +69,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val container = (application as AsusualApp).container
+        container.appScope.launch { container.health.sync() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -81,12 +90,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        // Health Connect asks what the data is for: the privacy policy says it.
+        if (intent?.action == ACTION_HEALTH_PRIVACY) app.sprout.habits.ui.openUrl(this, BuildConfig.PRIVACY_URL)
         AppLink.from(intent)?.let { pendingLink.value = it }
     }
 
     companion object {
         const val ACTION_OPEN_HABIT = AppLink.ACTION_OPEN_HABIT
         const val EXTRA_HABIT_ID = AppLink.EXTRA_HABIT_ID
+        private const val ACTION_HEALTH_PRIVACY = "android.intent.action.VIEW_PERMISSION_USAGE"
         private const val KEY_LANGUAGE = "language"
     }
 }

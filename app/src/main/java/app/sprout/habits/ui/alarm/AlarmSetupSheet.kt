@@ -1,5 +1,10 @@
 package app.sprout.habits.ui.alarm
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import app.sprout.habits.ui.components.ButtonPair
+import app.sprout.habits.ui.theme.Space16
+import app.sprout.habits.ui.theme.Space4
 import app.sprout.habits.ui.theme.IconSizeSmall
 import app.sprout.habits.ui.theme.RowMinHeight
 import app.sprout.habits.ui.theme.Space12
@@ -130,7 +135,7 @@ fun alarmNeedTitle(need: AlarmNeed): String = stringResource(
 )
 
 /** Row padding in a sheet: full width, the text at the title inset, like `ChoiceRow`. */
-private val SheetRowPadding = PaddingValues(horizontal = SheetTitleInset, vertical = 6.dp)
+val SheetRowPadding = PaddingValues(horizontal = SheetTitleInset, vertical = 6.dp)
 
 /** Row padding inside a grouped card (Reminders & alarms), like `SettingsRow`. */
 val CardRowPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
@@ -156,7 +161,7 @@ fun SetupSwitchRow(title: String, text: String?, allowed: Boolean, padding: Padd
     }
 }
 
-/** A row that opens a page outside Asusual (or Extra phone settings): no switch, a muted ↗. */
+/** A row that opens a page outside Asusual: no switch, a muted ↗. */
 @Composable
 fun SetupLinkRow(title: String, text: String?, padding: PaddingValues, onOpen: () -> Unit) {
     Row(
@@ -176,85 +181,91 @@ fun SetupLinkRow(title: String, text: String?, padding: PaddingValues, onOpen: (
 @Composable
 private fun RowText(title: String, text: String?, modifier: Modifier) {
     Column(modifier.padding(end = Space12), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
-        Text(title, style = AsusualType.cardTitle, color = MaterialTheme.colorScheme.onSurface)
+        Text(title, style = AsusualType.settingName, color = MaterialTheme.colorScheme.onSurface)
         text?.let { Text(it, style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
-/** What a row is for, under its title. Notifications that don't pop up ask for banners instead. */
+/** What a row is for, under its title ([short] in the sheet). Notifications that don't pop up ask for banners instead. */
 @Composable
-private fun alarmNeedLine(need: AlarmNeed, state: AlarmSetupState): String = stringResource(
+private fun alarmNeedLine(need: AlarmNeed, state: AlarmSetupState, short: Boolean): String = stringResource(
     when (need) {
-        AlarmNeed.NOTIFICATIONS ->
-            if (state.bannersOff && need !in state.missing) R.string.alarm_need_notifications_banners_off else R.string.alarm_need_notifications_desc
-        AlarmNeed.EXACT_ALARMS -> R.string.alarm_need_exact_desc
-        AlarmNeed.FULL_SCREEN -> R.string.alarm_need_full_screen_desc
+        AlarmNeed.NOTIFICATIONS -> when {
+            state.bannersOff && need !in state.missing -> R.string.alarm_need_notifications_banners_off
+            short -> R.string.alarm_need_notifications_short
+            else -> R.string.alarm_need_notifications_desc
+        }
+        AlarmNeed.EXACT_ALARMS -> if (short) R.string.alarm_need_exact_short else R.string.alarm_need_exact_desc
+        AlarmNeed.FULL_SCREEN -> if (short) R.string.alarm_need_full_screen_short else R.string.alarm_need_full_screen_desc
     },
 )
 
-/** The permission rows of [state], each its own composable so a screen can group them. */
-fun permissionRows(state: AlarmSetupState, padding: PaddingValues): List<@Composable () -> Unit> =
-    state.needs.map { need ->
-        @Composable { SetupSwitchRow(alarmNeedTitle(need), alarmNeedLine(need, state), need !in state.missing, padding) { state.open(need) } }
+/** The permission rows of [state], each its own composable so a screen can group them. Without [alarms], only notifications. */
+fun permissionRows(
+    state: AlarmSetupState,
+    padding: PaddingValues,
+    short: Boolean = false,
+    alarms: Boolean = true,
+    open: (AlarmNeed) -> Unit = state.open,
+): List<@Composable () -> Unit> =
+    state.needs.filter { alarms || it == AlarmNeed.NOTIFICATIONS }.map { need ->
+        @Composable { SetupSwitchRow(alarmNeedTitle(need), alarmNeedLine(need, state, short), need !in state.missing, padding) { open(need) } }
     }
 
-/** "Extra phone settings · Only needed on some phones" ↗: opens [ExtraPhoneSettingsSheet]. */
-@Composable
-fun ExtraPhoneSettingsRow(padding: PaddingValues, onOpen: () -> Unit) =
-    SetupLinkRow(stringResource(R.string.extra_phone_settings), stringResource(R.string.extra_phone_settings_desc), padding, onOpen)
+/**
+ * "On this phone": what some phone makers add on top of Android, the same rows on every phone. Show
+ * over other apps is a switch (Android reports it; optional, never counted); Lock screen & pop-ups
+ * and Battery open Asusual's page in settings, as Android can't tell if they're on.
+ */
+fun phoneRows(state: AlarmSetupState, padding: PaddingValues, short: Boolean = false): List<@Composable () -> Unit> = listOf(
+    @Composable { SetupSwitchRow(stringResource(R.string.alarm_overlay), stringResource(R.string.alarm_overlay_desc), state.showOverApps, padding, state.openShowOverApps) },
+    @Composable { SetupLinkRow(stringResource(R.string.alarm_lock_screen), stringResource(R.string.alarm_lock_screen_desc), padding, state.openPhoneSettings) },
+    @Composable { SetupLinkRow(stringResource(R.string.alarm_battery), stringResource(if (short) R.string.alarm_battery_short else R.string.alarm_battery_desc), padding, state.openBattery) },
+)
 
 /**
- * Set up alarms (alarm-9a/b/c-setup-sheet-*.png): the switches, Extra phone settings, then **Use a notification instead** while a switch is off, or **Done**.
- * [onUseNotification] null: the button only closes.
+ * Set up alarms (design 2026-12-24, 11): the switches, On this phone, then **Use a notification |
+ * Allow** while something an alarm needs is off, or only **Done**. Allow goes through what is
+ * missing, one after the other, as long as each is allowed. [onUseNotification] null (not opened
+ * from a reminder): Not now in its place.
  */
 @Composable
 fun AlarmSetupSheet(onDismiss: () -> Unit, onUseNotification: (() -> Unit)? = null) {
     val state = rememberAlarmSetup()
-    var extra by remember { mutableStateOf(false) }
-    // Offered only for what a notification doesn't need (exact time, full screen): without
-    // notifications or pop-ups a notification reminder is no better off.
-    val useNotification = onUseNotification != null && state.missing.any { it == AlarmNeed.EXACT_ALARMS || it == AlarmNeed.FULL_SCREEN }
+    var asking by rememberSaveable { mutableStateOf<AlarmNeed?>(null) }
+    fun allow(need: AlarmNeed?) {
+        asking = need
+        if (need != null) state.open(need)
+    }
+    // Back with the last one allowed: on to the next. Not allowed: stop there, nobody is nagged.
+    LaunchedEffect(state.missing) {
+        if (asking != null && asking !in state.missing) allow(state.missing.firstOrNull())
+    }
     ChoiceSheet(
         title = stringResource(R.string.set_up_alarms),
+        subtitle = stringResource(R.string.alarm_setup_text),
         onDismiss = onDismiss,
         footer = {
-            AsusualButton(
-                stringResource(if (useNotification) R.string.alarm_use_notification else R.string.action_done),
-                if (useNotification) ButtonRole.Secondary else ButtonRole.Primary,
-                onClick = { if (useNotification) onUseNotification?.invoke() else onDismiss() },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = SheetSidePadding).padding(top = SheetActionGap).sheetBottomPadding(),
-            )
+            val place = Modifier.fillMaxWidth().padding(horizontal = SheetSidePadding).padding(top = SheetActionGap).sheetBottomPadding()
+            if (!state.allSet) {
+                ButtonPair(
+                    stringResource(if (onUseNotification != null) R.string.alarm_use_notification else R.string.not_now),
+                    onUseNotification ?: onDismiss,
+                    stringResource(R.string.allow),
+                    { allow(state.missing.first()) },
+                    place,
+                )
+            } else {
+                AsusualButton(stringResource(R.string.action_done), ButtonRole.Primary, onClick = onDismiss, modifier = place)
+            }
         },
     ) {
-        permissionRows(state, SheetRowPadding).forEach { it() }
-        ExtraPhoneSettingsRow(SheetRowPadding) { extra = true }
-    }
-    if (extra) ExtraPhoneSettingsSheet(state, onDismiss = { extra = false })
-}
-
-/**
- * Extra phone settings (extra-phone-settings-sheet.png): what some phone makers add on top of
- * Android. Show over other apps is a switch (Android reports it; optional, never counted); Lock
- * screen & pop-ups and Battery open Asusual's page in settings, as Android can't tell if they're on.
- */
-@Composable
-fun ExtraPhoneSettingsSheet(state: AlarmSetupState, onDismiss: () -> Unit) {
-    ChoiceSheet(
-        title = stringResource(R.string.extra_phone_settings),
-        subtitle = stringResource(R.string.extra_phone_settings_text),
-        onDismiss = onDismiss,
-        footer = {
-            AsusualButton(
-                stringResource(R.string.action_done),
-                ButtonRole.Primary,
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = SheetSidePadding).padding(top = SheetActionGap).sheetBottomPadding(),
-            )
-        },
-    ) {
-        // The same rows on every phone: Android reports only the first; the others are on Asusual's app page.
-        SetupSwitchRow(stringResource(R.string.alarm_overlay), stringResource(R.string.alarm_overlay_desc), state.showOverApps, SheetRowPadding, state.openShowOverApps)
-        SetupLinkRow(stringResource(R.string.alarm_lock_screen), stringResource(R.string.alarm_lock_screen_desc), SheetRowPadding, state.openPhoneSettings)
-        SetupLinkRow(stringResource(R.string.alarm_battery), stringResource(R.string.alarm_battery_desc), SheetRowPadding, state.openBattery)
+        // A row's own switch is for that row only: it ends a walk through all of them.
+        permissionRows(state, SheetRowPadding, short = true) { need -> asking = null; state.open(need) }.forEach { it() }
+        Row(Modifier.fillMaxWidth().padding(horizontal = SheetTitleInset).padding(top = Space16, bottom = Space4), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.on_this_phone), style = AsusualType.label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = Space12))
+            Text(stringResource(R.string.on_this_phone_meta), style = AsusualType.supporting, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        phoneRows(state, SheetRowPadding, short = true).forEach { it() }
     }
 }

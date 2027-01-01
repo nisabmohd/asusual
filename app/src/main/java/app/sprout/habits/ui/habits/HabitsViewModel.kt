@@ -15,16 +15,15 @@ import app.sprout.habits.data.SettingsRepository
 import app.sprout.habits.data.TrackType
 import app.sprout.habits.domain.bestStreak
 import app.sprout.habits.domain.currentStreak
-import app.sprout.habits.domain.dayCredit
 import app.sprout.habits.domain.history
 import app.sprout.habits.domain.measure
-import app.sprout.habits.domain.outcomeOf
 import app.sprout.habits.domain.score
 import app.sprout.habits.domain.weekOf
 import app.sprout.habits.ui.components.DayMark
 import app.sprout.habits.ui.components.MarkKind
-import app.sprout.habits.ui.components.markFor
 import app.sprout.habits.ui.today.DayLogger
+import app.sprout.habits.domain.scoredDays
+import app.sprout.habits.ui.components.mark
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -67,6 +66,8 @@ data class WeekUi(
     val todayIndex: Int,
     val canGoForward: Boolean,
     val habits: List<HabitWeekUi>,
+    /** An earlier week with days before a habit's start, which can still be logged. */
+    val canLogBeforeStart: Boolean = false,
 )
 
 @Immutable
@@ -77,6 +78,8 @@ data class HabitOverallUi(
     val hue: Float,
     val currentStreak: Int,
     val bestStreak: Int,
+    /** The streaks count weeks (an any-days habit). */
+    val weekly: Boolean,
     /** Column-major: [OVERALL_WEEKS] columns of 7 days. */
     val cells: List<DayMark>,
 )
@@ -146,20 +149,22 @@ class HabitsViewModel(
         val todayDay = today.toEpochDay()
         val credits = mutableListOf<Double?>()
         val rows = habits.map { habit ->
-            val history = habit.history(byHabit[habit.id].orEmpty())
-            val marks = days.map { date ->
-                val day = date.toEpochDay()
-                val scheduled = history.isScheduled(day)
-                val entry = history.entries[day]
-                val credit = dayCredit(entry, habit.target, day, todayDay)
-                if (scheduled && day <= todayDay) credits += credit
-                markFor(scheduled, outcomeOf(entry, day, todayDay), (credit ?: 0.0).toFloat(), day > todayDay)
-            }
+            val history = habit.history(byHabit[habit.id].orEmpty(), days.first().dayOfWeek)
+            val marks = days.map { history.mark(it.toEpochDay(), todayDay) }
+            credits += history.scoredDays(days.first().toEpochDay(), days.last().toEpochDay(), todayDay).map { it.credit }
             // The week's tally on the right, "5 of 7 days" (Done or Partial out of the week's scheduled
             // days), not the goal again (user, 2026-12-10: "Every day" / "20 pages" said nothing).
-            val scheduledDays = marks.count { it.kind != MarkKind.NOT_SCHEDULED }
+            val scheduledDays = marks.count { it.kind != MarkKind.NOT_SCHEDULED && it.kind != MarkKind.PAUSED }
             val kept = marks.count { it.kind == MarkKind.DONE || it.kind == MarkKind.PARTIAL }
-            HabitWeekUi(habit.id, habit.name, HabitIcon.fromKey(habit.icon).drawable, habit.colorHue.toFloat(), strings.plural(R.plurals.days_kept, scheduledDays, kept, scheduledDays), marks)
+            HabitWeekUi(habit.id, habit.name, HabitIcon.fromKey(habit.icon).drawable, habit.colorHue.toFloat(), when {
+                // A week with days before the habit's start says when it started.
+                marks.any { it.kind == MarkKind.BEFORE_START } -> strings(R.string.since_date, LocalDate.ofEpochDay(history.firstDay).format(datePattern("d MMM")))
+                history.weekly -> history.week(days.first().toEpochDay(), todayDay).let { w ->
+                    val tally = strings.plural(R.plurals.days_kept, w.goal, minOf(w.kept, w.goal), w.goal)
+                    if (w.extra > 0) strings(R.string.week_extra, tally, w.extra) else tally
+                }
+                else -> strings.plural(R.plurals.days_kept, scheduledDays, kept, scheduledDays)
+            }, marks)
         }
         return WeekUi(
             label = rangeLabel(days.first(), days.last()),
@@ -170,6 +175,8 @@ class HabitsViewModel(
             todayIndex = days.indexOf(today),
             canGoForward = offset < 0,
             habits = rows,
+            // This week keeps its score: every new habit starts partway through a week.
+            canLogBeforeStart = offset < 0 && rows.any { row -> row.marks.any { it.kind == MarkKind.BEFORE_START } },
         )
     }
 
@@ -179,14 +186,9 @@ class HabitsViewModel(
         val firstDay = first.toEpochDay()
         val lastDay = firstDay + OVERALL_WEEKS * 7 - 1
         val rows = habits.map { habit ->
-            val history = habit.history(byHabit[habit.id].orEmpty())
-            val cells = (firstDay..lastDay).map { day ->
-                // Days before the habit existed are faint placeholders (not scheduled), never skips.
-                val scheduled = history.isScheduled(day)
-                val entry = history.entries[day]
-                val credit = dayCredit(entry, habit.target, day, todayDay) ?: 0.0
-                markFor(scheduled, outcomeOf(entry, day, todayDay), credit.toFloat(), day > todayDay)
-            }
+            val history = habit.history(byHabit[habit.id].orEmpty(), first.dayOfWeek)
+            // Days before the habit existed are faint placeholders, never skips.
+            val cells = (firstDay..lastDay).map { day -> if (day > todayDay) DayMark(MarkKind.FUTURE) else history.mark(day, todayDay) }
             HabitOverallUi(
                 id = habit.id,
                 name = habit.name,
@@ -194,6 +196,7 @@ class HabitsViewModel(
                 hue = habit.colorHue.toFloat(),
                 currentStreak = history.currentStreak(todayDay),
                 bestStreak = history.bestStreak(todayDay),
+                weekly = history.weekly,
                 cells = cells,
             )
         }
@@ -210,9 +213,13 @@ class HabitsViewModel(
 
     companion object {
         fun goalLabel(habit: Habit, strings: Strings): String = when (habit.trackType) {
-            TrackType.AMOUNT -> habit.measure(habit.target)
-            TrackType.CHECK -> daysLabel(habit.daysMask, strings)
+            TrackType.AMOUNT -> habit.measure(habit.target).let { if (habit.atMost) strings(R.string.limit_goal, it) else it }
+            TrackType.CHECK -> daysLabel(habit, strings)
         }
+
+        /** "3 days a week" for an any-days habit, else its weekdays. */
+        fun daysLabel(habit: Habit, strings: Strings): String =
+            habit.timesPerWeek?.let { strings.plural(R.plurals.days_a_week, it, it) } ?: daysLabel(habit.daysMask, strings)
 
         fun daysLabel(mask: Int, strings: Strings): String = when (mask) {
             0b111_1111 -> strings(R.string.every_day)

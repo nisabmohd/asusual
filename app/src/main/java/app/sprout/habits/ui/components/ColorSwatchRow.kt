@@ -1,7 +1,12 @@
 package app.sprout.habits.ui.components
 
-import app.sprout.habits.ui.theme.BorderThick
-import app.sprout.habits.ui.theme.IconSizeTiny
+import app.sprout.habits.ui.theme.BorderThin
+import app.sprout.habits.ui.theme.IconSizeChip
+import app.sprout.habits.ui.theme.PickedRingStroke
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import app.sprout.habits.ui.theme.TouchTarget
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.background
@@ -18,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -30,44 +34,36 @@ import app.sprout.habits.R
 @Immutable
 data class Swatch(val color: Color, val onColor: Color, val label: String)
 
-/**
- * A row of color circles that share the width evenly, so they fit narrow screens. The selected
- * one gets a check and a thin ring in its own color, set slightly apart. Used for habit colors
- * and the app accent so selection looks the same everywhere.
- */
-/** A swatch: 32 dp, 28 dp inside the 2 dp ring of a 40 dp circle when picked (on the 4 dp grid; the ring was 38 dp). */
-val SwatchSize = 32.dp
-val SwatchSelectedSize = 28.dp
-val SwatchRingSize = 40.dp
+/** A habit colour: a 36 dp circle, the picked one in a 46 dp ring with a gap between them. */
+val SwatchSize = 36.dp
+val SwatchRingSize = 46.dp
 
+/**
+ * The habit colours in one row that share the width evenly. The picked one gets a check and a ring
+ * in its own colour. On a narrow phone the circles shrink, so the ring never touches the next one.
+ */
 @Composable
 fun ColorSwatchRow(swatches: List<Swatch>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        swatches.forEachIndexed { i, swatch ->
-            val isSelected = i == selected
-            // Each cell is at least a 48 dp touch target; the circle stays smaller inside it.
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(TouchTarget)
-                    .clip(CircleShape)
-                    .selectable(isSelected, role = Role.RadioButton) { if (!isSelected) haptics.tick(); onSelect(i) }
-                    .semantics { contentDescription = swatch.label },
-                contentAlignment = Alignment.Center,
-            ) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val ring = SwatchRingSize - SwatchSize
+        val size = minOf(SwatchSize, maxWidth / swatches.size - ring / 2 - BorderThin)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            swatches.forEachIndexed { i, swatch ->
+                val isSelected = i == selected
                 Box(
                     Modifier
-                        .size(SwatchRingSize)
-                        .then(if (isSelected) Modifier.border(BorderThick, swatch.color, CircleShape) else Modifier),
+                        .weight(1f)
+                        .height(TouchTarget)
+                        .selectable(isSelected, remember { MutableInteractionSource() }, indication = null, role = Role.RadioButton) { if (!isSelected) haptics.tick(); onSelect(i) }
+                        .semantics { contentDescription = swatch.label },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        Modifier.size(if (isSelected) SwatchSelectedSize else SwatchSize).background(swatch.color, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
+                    // The ring may be wider than its share of the row.
+                    if (isSelected) Box(Modifier.requiredSize(size + ring).border(PickedRingStroke, swatch.color, CircleShape))
+                    Box(Modifier.size(size).background(swatch.color, CircleShape), contentAlignment = Alignment.Center) {
                         if (isSelected) {
-                            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = swatch.onColor, modifier = Modifier.size(IconSizeTiny))
+                            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = swatch.onColor, modifier = Modifier.size(IconSizeChip))
                         }
                     }
                 }

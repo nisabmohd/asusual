@@ -27,12 +27,9 @@
     <string name="note_written_at">लिखा गया %1$s, %2$s</string>
     <string name="percent">%1$d%%</string>
     <string name="welcome_title">छोटी आदतें,\nईमानदारी से निभाई गईं।</string>
-    <string name="welcome_body">पूरा करने के लिए स्वाइप करें, थोड़ा हुआ हो तो उतना दर्ज करें, ज़रूरत हो तो छोड़ दें, और उन दिनों के बारे में लिखें जो योजना के मुताबिक नहीं गए।</string>
-    <string name="welcome_feature_log">दर्ज करने के लिए स्वाइप करें, दबाकर रखें या टैप करें</string>
-    <string name="welcome_feature_journal">हर आदत से जुड़ी डायरी</string>
-    <string name="welcome_feature_widget">होम स्क्रीन पर पूरा हफ़्ता एक नज़र में</string>
+    <string name="welcome_body">पूरा करने के लिए स्वाइप करें, थोड़ा हुआ हो तो उतना दर्ज करें, ज़रूरत हो तो छोड़ दें।</string>
     <string name="welcome_start">शुरू करें</string>
-    <string name="welcome_footer">मुफ़्त और ओपन सोर्स। आपका डेटा इसी डिवाइस पर रहता है।</string>
+    <string name="welcome_footer">निजी। कोई विज्ञापन नहीं। ओपन सोर्स।</string>
     <string name="journal_title">डायरी</string>
     <string name="filter_by_date">तारीख से फ़िल्टर करें</string>
     <string name="journal_show_all">सभी नोट दिखाएं</string>
@@ -98,8 +95,6 @@
     <string name="clear_entry_on">%2$s को %1$s की एंट्री हटाएं</string>
     <string name="less">कम</string>
     <string name="more">ज़्यादा</string>
-    <string name="unit_percent">%1$s · %2$d%%</string>
-    <string name="add_a_note">नोट जोड़ें</string>
     <string name="log_amount">मात्रा दर्ज करें</string>
     <string name="open_habit">%1$s खोलें</string>
     <string name="mark_not_done">%1$s को नहीं हुआ मार्क करें</string>
@@ -115,6 +110,7 @@
     <string name="overall">कुल</string>
     <string name="previous_week">पिछला हफ़्ता</string>
     <string name="next_week">अगला हफ़्ता</string>
+    <string name="week_complete_past">उस हफ़्ते %1$d%% पूरा</string>
     <string name="week_complete">इस हफ़्ते %1$d%% पूरा</string>
     <string name="edit_day">%1$s बदलें</string>
     <string name="mark_description">%1$s, %2$s: %3$s</string>
@@ -163,7 +159,7 @@
     <string name="theme_light">हल्की</string>
     <string name="theme_dark">गहरी</string>
     <string name="dynamic_color">डायनैमिक रंग</string>
-    <string name="dynamic_color_desc">एक्सेंट की जगह आपके वॉलपेपर के रंग</string>
+    <string name="dynamic_color_desc">आपके वॉलपेपर के रंग</string>
     <string name="font">फ़ॉन्ट</string>
     <string name="general">सामान्य</string>
     <string name="week_starts_on">हफ़्ता शुरू होता है</string>
@@ -184,7 +180,7 @@
     <string name="read_failed">फ़ाइल पढ़ी नहीं जा सकी।</string>
     <string name="export_to_file">फ़ाइल में एक्सपोर्ट करें</string>
     <string name="import_from_file">फ़ाइल से इम्पोर्ट करें</string>
-    <string name="import_desc">मौजूदा डेटा की जगह बैकअप लगाएं</string>
+    <string name="import_desc">JSON आपके डेटा की जगह लेता है, CSV उसमें जोड़ता है</string>
     <string name="backup_to_file">फ़ाइल में बैकअप</string>
     <string name="drive_back_up_now">अभी बैकअप लें</string>
     <string name="drive_backing_up">बैकअप हो रहा है…</string>
@@ -211,7 +207,7 @@
     <string name="drive_time_today">आज, %1$s</string>
     <string name="drive_time_yesterday">कल, %1$s</string>
     <string name="drive_replace_title">मौजूदा डेटा बदलें?</string>
-    <string name="drive_replace_text">यह वापस नहीं होगा। अगर आप इसे रखना चाहते हैं तो पहले एक फ़ाइल एक्सपोर्ट करें।</string>
+    <string name="drive_replace_text">इसके तुरंत बाद आप इसे वापस ले सकते हैं।</string>
     <string name="drive_restored_from">%1$s का बैकअप वापस लाया गया</string>
     <string name="drive_switch_account">खाता बदलें</string>
     <string name="drive_disconnect">डिस्कनेक्ट करें</string>
@@ -253,7 +249,6 @@
     <string name="sponsor">स्पॉन्सर करें</string>
     <string name="name">नाम</string>
     <string name="icon">आइकन</string>
-    <string name="more_icons">और आइकन</string>
     <string name="color">रंग</string>
     <string name="how_track">आप इसे कैसे दर्ज करेंगे?</string>
     <string name="track_check">टिक करें</string>
@@ -266,7 +261,6 @@
     <string name="step_hint">कुछ हिस्सा दर्ज करने के लिए आदत को दबाकर रखें। − / + और स्लाइडर कदम जितना बढ़ते हैं: 1 पेज, 500 कदम, 0.25 घंटा।</string>
     <string name="days">दिन</string>
     <string name="reminder">रिमाइंडर</string>
-    <string name="reminder_hint">ऊपर चुने दिनों पर · बदलने के लिए टैप करें</string>
     <string name="exact_alarm_hint">सटीक अलार्म की अनुमति न देने पर रिमाइंडर 10 मिनट तक देर से आ सकते हैं।</string>
     <string name="allow">अनुमति दें</string>
     <string name="notifications_off_hint">सूचनाएं बंद हैं, इसलिए रिमाइंडर नहीं दिखेंगे।</string>
@@ -275,7 +269,6 @@
     <string name="ask_note_desc">छोड़ने पर नोट खुलता है, और खाली रहने पर रात 9 बजे याद दिलाता है</string>
     <string name="show_widget">होम स्क्रीन विजेट पर दिखाएं</string>
     <string name="show_widget_desc">हफ़्ते और आज के विजेट</string>
-    <string name="reminder_time">रिमाइंडर का समय</string>
     <string name="pick_one_day">कम से कम एक दिन चुनें</string>
     <string name="icon_group_health">सेहत</string>
     <string name="icon_group_fitness">फ़िटनेस</string>
@@ -480,27 +473,15 @@
         <item quantity="other">%1$d नोट</item>
     </plurals>
 
-    <!-- Sample data a fresh install starts with (data/SampleData.kt) -->
-    <string name="sample_wake">7 बजे उठना</string>
-    <string name="sample_read">पढ़ना</string>
-    <string name="sample_water">पानी पीना</string>
-    <string name="sample_no_sugar">चीनी नहीं</string>
-    <string name="sample_workout">व्यायाम</string>
-    <string name="sample_vitamins">विटामिन</string>
-    <string name="sample_walk">बाहर टहलना</string>
-    <string name="sample_journal">शाम की डायरी</string>
-    <string name="sample_unit_pages">पेज</string>
-    <string name="sample_unit_glasses">गिलास</string>
-    <string name="sample_note_sugar_today">ऑफ़िस में जन्मदिन का केक। एक छोटा टुकड़ा खाया और रुक गया।</string>
-    <string name="sample_note_read">सिर्फ़ 8 पेज, नींद आ गई। रात 10 बजे से पहले शुरू करना है।</string>
-    <string name="sample_note_workout">पैरों का दिन। अच्छा लगा, स्क्वाट में 5 किलो बढ़ाया।</string>
-    <string name="sample_note_journal">हफ़्ते के बारे में पूरा एक पेज लिखा। उम्मीद से ज़्यादा शांत।</string>
-    <string name="sample_note_sugar">लंबा दिन, घर लौटते हुए चॉकलेट ले ली। दोपहर का खाना नहीं खाया था।</string>
-    <string name="sample_note_walk">काम के बाद झील के किनारे लंबी सैर। फ़ोन जेब में ही रहा।</string>
-    <string name="sample_note_water">व्यस्त दिन, बोतल घर पर भूल गया।</string>
-    <string name="sample_card_title">सैंपल आदतें</string>
-    <string name="sample_card_body">आज़माने के लिए स्वाइप करें या दबाकर रखें</string>
-    <string name="sample_remove">हटाएँ</string>
+    <!-- The habits Get started suggests (data/StarterHabits.kt) -->
+    <string name="starter_wake">7 बजे उठना</string>
+    <string name="starter_read">पढ़ना</string>
+    <string name="starter_water">पानी पीना</string>
+    <string name="starter_workout">व्यायाम</string>
+    <string name="starter_vitamins">विटामिन</string>
+    <string name="starter_journal">शाम की डायरी</string>
+    <string name="starter_unit_pages">पेज</string>
+    <string name="starter_unit_glasses">गिलास</string>
     <plurals name="days_kept">
         <item quantity="one">%2$d में से %1$d दिन</item>
         <item quantity="other">%2$d में से %1$d दिन</item>
@@ -524,7 +505,7 @@
     <string name="welcome_pick_body">छोटी शुरुआत करें। आप इन्हें कभी भी बदल सकते हैं या और जोड़ सकते हैं।</string>
     <string name="welcome_own_hint">आपकी अपनी आदत</string>
     <string name="welcome_own_add">यह आदत जोड़ें</string>
-    <string name="welcome_skip">अभी छोड़ें</string>
+    <string name="welcome_skip">छोड़ें</string>
     <string name="welcome_continue">आगे बढ़ें</string>
     <string name="welcome_try_title">इस कार्ड पर आज़माएँ</string>
     <string name="welcome_try_body">बस अभ्यास: यहाँ कुछ भी सेव नहीं होता। आज की हर आदत ऐसे ही काम करती है।</string>
@@ -615,7 +596,6 @@
     <string name="export_format">फ़ाइल फ़ॉर्मैट</string>
     <string name="export_json_desc">बैकअप जिसे फिर से इंपोर्ट कर सकते हैं</string>
     <string name="export_csv_desc">किसी भी स्प्रेडशीट में खुलता है</string>
-    <string name="import_short_desc">JSON बैकअप</string>
     <string name="last_exported_today">आज एक्सपोर्ट किया, %1$s</string>
     <string name="last_exported_yesterday">कल एक्सपोर्ट किया, %1$s</string>
     <string name="last_exported_date">%1$s को एक्सपोर्ट किया</string>
@@ -631,7 +611,6 @@
     <string name="support_rate_line">बस कुछ सेकंड लगते हैं</string>
     <string name="support_star_line">दूसरों को Asusual ढूँढने में मदद करता है</string>
     <string name="support_sponsor_line">इसे आगे बढ़ाता है</string>
-    <string name="notify_snooze">बाद में याद दिलाएँ</string>
     <string name="notify_snooze_minutes">%1$d मिनट बाद</string>
     <string name="notify_add_step">+%1$s</string>
     <string name="reminder_type_notification">सूचना</string>
@@ -639,7 +618,6 @@
     <string name="reminder_type_alarm">अलार्म</string>
     <string name="reminder_type_alarm_desc">जब तक आप कुछ न करें, पूरी स्क्रीन पर बजता है</string>
     <string name="set_reminder">रिमाइंडर सेट करें</string>
-    <string name="reminder_card_line">%1$s · ऊपर वाले दिनों पर · बदलने के लिए टैप करें</string>
     <string name="reminder_card_off">बंद · समय चुनने के लिए टैप करें</string>
     <string name="reminder_card_hint">समय और प्रकार बदलने के लिए रिमाइंडर पर टैप करें।</string>
     <string name="alarm_slide">हो गया मार्क करने के लिए स्लाइड करें</string>
@@ -663,12 +641,12 @@
     <string name="alarm_need_full_screen">अलार्म पूरी स्क्रीन पर दिखाएँ</string>
     <string name="alarm_need_full_screen_desc">फ़ोन लॉक होने पर भी अलार्म पूरी स्क्रीन पर आता है।</string>
     <string name="alarm_overlay">दूसरे ऐप के ऊपर दिखाएँ</string>
-    <string name="alarm_overlay_desc">वैकल्पिक · अलार्म दूसरे ऐप्स के ऊपर खुल सकता है</string>
+    <string name="alarm_overlay_desc">वैकल्पिक। फ़ोन रोके तो भी अलार्म खोलता है।</string>
     <string name="alarm_lock_screen">लॉक स्क्रीन और पॉप-अप</string>
     <string name="alarm_lock_screen_desc">Asusual की ऐप जानकारी में दोनों चालू करें</string>
     <string name="alarm_battery">बैटरी</string>
     <string name="alarm_battery_desc">“प्रतिबंधित न करें” चुनें ताकि अलार्म बंद न हों</string>
-    <string name="alarm_use_notification">इसके बजाय सूचना दें</string>
+    <string name="alarm_use_notification">सूचना चुनें</string>
     <string name="alarms_sound_section">आवाज़</string>
     <string name="alarm_sound">अलार्म की आवाज़</string>
     <string name="alarm_vibrate">कंपन</string>
@@ -682,21 +660,12 @@
     <string name="alarm_sound_playing">बज रही है</string>
     <string name="alarm_sound_choose">फ़ोन से चुनें</string>
     <string name="alarm_sound_choose_desc">आपके फ़ोन की कोई भी आवाज़</string>
-    <string name="reminder_card_fix">अलार्म · %1$s · ठीक करने के लिए टैप करें</string>
-    <string name="reminder_card_fix_notification">सूचना · %1$s · ठीक करने के लिए टैप करें</string>
-    <string name="reminder_fix_notifications">सूचनाएँ बंद हैं</string>
-    <string name="reminder_fix_exact">देर से बज सकता है</string>
-    <string name="reminder_fix_full_screen">फ़ुल स्क्रीन पर नहीं बज सकता</string>
     <!-- 1.6.2: More → Reminders & alarms (design 2026-11-09) -->
     <string name="reminders_alarms">रिमाइंडर और अलार्म</string>
     <string name="reminders_section">रिमाइंडर</string>
     <string name="allow_asusual_to">Asusual को अनुमति दें</string>
-    <string name="extra_phone_settings">फ़ोन की अतिरिक्त सेटिंग</string>
-    <string name="extra_phone_settings_desc">सिर्फ़ कुछ फ़ोन पर ज़रूरी</string>
-    <string name="extra_phone_settings_text">कुछ फ़ोन अपने आप अलार्म रोक देते हैं। Android यह नहीं बता सकता कि ये चालू हैं या नहीं, इसलिए इन्हें एक बार देख लें।</string>
     <string name="notification_sound">सूचना की आवाज़</string>
     <string name="notification_sound_desc">फ़ोन की सेटिंग में बदलें</string>
-    <string name="reminders_all_allowed">सूचनाएं और अलार्म की अनुमति है</string>
     <string name="reminders_off_notifications">सूचनाएं बंद हैं</string>
     <string name="reminders_off_exact">अलार्म देर से बज सकते हैं</string>
     <string name="reminders_off_full_screen">अलार्म फ़ुल स्क्रीन नहीं बज सकते</string>
@@ -723,26 +692,286 @@
     <string name="icon_scripture">धर्मग्रंथ</string>
     <!-- Ask first, then Undo (2026-11-11) -->
     <string name="action_clear">मिटाएँ</string>
-    <string name="action_remove">हटाएँ</string>
     <string name="archive_habit_title">%1$s को संग्रह करें?</string>
     <string name="archive_habit_text">यह आज, विजेट और रिमाइंडर से हट जाएगी। इसके दिन और नोट बने रहेंगे, और आप इसे आदतें प्रबंधित करें से वापस ला सकते हैं।</string>
     <string name="habit_archived">%1$s संग्रहित</string>
     <string name="habit_restored">%1$s वापस लाई गई</string>
     <string name="habit_deleted">%1$s हटाई गई</string>
-    <string name="sample_remove_title">सैंपल डेटा हटाएँ?</string>
-    <string name="sample_remove_text">सैंपल आदतें उनके दिनों और नोट्स के साथ हट जाएँगी। आपकी अपनी आदतें रहेंगी।</string>
-    <string name="sample_data_removed">सैंपल डेटा हटाया गया</string>
     <string name="clear_suggestions_title">सुझावों का इतिहास मिटाएँ?</string>
     <string name="clear_suggestions_text">लिखने के सुझाव अब तक लिखे नोट्स से नहीं सीखेंगे। आपके नोट्स रहेंगे।</string>
     <string name="drive_disconnect_title">Google Drive डिस्कनेक्ट करें?</string>
     <string name="drive_disconnect_text">अपने-आप बैकअप रुक जाएँगे। आपके बैकअप Drive में रहेंगे।</string>
     <string name="about_open_source_line">कोई विज्ञापन नहीं · कोई ट्रैकिंग नहीं · GPL v3</string>
     <string name="line_pair">%1$s · %2$s</string>
-    <string name="skipped_at">%1$s पर छोड़ा</string>
-    <string name="amount_done">%1$s पूरे</string>
     <string name="backups_export_hint">अभी बैकअप नहीं · एक कॉपी एक्सपोर्ट करें</string>
-    <string name="backups_connect_hint">अभी बैकअप नहीं · Google Drive जोड़ें</string>
-    <string name="amount_to_go">%1$s बाकी</string>
-    <string name="done_yesterday">कल किया</string>
-    <string name="last_done_on">आखिरी बार %1$s</string>
+    <string name="backups_connect_hint">Google Drive कनेक्ट नहीं है</string>
+    <!-- Flexible goals, pause, timer, limits, share and Health Connect (design 2026-12-24). -->
+    <string name="today_lower">आज</string>
+    <string name="this_week_lower">इस हफ़्ते</string>
+    <string name="add_habit">आदत जोड़ें</string>
+    <string name="pick_days">तय दिन</string>
+    <string name="any_days">कोई भी दिन</string>
+    <string name="fewer_days">कम दिन</string>
+    <string name="more_days">ज़्यादा दिन</string>
+    <string name="week_progress">इस हफ़्ते %2$d में से %1$d</string>
+    <string name="week_ratio">%2$d में से %1$d</string>
+    <string name="week_extra">%1$s · %2$d अतिरिक्त</string>
+    <string name="done_for_this_week">इस हफ़्ते का पूरा</string>
+    <string name="week_streak">हफ़्ते का सिलसिला</string>
+    <string name="streak_weeks_short">%1$d हफ़्ते</string>
+    <string name="every_day_lower">हर दिन</string>
+    <string name="weekdays_lower">सोम से शुक्र</string>
+    <string name="weekends_lower">सप्ताहांत</string>
+    <string name="legend_free">खाली</string>
+    <string name="mark_free_lower">खाली दिन</string>
+    <string name="mark_paused_lower">रोका गया</string>
+    <string name="mark_before_start_lower">शुरुआत से पहले</string>
+    <string name="since_date">%1$s से</string>
+    <string name="log_before_start">शुरुआत से पहले का दिन दर्ज करने के लिए उस पर टैप करें</string>
+    <string name="pause">रोकें</string>
+    <string name="pause_desc">छुट्टी या बीमारी। आपका सिलसिला बना रहेगा।</string>
+    <string name="pause_title">%1$s रोकें</string>
+    <string name="pause_text">कोई रिमाइंडर नहीं। रोके गए दिन गिने नहीं जाते।</string>
+    <string name="pause_3_days">3 दिन के लिए</string>
+    <string name="pause_week">एक हफ़्ते के लिए</string>
+    <string name="pause_2_weeks">2 हफ़्ते के लिए</string>
+    <string name="pause_until_resume">जब तक मैं फिर शुरू न करूँ</string>
+    <string name="pause_until_resume_desc">आदत के पेज से फिर शुरू करें</string>
+    <string name="pause_pick_date">तारीख चुनें</string>
+    <string name="pause_pick_date_desc">कैलेंडर खुलेगा</string>
+    <string name="back_on">%1$s को वापस</string>
+    <string name="habit_paused_until">%1$s %2$s तक रोकी गई</string>
+    <string name="habit_paused">%1$s रोकी गई</string>
+    <string name="habit_resumed">%1$s फिर शुरू</string>
+    <string name="paused">रोकी गई</string>
+    <string name="paused_until">%1$s तक रोकी गई</string>
+    <string name="paused_desc">रोके गए दिन गिने नहीं जाते</string>
+    <string name="resume">फिर शुरू करें</string>
+    <string name="everything_paused">सब कुछ रुका हुआ है</string>
+    <string name="everything_paused_until">आराम करें। आपकी आदतें %1$s को वापस आएँगी, या “आदतें” में जाकर कोई एक फिर शुरू करें।</string>
+    <string name="everything_paused_open">आराम करें। जब तैयार हों, “आदतें” में जाकर कोई आदत फिर शुरू करें।</string>
+    <string name="timer">टाइमर</string>
+    <string name="timer_line">टाइमर · %2$s में से %1$s</string>
+    <string name="timer_running">चल रहा है</string>
+    <string name="timer_paused">रुका हुआ</string>
+    <string name="timer_goal_reached">लक्ष्य पूरा</string>
+    <string name="timer_stop">रोकें</string>
+    <string name="timer_stop_for">%1$s का टाइमर रोकें</string>
+    <string name="timer_of">%1$s में से</string>
+    <string name="channel_timer">टाइमर</string>
+    <string name="channel_timer_desc">चल रहा टाइमर दिखाता है, बिना आवाज़ के</string>
+    <string name="add_time">समय जोड़ें</string>
+    <string name="change_time">%1$s बदलें</string>
+    <string name="remove_time">%1$s हटाएँ</string>
+    <string name="reminder_hint_several">समय बदलने के लिए उस पर टैप करें। पूरा होने के बाद बाकी रिमाइंडर नहीं आएँगे।</string>
+    <string name="limit_hint">रिंग सीमा की ओर भरती है। सीमा पर या उससे कम हो तो पूरा।</string>
+    <string name="limit_goal">ज़्यादा से ज़्यादा %1$s</string>
+    <string name="limit_nothing">अभी कुछ नहीं · ज़्यादा से ज़्यादा %1$s</string>
+    <string name="limit_progress">%1$s, ज़्यादा से ज़्यादा %2$s</string>
+    <string name="limit_over">%1$s · ज़्यादा से ज़्यादा %2$s</string>
+    <string name="limit_left">%1$s बाकी</string>
+    <string name="limit_over_by">%1$s ज़्यादा</string>
+    <string name="limit_note_hint">कैसा चल रहा है?</string>
+    <string name="part_morning">सुबह</string>
+    <string name="part_afternoon">दोपहर</string>
+    <string name="part_evening">शाम</string>
+    <string name="part_any_time">कभी भी</string>
+    <string name="share_habit">%1$s शेयर करें</string>
+    <string name="health_fill">Health Connect से भरें</string>
+    <string name="health_sub">Asusual सिर्फ़ वही पढ़ता है जो आप यहाँ चुनते हैं।</string>
+    <string name="health_reads_only">%1$s · सिर्फ़ पढ़ता है</string>
+    <string name="health_manual_wins">आपका खुद दर्ज किया हुआ हमेशा मान्य रहेगा।</string>
+    <string name="health_steps">कदम</string>
+    <string name="health_steps_desc">आपके फ़ोन या घड़ी से</string>
+    <string name="health_sleep">नींद</string>
+    <string name="health_sleep_desc">पिछली रात सोए हुए घंटे</string>
+    <string name="health_exercise">कसरत</string>
+    <string name="health_exercise_desc">किसी भी कसरत के मिनट</string>
+    <string name="health_off">बंद</string>
+    <string name="health_off_desc">खुद दर्ज करें</string>
+    <string name="health_allow_steps">Health Connect में कदमों की अनुमति दें</string>
+    <string name="health_allow_sleep">Health Connect में नींद की अनुमति दें</string>
+    <string name="health_allow_exercise">Health Connect में कसरत की अनुमति दें</string>
+    <string name="health_from">Health Connect से</string>
+    <string name="today_none_title">अभी यहाँ कुछ नहीं</string>
+    <string name="today_none_text">आदत जोड़ें, वह तय दिनों पर यहाँ दिखेगी।</string>
+    <string name="habits_none_title">अभी कोई आदत नहीं</string>
+    <string name="habits_none_text">एक छोटी चीज़ से शुरू करें जो आप ज़्यादातर दिन करना चाहते हैं।</string>
+    <string name="insights_none_title">अभी दिखाने लायक कुछ नहीं</string>
+    <string name="insights_none_text">कुछ दिन दर्ज करें, आपके पैटर्न यहाँ दिखेंगे।</string>
+    <string name="on_this_phone">इस फ़ोन पर</string>
+    <string name="on_this_phone_meta">कुछ फ़ोन पर ज़रूरी</string>
+    <string name="alarm_setup_text">इन्हें चालू करें ताकि फ़ोन लॉक होने पर भी अलार्म समय पर बजें।</string>
+    <string name="alarm_sound_hint">सुनने के लिए किसी पर टैप करें।</string>
+    <string name="alarm_need_notifications_short">रिमाइंडर और उसके बटन दिखाता है</string>
+    <string name="alarm_need_exact_short">ताकि Android इन्हें देर से न बजाए</string>
+    <string name="alarm_need_full_screen_short">लॉक होने पर भी पूरी स्क्रीन पर</string>
+    <string name="alarm_battery_short">“प्रतिबंधित न करें” चुनें</string>
+    <plurals name="week_must_do">
+        <item quantity="one">%1$d बाकी, %2$d दिन बचा</item>
+        <item quantity="other">%1$d बाकी, %2$d दिन बचे</item>
+    </plurals>
+    <!-- The number is shown beside it, always 1 to 6. -->
+    <plurals name="any_days_unit" tools:ignore="ImpliedQuantity">
+        <item quantity="one">दिन हफ़्ते में</item>
+        <item quantity="other">दिन हफ़्ते में</item>
+    </plurals>
+    <plurals name="any_days_hint">
+        <item quantity="one">%2$s से %3$s तक, अपनी पसंद का %1$d दिन।</item>
+        <item quantity="other">%2$s से %3$s तक, अपनी पसंद के %1$d दिन।</item>
+    </plurals>
+    <plurals name="until_done">
+        <item quantity="one">%1$d पूरे होने तक</item>
+        <item quantity="other">%1$d पूरे होने तक</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="one">%1$d हफ़्ते का सिलसिला</item>
+        <item quantity="other">%1$d हफ़्ते का सिलसिला</item>
+    </plurals>
+    <plurals name="best_streak_weeks">
+        <item quantity="one">सबसे लंबा सिलसिला · %1$d हफ़्ता</item>
+        <item quantity="other">सबसे लंबा सिलसिला · %1$d हफ़्ते</item>
+    </plurals>
+    <plurals name="week_count">
+        <item quantity="one">%1$d हफ़्ता</item>
+        <item quantity="other">%1$d हफ़्ते</item>
+    </plurals>
+    <plurals name="best_days">
+        <item quantity="one">सबसे लंबा %1$d दिन</item>
+        <item quantity="other">सबसे लंबा %1$d दिन</item>
+    </plurals>
+    <plurals name="best_weeks">
+        <item quantity="one">सबसे लंबा %1$d हफ़्ता</item>
+        <item quantity="other">सबसे लंबा %1$d हफ़्ते</item>
+    </plurals>
+    <plurals name="heatmap_weeks">
+        <item quantity="one">%1$s: %2$d हफ़्ते का सिलसिला, सबसे लंबा %3$d, पिछले %4$d हफ़्ते</item>
+        <item quantity="other">%1$s: %2$d हफ़्ते का सिलसिला, सबसे लंबा %3$d, पिछले %4$d हफ़्ते</item>
+    </plurals>
+    <string name="connected_apps">जुड़े हुए ऐप</string>
+    <string name="google_drive">Google Drive</string>
+    <string name="health_connect">Health Connect</string>
+    <string name="connected_backups">बैकअप · %1$s</string>
+    <string name="not_connected">कनेक्ट नहीं है</string>
+    <string name="connected_health_unused">कनेक्ट है, अभी कोई आदत इसका इस्तेमाल नहीं करती</string>
+    <string name="health_steps_lower">कदम</string>
+    <string name="health_sleep_lower">नींद</string>
+    <string name="health_exercise_lower">कसरत</string>
+    <string name="how_to_use_asusual">Asusual का इस्तेमाल कैसे करें</string>
+    <string name="how_to_line">स्वाइप, दबाकर रखना, नोट और बहुत कुछ</string>
+    <string name="how_to">इस्तेमाल कैसे करें</string>
+    <string name="how_on_today">“आज” पर</string>
+    <string name="how_tap_desc">एक टैप में हो गया। वापस लेने के लिए फिर टैप करें।</string>
+    <string name="how_hold_desc">थोड़ा हिस्सा दर्ज करें, जैसे 20 में से 15 पेज</string>
+    <string name="how_note_desc">कार्ड दबाकर रखें और लिखें कि कैसा रहा</string>
+    <string name="path_two">%1$s › %2$s</string>
+    <string name="how_past">बीता दिन ठीक करें</string>
+    <string name="how_past_desc">%1$s में किसी भी दिन पर टैप करें</string>
+    <string name="how_reminders">एक से ज़्यादा रिमाइंडर</string>
+    <string name="how_reminders_desc">आदत के रिमाइंडर के नीचे “%1$s”</string>
+    <string name="how_break">थोड़ा विराम लें</string>
+    <string name="how_break_desc">%1$s। आपका सिलसिला बना रहता है।</string>
+    <string name="how_your_data">आपका डेटा</string>
+    <string name="how_back_up">बैकअप लें</string>
+    <string name="how_back_up_desc">%1$s, Google Drive में</string>
+    <string name="how_back_up_file_desc">%1$s, फ़ाइल में</string>
+    <string name="how_health_desc">मापी जाने वाली आदत में इसे चालू करें</string>
+    <string name="journal_prompt_title">आज का दिन कैसा रहा?</string>
+    <string name="journal_prompt_line">%1$d दर्ज, अभी कोई नोट नहीं</string>
+    <string name="journal_prompt_write">लिखें</string>
+    <string name="journal_write_about">किस बारे में लिखें</string>
+    <string name="journal_write_about_sub">आज दर्ज, अभी कोई नोट नहीं</string>
+    <string name="journal_not_today">आज नहीं</string>
+    <string name="duration_h_min">%1$s %2$s %3$d मिनट</string>
+    <string name="duration_min">%1$d मिनट</string>
+    <plurals name="connected_health_reads">
+        <item quantity="one">%2$d आदत के लिए %1$s पढ़ता है</item>
+        <item quantity="other">%2$d आदतों के लिए %1$s पढ़ता है</item>
+    </plurals>
+
+    <!-- 2.0.0: limits, CSV import (design 2026-12-24) -->
+    <string name="count_it_as">इसे ऐसे गिनें</string>
+    <string name="count_it_as_text">आप इसे कभी भी बदल सकते हैं।</string>
+    <string name="limit">सीमा</string>
+    <string name="count_target_desc">कम से कम इतना, जैसे 20 पेज</string>
+    <string name="count_limit_desc">ज़्यादा से ज़्यादा इतना, जैसे 2 कप</string>
+    <string name="ai_instructions">AI के लिए निर्देश कॉपी करें</string>
+    <string name="ai_instructions_short">निर्देश कॉपी करें</string>
+    <string name="ai_instructions_desc">अपने पुराने डेटा के साथ किसी भी AI चैट में पेस्ट करें</string>
+    <string name="ai_instructions_copied">कॉपी हो गया। आप जो पेस्ट करेंगे वह उस AI की कंपनी के पास जाएगा।</string>
+    <string name="csv_counts">%1$s और %2$s</string>
+    <string name="csv_add_title">%1$s जोड़ें?</string>
+    <string name="csv_add_text">%1$s से। जो दिन पहले से दर्ज हैं, वे और उनके नोट वैसे ही रहेंगे।</string>
+    <string name="csv_added">जोड़ा गया: %1$s</string>
+    <string name="csv_nothing_new">इस फ़ाइल का सब कुछ पहले से यहाँ है</string>
+    <string name="csv_unreadable_title">यह फ़ाइल पढ़ी नहीं जा सकी</string>
+    <string name="csv_unreadable_text">Asusual वह CSV पढ़ता है जिसमें date, habit और status कॉलम हों, जैसे 2026-11-15, पढ़ना, done। status में done, partial या skip लिखें।</string>
+    <string name="action_add">जोड़ें</string>
+    <string name="action_ok">ठीक है</string>
+    <plurals name="csv_day_count">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <plurals name="csv_rows_failed">
+        <item quantity="one">%1$d पंक्ति पढ़ी नहीं जा सकी</item>
+        <item quantity="other">%1$d पंक्तियाँ पढ़ी नहीं जा सकीं</item>
+    </plurals>
+
+    <!-- More → Features and Today's card that leads there (design 2026-12-31). -->
+    <string name="alarms">अलार्म</string>
+    <string name="not_now">अभी नहीं</string>
+    <string name="turn_off">बंद करें</string>
+    <string name="features_footer">चालू करने तक बंद रहते हैं। बंद करने पर सुविधा सिर्फ़ छिपती है, और जो आदतें उसे इस्तेमाल कर रही हैं वे चलती रहेंगी।</string>
+    <string name="feature_groups">दिन के समय के समूह</string>
+    <string name="feature_groups_line">सुबह, दोपहर और शाम</string>
+    <string name="feature_note_prompt">नोट के लिए पूछना</string>
+    <string name="feature_note_prompt_line">बिना नोट वाले दिनों में पूछता है “आज का दिन कैसा रहा?”</string>
+    <string name="feature_limits">सीमाएँ</string>
+    <string name="feature_limits_line">उन चीज़ों के लिए जो कम करनी हैं, जैसे कॉफ़ी</string>
+    <string name="feature_timer_line">मिनट वाली आदतों पर टाइमर चलाएँ और रोकें</string>
+    <string name="feature_alarms_line">पूरी स्क्रीन पर बजने वाले रिमाइंडर</string>
+    <string name="feature_health_line">आपके कदम खुद दर्ज करता है</string>
+    <string name="features_off_limits">सीमाएँ बंद करें?</string>
+    <string name="features_off_alarms">अलार्म बंद करें?</string>
+    <string name="features_off_health">Health Connect बंद करें?</string>
+    <string name="features_card_title">और भी चाहिए?</string>
+    <string name="features_card_line">टाइमर, अलार्म, समूह और बहुत कुछ। सिर्फ़ वही चालू करें जो काम आए।</string>
+    <string name="features_card_see">देखें</string>
+    <string name="reminder_card_hint_time">समय बदलने के लिए रिमाइंडर पर टैप करें।</string>
+    <plurals name="features_off_limits_text">
+        <item quantity="one">%1$s में सीमा है। वह वैसे ही चलती रहेगी, बस नई आदत में सीमा नहीं दिखेगी।</item>
+        <item quantity="other">%1$s में सीमा है। वह वैसे ही चलती रहेगी, बस नई आदत में सीमा नहीं दिखेगी।</item>
+    </plurals>
+    <plurals name="features_off_alarms_text">
+        <item quantity="one">%1$s में अलार्म है। वह बजता रहेगा, बस नई आदत में अलार्म नहीं दिखेगा।</item>
+        <item quantity="other">%1$s में अलार्म है। वह बजता रहेगा, बस नई आदत में अलार्म नहीं दिखेगा।</item>
+    </plurals>
+    <plurals name="features_off_health_text">
+        <item quantity="one">%1$s में Health Connect है। वह वैसे ही चलता रहेगा, बस नई आदत में Health Connect नहीं दिखेगा।</item>
+        <item quantity="other">%1$s में Health Connect है। वह वैसे ही चलता रहेगा, बस नई आदत में Health Connect नहीं दिखेगा।</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="one">%1$s, %2$s और %3$d अन्य</item>
+        <item quantity="other">%1$s, %2$s और %3$d अन्य</item>
+    </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">आदतों के विकल्प</string>
+    <string name="habit_options_line">हफ़्ते की शुरुआत, समूह, सीमाएँ, टाइमर</string>
+    <string name="extras">अतिरिक्त सुविधाएँ</string>
+    <string name="help">मदद</string>
+    <string name="default_reminder_at">डिफ़ॉल्ट रिमाइंडर %1$s</string>
+    <string name="ring_like_alarm">अलार्म की तरह बजे</string>
+    <string name="ring_like_alarm_desc">रिमाइंडर पूरी स्क्रीन पर आ सकता है और रोकने तक बजता रह सकता है</string>
+    <string name="journal_settings_line">नोट के लिए पूछना, लिखने के सुझाव</string>
+    <string name="journal_prompts">सवाल</string>
+    <string name="journal_writing">लिखना</string>
+    <string name="make_it_yours">इसे अपना बनाएँ</string>
+    <string name="make_it_yours_text">सब वैकल्पिक है। ये सभी “और” में भी मिलेंगे।</string>
+    <string name="make_limits_line">उन चीज़ों के लिए जो कम करनी हैं</string>
+    <string name="make_timer_line">मिनट और घंटे वाली आदतों के लिए</string>
+    <string name="make_note_line">डायरी में पूछता है कि आज का दिन कैसा रहा</string>
+    <string name="icon_and_color">आइकन और रंग</string>
+    <string name="icon_and_color_hint">आइकन और उसका रंग बदलने के लिए उस पर टैप करें।</string>
+    <string name="all_icons">सभी आइकन</string>
 </resources>

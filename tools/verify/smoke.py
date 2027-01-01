@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """End-to-end smoke check of every Asusual feature on a connected emulator or phone.
 
-Installs a fresh debug build (which seeds the sample habits from SampleData on first launch), then runs one short
-check per feature and prints PASS/FAIL. Exit code is the number of failures.
+Installs a fresh debug build, walks Get started (a new install starts empty), fills the app with the debug build's
+sample habits (SampleDataActivity), then runs one short check per feature and prints PASS/FAIL. Exit code is the
+number of failures. flows.py next to this file, if it is there, adds its own checks after these.
 
     ./gradlew :app:assemblePlayDebug
     python3 tools/verify/smoke.py            # all checks
     python3 tools/verify/smoke.py today notes  # only checks whose name contains these words
+    SMOKE_SKIP=flows. python3 tools/verify/smoke.py  # this file's checks only
 
 Checks use visible text and TalkBack labels, so they also catch missing labels.
 """
@@ -23,6 +25,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 # SMOKE_APK=app/build/outputs/apk/play/release/app-play-release.apk runs the checks on a release build:
 # R8 only runs there (1.6.0's widgets never drew in release; the debug runs passed).
 APK = os.environ.get("SMOKE_APK") or os.path.join(ROOT, "app/build/outputs/apk/play/debug/app-play-debug.apk")
+
+# Run as a script this module is "__main__"; flows.py does `import smoke`, which must be this same
+# module: a second copy would have its own CHECKS.
+sys.modules.setdefault("smoke", sys.modules[__name__])
 
 CHECKS = []
 
@@ -49,17 +55,66 @@ def fresh_install():
     time.sleep(3)
 
 
+def clear_app():
+    """Asusual as it is right after installing it: nothing saved, notifications allowed."""
+    d.shell(f"pm clear {d.PACKAGE}")
+    d.shell(f"pm grant {d.PACKAGE} android.permission.POST_NOTIFICATIONS")
+
+
+def start_with_samples():
+    """The app past Get started with the sample habits, which the checks after the first two use.
+    A new install starts empty since 2.0.0; the debug build's SampleDataActivity fills it and turns
+    every extra on."""
+    clear_app()
+    # No -W: on Android 8 it never returns for an activity that draws nothing.
+    d.shell(f"am start -n {d.PACKAGE}/.SampleDataActivity --es features all")
+    time.sleep(2)
+    d.open_app()
+    assert d.exists("Wake up at 7", timeout=15), "SampleDataActivity didn't fill the app (is this a debug build?)"
+
+
+def on_today(label, contains=False):
+    """[label] on Today, wherever its card is now: a logged card moves to the end of its group (2.0.0)."""
+    n = d.scroll_to(label, contains, max_swipes=1)
+    if not n:
+        d.scroll_to_top()
+        n = d.scroll_to(label, contains)
+    return n
+
+
+def card_line(name):
+    """The line under [name] on its card: the nearest text below it that starts where the name does."""
+    nodes = d.dump()
+    title = next((n for n in nodes if n.label == name and n.bounds[3] > n.bounds[1]), None)
+    assert title, f"{name} not on screen"
+    below = [n for n in nodes if n.label and n is not title and abs(n.bounds[0] - title.bounds[0]) <= 4
+             and 0 <= n.bounds[1] - title.bounds[3] + 8 <= 40 * d.density()]
+    return min(below, key=lambda n: n.bounds[1]).label if below else ""
+
+
 # --- checks, in the order a new user meets the features -----------------------------------
 
 
 @check
 def welcome_shows_once():
+    # The Undo bar's 4 s can be less than two looks at the screen; Android's own setting for people who need longer.
+    d.shell("settings put secure accessibility_interactive_ui_timeout_ms 12000")
+    try:
+        walk_get_started()
+    finally:
+        d.shell("settings delete secure accessibility_interactive_ui_timeout_ms")
+
+
+def walk_get_started():
     assert d.exists("Get started", timeout=12), "welcome screen missing on first launch"
     d.tap("Get started")
-    # Get started has two steps since 1.3.8. Step 1: five suggestions and "Add your own habit".
+    # Two steps, each with Skip (2.0.0). Step 1: five suggestions and "Add your own habit".
     # The first launch after a fresh install is slow: wait for the step to settle before reading it.
     assert d.exists("Pick a few habits", timeout=10), "pick-habits step missing"
     time.sleep(1)
+    assert d.exists("Step 1 of 2") and d.exists("Skip"), "step 1 doesn't say Step 1 of 2 with a Skip"
+    d.tap("Continue")
+    assert d.exists("Pick a few habits", timeout=1), "Continue went on with nothing picked"
     for name in ("Wake up at 7", "Read", "Drink water", "Workout", "Evening journal"):
         assert d.scroll_to(name), f"suggestion {name} missing"
     assert d.scroll_to("Add your own habit"), "add-your-own row missing"
@@ -70,11 +125,13 @@ def welcome_shows_once():
         if not d.exists("Add this habit", timeout=1):
             break
         d.back()
-    # Skipping the pick step keeps the sample habits (later checks use them).
-    d.tap("Skip for now")
+    d.scroll_to_top()
+    d.tap("Read")
+    d.tap("Continue")
     # Step 2: the practice card and the ways to log, Undo and the Journal included.
     assert d.exists("Try it on this card", timeout=10), "practice step missing"
     time.sleep(1)
+    assert d.exists("Step 2 of 2") and d.exists("Skip"), "step 2 doesn't say Step 2 of 2 with a Skip"
     # Every change shows Today's Undo bar; its Undo puts the card back and ticks the Undo row.
     d.tap("Mark Read done")
     # The bar goes after ~4 s and a dump takes 1-2 s: find the bar and its Undo in one dump. The
@@ -92,11 +149,31 @@ def welcome_shows_once():
         assert d.scroll_to(row), f"practice row {row} missing"
     d.tap("Go to Today")
     # The first launch after a fresh install is slow (no baseline profile compiled yet).
-    assert d.exists("Today", timeout=10), "Today not shown after Get started"
+    assert d.exists("of today", timeout=10), "Today not shown after Get started"
+    # Only what was picked, and nothing of the practice was saved.
+    assert d.exists("Mark Read done"), "the picked habit isn't on Today, or the practice was saved"
+    assert not d.exists("Drink water", timeout=1), "a habit that wasn't picked is on Today"
     d.shell(f"am force-stop {d.PACKAGE}")
     d.shell(f"am start -W -n {d.PACKAGE}/.MainActivity")
     time.sleep(2.5)
     assert not d.exists("Get started", timeout=1.5), "welcome shown again after restart"
+    start_with_samples()
+
+
+@check
+def fresh_install_starts_empty():
+    """Skip in Get started: no sample habits (2.0.0), each tab says it's empty and Today offers Add habit.
+    Then the sample habits go in, for the checks after this one."""
+    clear_app()
+    d.shell(f"am start -W -n {d.PACKAGE}/.MainActivity")
+    d.tap("Get started", timeout=20)
+    d.tap("Skip", timeout=10)
+    assert d.exists("Nothing here yet", timeout=10) and d.exists("Add habit"), "empty Today doesn't say so or offer Add habit"
+    assert not d.exists("Sample habits", timeout=1) and not d.exists("Wake up at 7", timeout=0.5), "a new install has sample habits"
+    for tab, title in [("Habits", "No habits yet"), ("Journal", "No notes yet"), ("Insights", "Not enough to show yet")]:
+        d.nav(tab)
+        assert d.exists(title), f"empty {tab} doesn't say {title!r}"
+    start_with_samples()
 
 
 @check
@@ -107,31 +184,24 @@ def today_shows_score_and_habits():
 
 
 @check
-def sample_data_on_first_launch():
-    # A fresh install starts with sample habits, a card to remove them, and notes on several days.
-    d.nav("Today")
-    d.scroll_to_top()
-    assert d.exists("Sample habits") and d.exists("Remove"), "sample habits row missing on Today"
+def sample_notes_cover_earlier_days():
     d.nav("Journal")
-    assert d.exists("Yesterday"), "sample notes don't cover earlier days"
+    assert d.scroll_to("Yesterday"), "sample notes don't cover earlier days"
 
 
 @check
 def today_circle_toggles_done():
     d.nav("Today")  # the check before this one ends on Journal
-    assert d.scroll_to("Mark Vitamins done"), "Vitamins not on Today"
+    assert on_today("Mark Vitamins done"), "Vitamins not on Today"
     d.tap("Mark Vitamins done")
-    assert d.exists("Mark Vitamins not done"), "circle did not mark done"
+    assert on_today("Mark Vitamins not done"), "circle did not mark done"
     d.tap("Mark Vitamins not done")
-    assert d.exists("Mark Vitamins done"), "circle did not unmark"
-    # Logging a habit hides the sample banner for good; More has no sample row.
-    d.scroll_to_top()
-    assert not d.exists("Sample habits", timeout=1.0), "sample banner still there after logging a habit"
+    assert on_today("Mark Vitamins done"), "circle did not unmark"
 
 
 @check
 def today_swipe_skip_and_undo():
-    n = d.scroll_to("Workout")
+    n = on_today("Workout")
     assert n, "Workout not on Today"
     w, _ = d.screen_size()
     y = n.center[1]
@@ -141,7 +211,7 @@ def today_swipe_skip_and_undo():
     assert any(n.label == "Workout skipped" for n in nodes), "no Undo snackbar after swipe left"
     undo = next(n for n in nodes if n.label == "Undo")
     d.tap_xy(*undo.center)
-    assert d.exists("Mark Workout done"), "undo did not restore Workout"
+    assert on_today("Mark Workout done"), "undo did not restore Workout"
 
 
 @check
@@ -154,24 +224,25 @@ def today_opposite_swipe_undoes():
         y = n.center[1]
         # Left swipes start mid-card: on short screens the Add note button covers the card's right end.
         a, b = (int(w * 0.12), int(w * 0.88)) if right else (int(w * 0.62), int(w * 0.02))
-        d.swipe(a, y, b, y, 250)
+        # A card logs past half its width; a 250 ms swipe loses its last steps when frames drop.
+        d.swipe(a, y, b, y, 500)
         time.sleep(1)
     # Done card: swipe left undoes instead of skipping.
     swipe("Wake up at 7", right=False)
-    assert d.exists("Mark Wake up at 7 done"), "swipe left on a done card didn't undo it"
+    assert on_today("Mark Wake up at 7 done"), "swipe left on a done card didn't undo it"
     swipe("Wake up at 7", right=True)
-    assert d.exists("Mark Wake up at 7 not done"), "swipe right didn't mark it done again"
+    assert on_today("Mark Wake up at 7 not done"), "swipe right didn't mark it done again"
     # Skipped card: swipe right undoes instead of marking done.
     swipe("Workout", right=False)
-    assert d.exists("Skipped", timeout=2), "swipe left didn't skip Workout"
+    assert on_today("Workout") and card_line("Workout") == "Skipped", "swipe left didn't skip Workout"
     swipe("Workout", right=True)
-    assert d.exists("Mark Workout done"), "swipe right on a skipped card didn't undo it"
+    assert on_today("Mark Workout done"), "swipe right on a skipped card didn't undo it"
 
 
 @check
 def today_long_press_sheet():
     d.nav("Today")
-    d.scroll_to_top()  # the swipe checks before this one leave a short screen scrolled past Read
+    assert on_today("Read"), "Read not on Today"
     d.long_press("Read")
     assert d.exists("Goal 20 pages", contains=True), "amount sheet missing its goal"
     assert d.exists("Partial"), "outcome buttons missing"
@@ -221,7 +292,12 @@ def measure_with_step():
     d.type_text("Deep work")
     d.back()
     d.tap("Measure")
-    d.tap_xy(*d.scroll_to("Target").center)
+    # The number field's label is a button now ("Target ▾", Count it as): tap the field's lower part.
+    label = d.scroll_to("Count it as, Target")
+    assert label, "Target field missing"
+    field = next(n for n in d.dump() if n.cls.endswith("EditText") and n.bounds[0] <= label.center[0] <= n.bounds[2]
+                 and n.bounds[1] <= label.bounds[3] < n.bounds[3])
+    d.tap_xy(field.center[0], field.bounds[3] - int(12 * d.density()))
     d.type_text("1.5")
     d.back()
     d.tap("Unit")
@@ -234,28 +310,34 @@ def measure_with_step():
     d.back()
     d.tap("Save")
     time.sleep(1)
-    n = d.scroll_to("Deep work")
-    # The card's line (1.6.6): "Goal 1.5 h", then the streak or the reminder time once there is one.
-    assert n and d.exists("Goal 1.5 h", contains=True), "measure habit doesn't show its goal"
+    # The card's line (2.0.0, TodayLine): the amount to do, part hours in minutes.
+    assert on_today("Deep work"), "measure habit not on Today"
+    line = card_line("Deep work")
+    assert line == "1 h 30 min", f"measure habit doesn't show its goal: {line!r}"
     d.long_press("Deep work")
     assert d.exists("Goal 1.5 h · today"), "sheet header missing the goal"
     d.tap("More")
     d.tap("More")
     assert d.exists("0.5", contains=True), "stepper doesn't move by the habit's step"
     d.tap("Save")
-    assert d.exists("1 h to go", contains=True), "partial amount not shown on the card"
+    assert on_today("Deep work"), "Deep work left Today"
+    line = card_line("Deep work")
+    assert line == "30 min / 1 h 30 min", f"partial amount not shown on the card: {line!r}"
 
 
 @check
 def today_done_shows_time():
     d.nav("Today")
-    d.scroll_to_top()
-    # Earlier checks toggle Wake up at 7, so its time is whenever that ran.
-    assert d.exists("Done at ", contains=True), "done card doesn't say when it was logged"
-    n = d.scroll_to("Mark Workout done")  # below the fold on a small screen
-    assert n, "Workout not on Today"
-    d.tap_xy(*n.center)
-    assert d.exists("45 min done", contains=True), "Workout not done"
+    # A check-off and a measured habit both say when (2.0.0). Earlier checks toggle Wake up at 7, so
+    # its time is whenever that ran.
+    assert on_today("Wake up at 7"), "Wake up at 7 not on Today"
+    line = card_line("Wake up at 7")
+    assert re.fullmatch(r"Done at \d+:\d\d\s[AP]M", line), f"done card doesn't say when it was logged: {line!r}"
+    assert on_today("Workout") and card_line("Workout") == "45 min", "Workout's card doesn't show its goal"
+    d.tap("Mark Workout done")
+    assert on_today("Mark Workout not done"), "Workout not done"
+    line = card_line("Workout")
+    assert re.fullmatch(r"Done at \d+:\d\d\s[AP]M", line), f"measured done card doesn't say when: {line!r}"
     d.tap("Mark Workout not done")
 
 
@@ -263,21 +345,22 @@ def today_done_shows_time():
 def skip_opens_note_when_asked():
     import datetime
     d.nav("Today")
-    d.tap_xy(*d.scroll_to("Vitamins").center)
+    d.tap_xy(*on_today("Vitamins").center)
     d.tap("Edit habit")
     d.scroll_to("Ask for a note when I skip")
     d.tap("Ask for a note when I skip")
     d.tap("Save")
     time.sleep(1)
     d.back()
-    n = d.scroll_to("Vitamins")
+    n = on_today("Vitamins")
     w, _ = d.screen_size()
     d.swipe(int(w * 0.62), n.center[1], int(w * 0.02), n.center[1], 250)
     # The note field asks the skip's question (1.6.0 filled note field).
     assert d.exists("What got in the way?", timeout=4), "skipping a habit that asks for a note didn't open the note sheet"
     d.type_text("Left them at home")
     d.tap("Save")
-    assert d.exists("Skipped · note added", contains=True), "note from the skip sheet wasn't saved"
+    # Vitamins' own card: the sample No sugar is "Skipped · note added" too.
+    assert on_today("Vitamins") and card_line("Vitamins") == "Skipped · note added", "note from the skip sheet wasn't saved"
 
 
 @check
@@ -425,7 +508,8 @@ def icon_picker():
     d.nav("Today")
     d.scroll_to_top()
     d.tap("New habit")
-    d.tap("More icons")
+    d.tap("Icon and colour")
+    d.tap("All icons")
     assert d.exists("Choose icon"), "icon picker didn't open"
     _, h = d.screen_size()
     title = d.find("Choose icon")
@@ -439,7 +523,8 @@ def icon_picker():
     d.tap("Less phone")
     d.tap("Use this icon")
     n = d.find("Less phone")
-    assert n and (n.selected or n.checked), "picked icon isn't selected in the row"
+    assert n and (n.selected or n.checked), "picked icon isn't selected in Icon and colour"
+    d.tap("Done")
     d.tap("Close")
 
 
@@ -456,7 +541,7 @@ def journal_long_press_actions():
 def detail_header_buttons():
     d.nav("Habits")
     d.tap("Wake up at 7")
-    for label in ["Back", "Edit habit", "Archive", "Delete"]:
+    for label in ["Back", "Share Wake up at 7", "Edit habit", "Archive", "Delete"]:
         assert d.find(label), f"habit page header missing {label}"
     d.tap("Back")
 
@@ -554,14 +639,15 @@ def insights_render():
     d.nav("Insights")
     assert d.exists("average"), "score card missing"
     assert d.exists("Weekly rhythm"), "bar chart missing"
-    # Opens on this week with no preset range chips and no chip row.
+    # Opens on this week, said by the selected chip, with no other preset range chips.
+    assert d.exists("This week"), "no This week chip on open"
     assert not d.exists("30 days", timeout=1.0) and not d.exists("Clear date filter", timeout=0.5), "preset range chips or a range chip on open"
     d.tap("Change date range")
     assert d.exists("Date range"), "date range sheet didn't open"
     d.tap("1")  # the 1st of this month starts a new range
     d.tap("Show 1", contains=True)
     time.sleep(1)
-    assert d.exists("average"), "insights missing after picking a range"
+    assert d.exists("average", timeout=8), "insights missing after picking a range"
     d.tap("Filter by habit")
     d.tap("Read")
     d.tap("Show 1 habit")
@@ -582,9 +668,15 @@ def more_settings_and_about():
     d.tap("Dark")
     assert d.exists("Dark"), "theme option missing"
     d.tap("System")
+    # The six named accents (2.0.0), and How to use above About.
+    for name in ("Green", "Teal", "Blue", "Purple", "Rose", "Rust"):
+        assert d.scroll_to(name), f"accent {name} missing"
+    for name in ("Habit options", "Reminders & alarms", "Language"):
+        assert d.scroll_to(name), f"{name} row missing"
     w, h = d.screen_size()
     for _ in range(3):
         d.swipe(w // 2, int(h * 0.8), w // 2, int(h * 0.3))
+    assert d.exists("How to use Asusual"), "How to use row missing"
     d.tap("About Asusual")
     assert d.scroll_to("Open-source licences"), "About screen incomplete"
     # The developer row (1.3.8): mid apps and the contact address.
@@ -916,6 +1008,16 @@ def widget_streak_follows():
         assert d.widget_wait(lambda l: count in l, WIDGET_S), "streak didn't go back after undo"
 
 
+def set_clock(epoch):
+    """The phone's clock, given as local time: Android 8 reads `date @seconds` in the wrong zone. The phone is in the computer's zone."""
+    d.shell(time.strftime("date %m%d%H%M%Y.%S", time.localtime(epoch)))
+
+
+def midnight_after(epoch):
+    day = time.localtime(epoch)
+    return int(time.mktime((day.tm_year, day.tm_mon, day.tm_mday + 1, 0, 0, 0, 0, 0, -1)))
+
+
 @check
 def widget_rolls_over_at_midnight():
     """Needs a rootable emulator (adb root) to move the clock; restores it afterwards."""
@@ -933,18 +1035,18 @@ def widget_rolls_over_at_midnight():
     d.shell("settings put global auto_time 0")
     try:
         # 20 s before local midnight. Setting the clock is itself a TIME_SET the app must handle.
-        tomorrow = int(d.shell("date -d \"$(date +%Y-%m-%d) 00:00:00\" +%s").strip()) + 86400
-        d.shell(f"date @{tomorrow - 20}")
+        tomorrow = midnight_after(int(d.shell("date +%s").strip()))
+        set_clock(tomorrow - 20)
         time.sleep(2)
         d.home()
         assert d.widget_wait(lambda l: today_ratio(l)[0] > 0, WIDGET_S), "a clock change dropped today's Done"
         # The midnight alarm: no log, no app open, the widget must move to the new day by itself.
         assert d.widget_wait(lambda l: today_ratio(l)[0] == 0, 60), "widget still shows yesterday after midnight"
         # A clock change back (TIME_SET) must bring yesterday's day back.
-        d.shell(f"date @{real + int(time.time() - start)}")
+        set_clock(real + int(time.time() - start))
         assert d.widget_wait(lambda l: today_ratio(l)[0] > 0, WIDGET_S + 4), "widget didn't follow the clock back"
     finally:
-        d.shell(f"date @{real + int(time.time() - start)}")
+        set_clock(real + int(time.time() - start))
         d.shell("settings put global auto_time 1")
     app_today()
     if d.scroll_to(f"Mark {habit} not done"):
@@ -1079,8 +1181,9 @@ def drive_state(account=None, last_backup_ms=None, failed=None, count=None):
             extras += f" --ei count {count}"
         if failed:
             extras += f" --es failed {failed}"
-    d.shell(f"am start -W -f 0x10008000 -n {d.PACKAGE}/.DriveStateActivity{extras}")
-    time.sleep(1)
+    # No -W: on Android 8 it never returns for an activity that draws nothing.
+    d.shell(f"am start -f 0x10008000 -n {d.PACKAGE}/.DriveStateActivity{extras}")
+    time.sleep(2)
 
 
 def backup_screen():
@@ -1101,8 +1204,8 @@ def backup_row_follows_drive():
     d.open_app()
     d.nav("More")
     d.scroll_to_top()
-    # "Not backed up yet · connect Google Drive", or "Last exported … · Drive not connected" (1.6.6).
-    assert d.exists("Backups") and (d.exists("connect Google Drive", contains=True) or d.exists("Drive not connected", contains=True)), "Backups row isn't 'not connected'"
+    # "Google Drive not connected" (2.0.0), or "Last exported … · Drive not connected" (1.6.6).
+    assert d.exists("Backups") and (d.exists("Google Drive not connected") or d.exists("Drive not connected", contains=True)), "Backups row isn't 'not connected'"
     for gone in ["Export to file", "Import from file", "Back up now"]:
         assert not d.exists(gone, timeout=1), f"{gone!r} still on More"
     drive_state("tester@example.com", int(time.time() * 1000) - 3600_000)
@@ -1124,8 +1227,9 @@ def backup_row_follows_drive():
 def drive_not_connected():
     drive_state()
     backup_screen()
-    for label in ["Back up to Google Drive", "Connect Google Drive", "Backup to a file", "Export to file", "Import from file"]:
-        assert d.exists(label, timeout=3), f"Backup & restore (not connected) misses {label!r}"
+    for label in ["Back up to Google Drive", "Connect Google Drive", "Backup to a file", "Export to file", "Import from file",
+                  "JSON replaces your data, CSV adds to it", "Copy instructions for AI"]:
+        assert d.scroll_to(label), f"Backup & restore (not connected) misses {label!r}"
     for label in ["Back up now", "Frequency", "Wi-Fi only", "Restore from Drive", "Google account"]:
         assert not d.exists(label, timeout=1), f"{label!r} shown before connecting"
 
@@ -1135,7 +1239,8 @@ def drive_connected_rows():
     drive_state("tester@example.com", int(time.time() * 1000) - 3600_000, count=7)
     backup_screen()
     for label in ["Google Drive · tester@example.com", "Back up now", "Automatic backup", "Frequency", "Daily", "Wi-Fi only",
-                  "Don't use mobile data", "Restore", "Restore from Drive", "Import from file", "JSON backup", "Other",
+                  "Don't use mobile data", "Restore", "Restore from Drive", "Import from file",
+                  "JSON replaces your data, CSV adds to it", "Copy instructions for AI", "Other",
                   "Export to file", "Google account", "Switch account or disconnect"]:
         assert d.scroll_to(label), f"connected screen misses {label!r}"
     assert d.exists("7 backups, newest ", contains=True), "Restore from Drive doesn't count the backups"
@@ -1209,10 +1314,16 @@ def drive_account_sheet():
     assert d.exists("Connect Google Drive", timeout=6), "Disconnect didn't go back to Connect Google Drive"
 
 
+def offline(on):
+    # Wi-Fi and mobile data by themselves: Android 8 has no command for airplane mode.
+    state = "disable" if on else "enable"
+    d.shell(f"svc wifi {state}; svc data {state}; cmd connectivity airplane-mode {'enable' if on else 'disable'} 2>/dev/null")
+
+
 @check
 def drive_offline_says_so():
     drive_state("tester@example.com")
-    d.shell("cmd connectivity airplane-mode enable")
+    offline(True)
     time.sleep(3)
     try:
         for label in ["Back up now", "Restore from Drive"]:
@@ -1229,7 +1340,7 @@ def drive_offline_says_so():
         d.tap("Connect Google Drive")
         assert d.exists("No internet connection", contains=True, timeout=4), "Connect offline didn't say so"
     finally:
-        d.shell("cmd connectivity airplane-mode disable")
+        offline(False)
         time.sleep(3)
 
 
@@ -1369,6 +1480,11 @@ def touch_targets_48dp():
 #   for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
 
 
+def needs_android(sdk, why):
+    if int(d.shell("getprop ro.build.version.sdk")) < sdk:
+        raise Skip(why)
+
+
 class Skip(Exception):
     pass
 
@@ -1432,7 +1548,8 @@ def press_action(h, action):
 
 
 def ringing():
-    return "channel=alarms" in d.shell("dumpsys notification --noredact")
+    # Only what is posted now: Android 8 lists the dismissed ones too.
+    return any("NotificationRecord(" in l and "channel=alarms" in l for l in d.shell("dumpsys notification --noredact").splitlines())
 
 
 def sound_playing():
@@ -1440,7 +1557,7 @@ def sound_playing():
 
 
 def top_activity():
-    return d.shell("dumpsys activity activities | grep -m1 topResumedActivity")
+    return d.shell("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")  # the second on Android 8
 
 
 def screen(on):
@@ -1478,7 +1595,7 @@ def reminder_sheet_offers_notification_and_alarm():
     if d.exists("Set up alarms", timeout=1):
         d.back()  # something isn't allowed yet (1.6.2: Set up alarms opens over the sheet)
     d.tap("Set reminder")
-    assert d.exists("Alarm · on the days above · tap to change", timeout=3), "card doesn't say Alarm after picking it"
+    assert d.exists("Alarm · every day", timeout=3), "card doesn't say Alarm after picking it"
     d.back()
     d.back()
 
@@ -1577,6 +1694,31 @@ def alarm_stays_a_banner_while_phone_is_touched():
 
 
 @check
+def alarm_during_a_call_is_one_line():
+    """In a call: only the card, the habit and the time in its title and no line under it (design 2026-12-31)."""
+    h = make_alarm()
+    screen(True)
+    d.home()
+    d.adb("emu", "gsm", "call", "5551234")
+    try:
+        time.sleep(3)
+        d.adb("emu", "gsm", "accept", "5551234")
+        time.sleep(2)
+        d.shell(f"am broadcast -n {RECEIVER} -a app.sprout.habits.action.REMINDER --el habitId {h}")
+        time.sleep(4)
+        assert ringing(), "alarm notification not posted during a call"
+        assert "AlarmActivity" not in top_activity(), "the ringing screen opened during a call"
+        dump = d.shell("dumpsys notification --noredact")
+        card = dump[dump.find("channel=alarms_popup"):].split("NotificationRecord(")[0]
+        assert "Wake up at 7 · " in card, "the card's title has no time"
+        assert "android.text=null" in card or "android.text=" not in card, "the card has a second line during a call"
+        press_action(h, "ALARM_DISMISS")
+        assert not ringing(), "Dismiss didn't stop the alarm"
+    finally:
+        d.adb("emu", "gsm", "cancel", "5551234")
+
+
+@check
 def alarm_full_screen_when_locked_and_slide_marks_done():
     h = make_alarm()
     screen(False)
@@ -1669,6 +1811,7 @@ def alarm_volume_and_power_keys_silence():
 @check
 def alarm_swiping_the_card_away_dismisses():
     """User, 2026-12-10: swiping the alarm's card away left the sound playing."""
+    needs_android(33, "a running service's card can't be swiped away before Android 13")
     h = make_alarm()
     screen(True)
     d.home()
@@ -1732,6 +1875,7 @@ def alarm_unanswered_posts_missed():
 
 @check
 def alarm_falls_back_without_full_screen_permission():
+    needs_android(34, "the full-screen permission is from Android 14")
     h = make_alarm()
     d.shell(f"appops set {d.PACKAGE} USE_FULL_SCREEN_INTENT deny")
     try:
@@ -1748,6 +1892,7 @@ def alarm_falls_back_without_full_screen_permission():
 
 @check
 def alarm_without_exact_alarms_opens_setup():
+    needs_android(31, "the exact alarm permission is from Android 12")
     root()
     # Off the battery allow-list (root() puts it there): Android lets allow-listed apps set exact alarms.
     d.shell(f"dumpsys deviceidle whitelist -{d.PACKAGE}")
@@ -1763,29 +1908,39 @@ def alarm_without_exact_alarms_opens_setup():
         # 1.6.2: picking Alarm opens Set up alarms with every need, not a settings page.
         assert d.exists("Set up alarms", timeout=3), "picking Alarm without exact alarms doesn't open Set up alarms"
         assert d.exists("Ring alarms on time"), "Set up alarms has no Ring alarms on time row"
-        assert d.exists("Use a notification instead"), "Set up alarms offers no way out while something is missing"
-        d.back()  # keep Alarm: the card warns
+        assert d.exists("On this phone") and d.exists("Show over other apps"), "Set up alarms has no On this phone rows"
+        assert d.exists("Use a notification") and d.exists("Allow"), "Set up alarms offers no way out while something is missing"
+        d.back()  # keep Alarm: the card says only what it is (2.0.0); More has the warning
         d.tap("Set reminder")
-        assert d.exists("may ring late · tap to fix", contains=True, timeout=3), "Reminder card doesn't warn about exact alarms"
-        d.tap("may ring late · tap to fix", contains=True)
-        assert d.exists("Set up alarms", timeout=3), "the warning doesn't open Set up alarms"
-        d.tap("Use a notification instead")
-        assert d.exists("Notification · on the days above · tap to change", timeout=3), "Use a notification instead didn't switch the reminder"
+        assert d.exists("Alarm · every day", timeout=3), "Back on Set up alarms didn't keep the alarm"
+        assert not d.exists("may ring late", contains=True, timeout=1), "the Reminder card warns again (2.0.0: only More does)"
+        d.tap("Alarm · every day")
+        d.tap("Alarm")
+        assert d.exists("Set up alarms", timeout=3), "picking Alarm again doesn't open Set up alarms"
+        d.tap("Use a notification")
+        d.tap("Set reminder")
+        assert d.exists("Notification · every day", timeout=3), "Use a notification didn't switch the reminder"
         d.back()
+        if d.exists("Discard", timeout=1.5):
+            d.tap("Discard")
+        d.nav("More")
+        assert d.scroll_to("Alarms may ring late"), "Reminders & alarms in More doesn't say alarms may ring late"
     finally:
         d.shell(f"appops set {d.PACKAGE} SCHEDULE_EXACT_ALARM allow")
 
 
 @check
 def more_reminders_alarms_screen():
-    """More → Reminders & alarms (design 2026-11-09): one row, then Reminders, Allow Asusual to and Sound."""
+    """More → Reminders & alarms: one row, then Reminders, Allow Asusual to, On this phone (2.0.0) and Sound."""
     d.open_app()
     d.nav("More")
     assert not d.exists("Default reminder", timeout=1), "Default reminder is still in More → General"
     assert d.scroll_to("Reminders & alarms"), "no Reminders & alarms row in More"
     d.tap("Reminders & alarms")
-    for label in ("Reminders", "Default reminder", "Allow Asusual to", "Send notifications", "Ring alarms on time",
-                  "Show alarms full screen", "Sound", "Alarm sound", "Vibrate", "Notification sound"):
+    sdk = int(d.shell("getprop ro.build.version.sdk"))
+    newer = [label for label, since in (("Ring alarms on time", 31), ("Show alarms full screen", 34)) if sdk >= since]
+    for label in ("Reminders", "Default reminder", "Allow Asusual to", "Send notifications", *newer, "On this phone", "Show over other apps", "Lock screen & pop-ups", "Battery",
+                  "Sound", "Alarm sound", "Vibrate", "Notification sound"):
         assert d.scroll_to(label), f"Reminders & alarms is missing {label!r}"
     d.tap("Alarm sound")
     for label in ("Asusual", "Asusual · Soft", "Phone’s alarm sound", "Choose from phone"):
@@ -1816,18 +1971,22 @@ def alarm_is_an_alarm_clock_and_survives_reboot():
 def late_reminder_switches_phone_to_alarm_clocks():
     """Any phone that holds back an exact reminder (not only the known makers) gets every reminder
     as an alarm clock from then on (user, 2026-11-09)."""
+    def queued():
+        # Android 8 keeps naming a removed alarm under "Next wake from idle": only the queue counts.
+        return d.shell("dumpsys alarm").split("Next wake from idle")[0]
+
     root()
     d.shell(f"am force-stop {d.PACKAGE}")
     d.shell(f"rm -f /data/data/{d.PACKAGE}/shared_prefs/device.xml")
     sql("update habit set reminderType='NOTIFICATION', reminderMinutes=1200")
     d.open_app()
     time.sleep(3)
-    assert f"{d.PACKAGE} startActivity" not in d.shell("dumpsys alarm"), "reminders were alarm clocks before any came late"
+    assert f"{d.PACKAGE} startActivity" not in queued(), "reminders were alarm clocks before any came late"
     read = habit_id("Read")
     late = int(time.time() * 1000) - 5 * 60_000
     d.shell(f"am broadcast -n {RECEIVER} -a app.sprout.habits.action.REMINDER --el habitId {read} --el exactAt {late}")
     time.sleep(3)
-    assert f"{d.PACKAGE} startActivity" in d.shell("dumpsys alarm"), "a late reminder didn't switch reminders to alarm clocks"
+    assert f"{d.PACKAGE} startActivity" in queued(), "a late reminder didn't switch reminders to alarm clocks"
     d.shell(f"am force-stop {d.PACKAGE}")
     d.shell(f"rm -f /data/data/{d.PACKAGE}/shared_prefs/device.xml")
     d.shell("cmd notification cancel_all 2>/dev/null")
@@ -1877,7 +2036,7 @@ def sound_playing():
     fired here by a broadcast ring through the fallback Ringtone (Android doesn't let a broadcast
     start the sound service); real alarm-clock alarms ring through AlarmSoundService."""
     out = d.shell("dumpsys audio")
-    return any("USAGE_ALARM" in l and "state:started" in l for l in out.splitlines())
+    return any(("USAGE_ALARM" in l or "usage=4 " in l) and "state:started" in l for l in out.splitlines())  # Android 8 says usage=4
 
 
 def alarm_cards():
@@ -2052,7 +2211,8 @@ def notification_and_alarm_at_the_same_time():
     d.shell("cmd statusbar collapse")
     # Alone, the same reminder still pops up.
     d.shell(f"am force-stop {d.PACKAGE}")
-    sql(f"update habit set reminderType='NOTIFICATION' where id={wake}; delete from entry where habitId={wake} and date={_epoch_day()}")
+    # Every alarm, not only this one: the checks before leave Workout as an alarm at the same time.
+    sql(f"update habit set reminderType='NOTIFICATION'; delete from entry where habitId={wake} and date={_epoch_day()}")
     fire(read)
     records = reminder_records()
     assert records and "groupKey=silent" not in records[0], f"a reminder with no alarm due was quiet: {records}"
@@ -2110,11 +2270,11 @@ def alarm_still_rings_when_partly_done():
 @check
 def get_started_opposite_swipe_ticks_undo():
     """Get started's Undo row is taught by the opposite swipe, as on Today (user, 2026-11-08)."""
-    d.shell(f"pm clear {d.PACKAGE}")
-    d.shell(f"pm grant {d.PACKAGE} android.permission.POST_NOTIFICATIONS")
+    clear_app()
     d.shell(f"am start -W -n {d.PACKAGE}/.MainActivity")
     d.tap("Get started", timeout=20)
-    d.tap("Skip for now", timeout=10)
+    d.tap("Read", timeout=10)
+    d.tap("Continue")
     assert d.exists("Changed your mind? Swipe the other way", timeout=10), "Undo row doesn't teach the opposite swipe"
     w, _ = d.screen_size()
     n = d.find("Read")
@@ -2127,17 +2287,15 @@ def get_started_opposite_swipe_ticks_undo():
     # Two rows ticked now: Swipe right, and Undo (the opposite swipe isn't a Swipe left).
     ticks = [x for x in d.dump() if x.label == "Tried"]
     assert len(ticks) == 2, f"expected Swipe right and Undo ticked, got {len(ticks)}"
-    d.tap("Go to Today", timeout=5) if d.exists("Go to Today", timeout=1) else recover()
+    start_with_samples()  # whatever runs after this has the sample habits again
 
 
 def recover():
     """After a failure, back out of sheets and inner screens to the tabs so later checks run."""
     d.shell(f"am start -W -n {d.PACKAGE}/.MainActivity")
-    # A failure during Get started leaves the app there after a restart: walk through it, keeping the samples.
-    if d.exists("Get started", timeout=2):
-        d.tap("Get started")
-        d.tap("Skip for now", timeout=10)
-        d.tap("Go to Today", timeout=10)
+    # A failure during Get started, or before the sample habits went in: later checks need them.
+    if d.exists("Get started", timeout=2) or d.exists("Nothing here yet", timeout=0.5):
+        start_with_samples()
     for _ in range(4):
         if d.exists("Today", timeout=1) and d.exists("Insights", timeout=1):
             return
@@ -2145,17 +2303,19 @@ def recover():
 
 
 def main(filters):
-    selected = [c for c in CHECKS if not filters or any(f in c.__name__ for f in filters)]
+    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "flows.py")):
+        import flows  # noqa: F401 - its checks register themselves with smoke.check
+    # "flows.<name>" for flows.py's checks, "smoke.<name>" for these, so either file can be filtered.
+    name = lambda c: f"{'smoke' if c.__module__ == '__main__' else c.__module__}.{c.__name__}"
+    selected = [c for c in CHECKS if not filters or any(f in name(c) for f in filters)]
     # SMOKE_SKIP=alarm_,notification leaves those out, to split a run over two emulators.
     skip = [x for x in os.environ.get("SMOKE_SKIP", "").split(",") if x]
-    selected = [c for c in selected if not any(x in c.__name__ for x in skip)]
+    selected = [c for c in selected if not any(x in name(c) for x in skip)]
     if not os.path.exists(APK):
         sys.exit(f"Build first: ./gradlew :app:assemblePlayDebug (missing {APK})")
     fresh_install()
-    if welcome_shows_once not in selected and d.exists("Get started", timeout=3):
-        d.tap("Get started")
-        d.tap("Skip for now")
-        d.tap("Go to Today")
+    if welcome_shows_once not in selected:
+        start_with_samples()
     failures = 0
     for c in selected:
         try:
@@ -2173,7 +2333,7 @@ def main(filters):
                     f.write(d.subprocess.run([d.ADB, *serial, "exec-out", "screencap", "-p"], capture_output=True).stdout)
             if os.environ.get("VERBOSE"):
                 traceback.print_exc()
-            recover()
+            start_with_samples() if c in (welcome_shows_once, fresh_install_starts_empty) else recover()
     print(f"\n{len(selected) - failures}/{len(selected)} passed")
     return failures
 

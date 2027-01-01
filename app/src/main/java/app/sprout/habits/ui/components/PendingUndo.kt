@@ -45,6 +45,14 @@ class PendingUndo(
         _item.value = Item(message, undo, notOn, now())
     }
 
+    /**
+     * Runs a change that must finish, and offer its Undo, although the screen that started it may
+     * close or be recreated meanwhile.
+     */
+    fun launch(change: suspend () -> Unit) {
+        scope.launch { change() }
+    }
+
     /** Takes [item] for one host; false if another took it or it's too old to still make sense. */
     fun take(item: Item): Boolean =
         _item.compareAndSet(item, null) && now() - item.at < MAX_AGE_MS

@@ -21,17 +21,23 @@ ICONS = {
     "ic_check": "check", "ic_chevron_down": "alt-arrow-down", "ic_chevron_left": "alt-arrow-left",
     "ic_chevron_right": "alt-arrow-right", "ic_chevron_up": "alt-arrow-up", "ic_close": "close",
     "ic_cloud": "cloud", "ic_cloud_done": "cloud-check", "ic_cloud_upload": "cloud-upload",
-    "ic_code": "code", "ic_test_tube": "test-tube", "ic_delete": "trash-bin-trash", "ic_download": "download-minimalistic",
+    "ic_code": "code", "ic_delete": "trash-bin-trash", "ic_download": "download-minimalistic",
     "ic_drag": "reorder", "ic_error": "danger-circle", "ic_filter": "filter", "ic_habit_pen": "pen-new-square",
-    "ic_heart": "heart", "ic_minus": "minus", "ic_more_horiz": "menu-dots", "ic_note": "notes",
+    "ic_heart": "heart", "ic_minus": "minus", "ic_note": "notes",
     "ic_open_external": "arrow-right-up", "ic_music_note": "music-note-2", "ic_volume_loud": "volume-loud", "ic_plus": "add", "ic_refresh": "refresh", "ic_search": "magnifier",
     "ic_share": "share", "ic_skip": "forward", "ic_smartphone": "smartphone", "ic_star": "star",
     "ic_thumb_up": "like", "ic_translate": "translation", "ic_trending_down": "graph-down",
     "ic_trophy": "cup-star", "ic_undo": "undo-left",
+    "ic_arrow_right": "arrow-right", "ic_copy": "copy", "ic_warning": "danger-triangle",
+    "ic_play": "play", "ic_stop": "stop", "ic_pause": "pause", "ic_question": "question-circle", "ic_cursor": "cursor",
+    "ic_features": "widget-plus", "ic_global": "global", "ic_stopwatch": "stopwatch",
     "ic_switch": "transfer-horizontal", "ic_link": "link-minimalistic-2", "ic_pen": "pen",
     # Nav bar
     "ic_nav_today": "home-smile", "ic_nav_habits": "checklist-minimalistic", "ic_nav_journal": "notebook",
     "ic_nav_insights": "chart-square", "ic_nav_more": "tuning-2",
+    # The selected tab: the same icon in Bold Duotone, the only place that style is used (design 2026-12-24).
+    "ic_nav_today_on": "bold:home-smile", "ic_nav_habits_on": "bold:checklist-minimalistic", "ic_nav_journal_on": "bold:notebook",
+    "ic_nav_insights_on": "bold:chart-square", "ic_nav_more_on": "bold:tuning-2",
     # Habit icons
     "ic_sym_accessibility_new": "stretching", "ic_sym_account_balance_wallet": "wallet",
     "ic_sym_alarm": "alarm", "ic_sym_bed": "bed", "ic_sym_bedtime": "moon-sleep",
@@ -130,7 +136,7 @@ def drawable(solar, els, slash=False):
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         (f'<!-- Drawn for Asusual in Solar Linear style ({solar}). Tinted where it is drawn. -->' if "custom:" in solar
-         else f'<!-- Solar {solar} (Linear) by 480 Design, CC BY 4.0. Tinted where it is drawn. -->'),
+         else f'<!-- Solar {solar.removeprefix("bold:")} ({"Bold Duotone" if solar.startswith("bold:") else "Linear"}) by 480 Design, CC BY 4.0. Tinted where it is drawn. -->'),
         '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
         '    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">',
     ]
@@ -169,7 +175,9 @@ def main(pkg, names):
         solar = ICONS[name]
         slash = solar.startswith("slash:")
         base = solar.removeprefix("slash:")
-        key = f"{base}-linear"
+        bold = base.startswith("bold:")
+        base = base.removeprefix("bold:")
+        key = f"{base}-bold-duotone" if bold else f"{base}-linear"
         try:
             if base.startswith("custom:"):
                 els = shapes(CUSTOM[base.removeprefix("custom:")])

@@ -1,5 +1,6 @@
 package app.sprout.habits.ui.manage
 
+import app.sprout.habits.ui.components.tick
 import app.sprout.habits.ui.theme.CardGap
 import app.sprout.habits.ui.theme.HabitCardCorner
 import app.sprout.habits.ui.theme.HabitCardMinHeight
@@ -170,7 +171,7 @@ fun ManageHabitsScreen(
                                     move(from, to)
                                     // Keep the dragged row under the finger after it moves slots.
                                     dragOffset -= (target.offset - info.offset)
-                                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                    haptics.tick()
                                 }
                             },
                             onDragEnd = {
@@ -231,7 +232,7 @@ private fun HabitRow(
             .height(HabitCardMinHeight)
             .then(if (elevated) Modifier.shadow(Space8, shape) else Modifier)
             .background(colors.surfaceContainerLowest, shape)
-            .padding(start = Space12, end = Space4),
+            .padding(start = Space16, end = Space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HabitTile(HabitIcon.fromKey(habit.icon).drawable, hc.soft, hc.ink)

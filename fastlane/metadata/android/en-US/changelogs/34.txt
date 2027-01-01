@@ -1,0 +1,12 @@
+• Days a week: 3 times a week, on any days
+• Limits, like at most 2 cups
+• Pause a habit without losing the streak
+• A timer, and up to 5 reminders a day
+• Log days from before you added a habit
+• Steps, sleep or exercise from Health Connect
+• Bring old data in from a CSV file
+• Turn on only the extras you use, in More
+• Share a picture of your streak
+• A fresh green look, a shorter start and a shorter New habit
+• Better dark theme
+• Fixed: the time sheet closed while you turned its wheel

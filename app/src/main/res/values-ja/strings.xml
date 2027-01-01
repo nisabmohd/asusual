@@ -27,12 +27,9 @@
     <string name="note_written_at">%1$s %2$sに記入</string>
     <string name="percent">%1$d%%</string>
     <string name="welcome_title">小さな習慣を、\n正直に続けよう。</string>
-    <string name="welcome_body">スワイプで完了、できた分だけ記録、無理な日はスキップ。うまくいかなかった日のことも書き残せます。</string>
-    <string name="welcome_feature_log">スワイプ・長押し・タップで記録</string>
-    <string name="welcome_feature_journal">習慣ごとにつながる日記</string>
-    <string name="welcome_feature_widget">ホーム画面で1週間をひと目で</string>
+    <string name="welcome_body">スワイプで完了、できた分だけ記録、無理な日はスキップ。</string>
     <string name="welcome_start">はじめる</string>
-    <string name="welcome_footer">無料のオープンソース。データはこの端末の中だけに保存されます。</string>
+    <string name="welcome_footer">プライベート。広告なし。オープンソース。</string>
     <string name="journal_title">日記</string>
     <string name="filter_by_date">日付で絞り込む</string>
     <string name="journal_show_all">すべてのメモを表示</string>
@@ -65,8 +62,8 @@
     <string name="not_logged_yet">未記録</string>
     <string name="edit_note">メモを編集</string>
     <string name="action_share">共有</string>
-    <string name="delete_note">ノートを削除</string>
-    <string name="note_deleted">ノートを削除しました</string>
+    <string name="delete_note">メモを削除</string>
+    <string name="note_deleted">メモを削除しました</string>
     <string name="new_note">新しいメモ</string>
     <string name="note_no_habits">まず習慣を追加してから、メモを書いてください。</string>
     <string name="choose_habit">習慣を選ぶ</string>
@@ -98,8 +95,6 @@
     <string name="clear_entry_on">%2$s の %1$s の記録を消す</string>
     <string name="less">減らす</string>
     <string name="more">増やす</string>
-    <string name="unit_percent">%1$s・%2$d%%</string>
-    <string name="add_a_note">メモを追加</string>
     <string name="log_amount">量を記録</string>
     <string name="open_habit">%1$s を開く</string>
     <string name="mark_not_done">%1$s を未完了にする</string>
@@ -115,6 +110,7 @@
     <string name="overall">全体</string>
     <string name="previous_week">前の週</string>
     <string name="next_week">次の週</string>
+    <string name="week_complete_past">この週の達成率 %1$d%%</string>
     <string name="week_complete">今週の達成率 %1$d%%</string>
     <string name="edit_day">%1$s を編集</string>
     <string name="mark_description">%1$s、%2$s：%3$s</string>
@@ -163,7 +159,7 @@
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
     <string name="dynamic_color">ダイナミックカラー</string>
-    <string name="dynamic_color_desc">アクセントの代わりに壁紙の色を使う</string>
+    <string name="dynamic_color_desc">壁紙に合わせる</string>
     <string name="font">フォント</string>
     <string name="general">一般</string>
     <string name="week_starts_on">週の始まり</string>
@@ -184,7 +180,7 @@
     <string name="read_failed">ファイルを読み込めませんでした。</string>
     <string name="export_to_file">ファイルに書き出す</string>
     <string name="import_from_file">ファイルから読み込む</string>
-    <string name="import_desc">今のデータをバックアップで置き換える</string>
+    <string name="import_desc">JSONは置き換え、CSVは追加</string>
     <string name="backup_to_file">ファイルにバックアップ</string>
     <string name="drive_back_up_now">今すぐバックアップ</string>
     <string name="drive_backing_up">バックアップ中…</string>
@@ -211,7 +207,7 @@
     <string name="drive_time_today">今日 %1$s</string>
     <string name="drive_time_yesterday">昨日 %1$s</string>
     <string name="drive_replace_title">今のデータを置き換えますか？</string>
-    <string name="drive_replace_text">元に戻せません。残したい場合は先にファイルに書き出してください。</string>
+    <string name="drive_replace_text">直後に元に戻せます。</string>
     <string name="drive_restored_from">%1$s のバックアップを復元しました</string>
     <string name="drive_switch_account">アカウントを切り替える</string>
     <string name="drive_disconnect">接続を解除</string>
@@ -253,7 +249,6 @@
     <string name="sponsor">スポンサー</string>
     <string name="name">名前</string>
     <string name="icon">アイコン</string>
-    <string name="more_icons">その他のアイコン</string>
     <string name="color">色</string>
     <string name="how_track">どう記録しますか？</string>
     <string name="track_check">チェック</string>
@@ -266,7 +261,6 @@
     <string name="step_hint">習慣を長押しすると一部だけ記録できます。− / + とスライダーは刻みごとに動きます(1ページ、500歩、0.25時間など)。</string>
     <string name="days">曜日</string>
     <string name="reminder">リマインダー</string>
-    <string name="reminder_hint">上で選んだ曜日・タップして変更</string>
     <string name="exact_alarm_hint">正確なアラームを許可しないと、リマインダーが最大 10 分遅れることがあります。</string>
     <string name="allow">許可</string>
     <string name="notifications_off_hint">通知がオフのため、リマインダーは表示されません。</string>
@@ -275,7 +269,6 @@
     <string name="ask_note_desc">スキップするとメモが開き、空のままなら 21 時にお知らせします</string>
     <string name="show_widget">ホーム画面のウィジェットに表示</string>
     <string name="show_widget_desc">今週と今日のウィジェット</string>
-    <string name="reminder_time">リマインダーの時刻</string>
     <string name="pick_one_day">1日以上選んでください</string>
     <string name="icon_group_health">健康</string>
     <string name="icon_group_fitness">運動</string>
@@ -466,27 +459,15 @@
         <item quantity="other">メモ %1$d 件</item>
     </plurals>
 
-    <!-- Sample data a fresh install starts with (data/SampleData.kt) -->
-    <string name="sample_wake">7時に起きる</string>
-    <string name="sample_read">読書</string>
-    <string name="sample_water">水を飲む</string>
-    <string name="sample_no_sugar">砂糖なし</string>
-    <string name="sample_workout">運動</string>
-    <string name="sample_vitamins">ビタミン</string>
-    <string name="sample_walk">外を歩く</string>
-    <string name="sample_journal">夜の日記</string>
-    <string name="sample_unit_pages">ページ</string>
-    <string name="sample_unit_glasses">杯</string>
-    <string name="sample_note_sugar_today">職場の誕生日ケーキ。小さく一切れだけにした。</string>
-    <string name="sample_note_read">8ページだけ。寝落ちした。22時前に始める。</string>
-    <string name="sample_note_workout">脚の日。調子が良く、スクワットを5kg増やした。</string>
-    <string name="sample_note_journal">今週のことを1ページ書いた。思ったより落ち着いている。</string>
-    <string name="sample_note_sugar">長い一日で、帰り道にチョコを買った。昼ごはんを食べていなかった。</string>
-    <string name="sample_note_walk">仕事のあと湖のほとりを長く散歩。スマホはポケットのまま。</string>
-    <string name="sample_note_water">忙しい日で、ボトルを家に忘れた。</string>
-    <string name="sample_card_title">サンプルの習慣</string>
-    <string name="sample_card_body">スワイプや長押しで試せます</string>
-    <string name="sample_remove">削除</string>
+    <!-- The habits Get started suggests (data/StarterHabits.kt) -->
+    <string name="starter_wake">7時に起きる</string>
+    <string name="starter_read">読書</string>
+    <string name="starter_water">水を飲む</string>
+    <string name="starter_workout">運動</string>
+    <string name="starter_vitamins">ビタミン</string>
+    <string name="starter_journal">夜の日記</string>
+    <string name="starter_unit_pages">ページ</string>
+    <string name="starter_unit_glasses">杯</string>
     <plurals name="days_kept">
         <item quantity="other">%2$d 日中 %1$d 日</item>
     </plurals>
@@ -507,7 +488,7 @@
     <string name="welcome_pick_body">小さく始めましょう。あとからいつでも変更・追加できます。</string>
     <string name="welcome_own_hint">自分の習慣</string>
     <string name="welcome_own_add">この習慣を追加</string>
-    <string name="welcome_skip">今はスキップ</string>
+    <string name="welcome_skip">スキップ</string>
     <string name="welcome_continue">続ける</string>
     <string name="welcome_try_title">このカードで試してみましょう</string>
     <string name="welcome_try_body">練習用なので、ここでは何も保存されません。「今日」の習慣はすべて同じように操作できます。</string>
@@ -597,7 +578,6 @@
     <string name="export_format">ファイル形式</string>
     <string name="export_json_desc">もう一度インポートできるバックアップ</string>
     <string name="export_csv_desc">どの表計算アプリでも開けます</string>
-    <string name="import_short_desc">JSON バックアップ</string>
     <string name="last_exported_today">今日 %1$s にエクスポート</string>
     <string name="last_exported_yesterday">昨日 %1$s にエクスポート</string>
     <string name="last_exported_date">%1$s にエクスポート</string>
@@ -612,7 +592,6 @@
     <string name="support_rate_line">数秒で終わります</string>
     <string name="support_star_line">ほかの人が Asusual を見つけやすくなります</string>
     <string name="support_sponsor_line">開発を続ける力になります</string>
-    <string name="notify_snooze">スヌーズ</string>
     <string name="notify_snooze_minutes">%1$d分スヌーズ</string>
     <string name="notify_add_step">+%1$s</string>
     <string name="reminder_type_notification">通知</string>
@@ -620,7 +599,6 @@
     <string name="reminder_type_alarm">アラーム</string>
     <string name="reminder_type_alarm_desc">操作するまで全画面で鳴ります</string>
     <string name="set_reminder">リマインダーを設定</string>
-    <string name="reminder_card_line">%1$s · 上の曜日 · タップで変更</string>
     <string name="reminder_card_off">オフ · タップして時刻を設定</string>
     <string name="reminder_card_hint">リマインダーをタップして時刻と種類を変更できます。</string>
     <string name="alarm_slide">スライドして完了にする</string>
@@ -644,12 +622,12 @@
     <string name="alarm_need_full_screen">アラームを全画面で表示</string>
     <string name="alarm_need_full_screen_desc">ロック中でも、アラームが画面いっぱいに表示されます。</string>
     <string name="alarm_overlay">他のアプリの上に表示</string>
-    <string name="alarm_overlay_desc">任意 · アラームを他のアプリの上に表示できます</string>
+    <string name="alarm_overlay_desc">任意。端末がブロックしてもアラームを開きます。</string>
     <string name="alarm_lock_screen">ロック画面とポップアップ</string>
     <string name="alarm_lock_screen_desc">Asusual のアプリ情報で両方をオンに</string>
     <string name="alarm_battery">バッテリー</string>
     <string name="alarm_battery_desc">アラームが止められないよう「制限しない」に設定</string>
-    <string name="alarm_use_notification">代わりに通知を使う</string>
+    <string name="alarm_use_notification">通知を使う</string>
     <string name="alarms_sound_section">サウンド</string>
     <string name="alarm_sound">アラーム音</string>
     <string name="alarm_vibrate">バイブレーション</string>
@@ -663,21 +641,12 @@
     <string name="alarm_sound_playing">再生中</string>
     <string name="alarm_sound_choose">スマートフォンから選ぶ</string>
     <string name="alarm_sound_choose_desc">スマートフォンの好きな音</string>
-    <string name="reminder_card_fix">アラーム · %1$s · タップして修正</string>
-    <string name="reminder_card_fix_notification">通知 · %1$s · タップして修正</string>
-    <string name="reminder_fix_notifications">通知がオフです</string>
-    <string name="reminder_fix_exact">遅れて鳴ることがあります</string>
-    <string name="reminder_fix_full_screen">全画面で鳴らせません</string>
     <!-- 1.6.2: More → Reminders & alarms (design 2026-11-09) -->
     <string name="reminders_alarms">リマインダーとアラーム</string>
     <string name="reminders_section">リマインダー</string>
     <string name="allow_asusual_to">Asusual に許可すること</string>
-    <string name="extra_phone_settings">端末の追加設定</string>
-    <string name="extra_phone_settings_desc">一部の端末でのみ必要</string>
-    <string name="extra_phone_settings_text">端末によってはアラームを勝手に止めることがあります。Android からはこれらがオンか分からないので、一度確認してください。</string>
     <string name="notification_sound">通知音</string>
     <string name="notification_sound_desc">スマートフォンの設定で変更</string>
-    <string name="reminders_all_allowed">通知とアラームは許可済み</string>
     <string name="reminders_off_notifications">通知がオフです</string>
     <string name="reminders_off_exact">アラームが遅れて鳴ることがあります</string>
     <string name="reminders_off_full_screen">アラームを全画面で鳴らせません</string>
@@ -703,26 +672,268 @@
     <string name="icon_scripture">聖典</string>
     <!-- Ask first, then Undo (2026-11-11) -->
     <string name="action_clear">消去</string>
-    <string name="action_remove">削除</string>
     <string name="archive_habit_title">「%1$s」をアーカイブしますか?</string>
-    <string name="archive_habit_text">今日、ウィジェット、リマインダーから外れます。日々の記録とノートは残り、「習慣を管理」から元に戻せます。</string>
+    <string name="archive_habit_text">今日、ウィジェット、リマインダーから外れます。日々の記録とメモは残り、「習慣を管理」から元に戻せます。</string>
     <string name="habit_archived">「%1$s」をアーカイブしました</string>
     <string name="habit_restored">「%1$s」を元に戻しました</string>
     <string name="habit_deleted">「%1$s」を削除しました</string>
-    <string name="sample_remove_title">サンプルデータを削除しますか?</string>
-    <string name="sample_remove_text">サンプルの習慣が、その記録とノートとともに削除されます。ご自身の習慣は残ります。</string>
-    <string name="sample_data_removed">サンプルデータを削除しました</string>
     <string name="clear_suggestions_title">候補の履歴を消去しますか?</string>
-    <string name="clear_suggestions_text">これまでに書いたノートから書き込み候補を学ばなくなります。ノートは残ります。</string>
+    <string name="clear_suggestions_text">これまでに書いたメモから書き込み候補を学ばなくなります。メモは残ります。</string>
     <string name="drive_disconnect_title">Google ドライブとの接続を解除しますか?</string>
     <string name="drive_disconnect_text">自動バックアップが止まります。バックアップはドライブに残ります。</string>
     <string name="about_open_source_line">広告なし · トラッキングなし · GPL v3</string>
     <string name="line_pair">%1$s・%2$s</string>
-    <string name="skipped_at">%1$s にスキップ</string>
-    <string name="amount_done">%1$s 達成</string>
     <string name="backups_export_hint">まだバックアップなし・コピーを書き出す</string>
-    <string name="backups_connect_hint">まだバックアップなし・Google Drive に接続</string>
-    <string name="amount_to_go">あと %1$s</string>
-    <string name="done_yesterday">昨日達成</string>
-    <string name="last_done_on">最後は%1$s</string>
+    <string name="backups_connect_hint">Google ドライブ未接続</string>
+    <!-- Flexible goals, pause, timer, limits, share and Health Connect (design 2026-12-24). -->
+    <string name="today_lower">今日</string>
+    <string name="this_week_lower">今週</string>
+    <string name="add_habit">習慣を追加</string>
+    <string name="pick_days">曜日を選ぶ</string>
+    <string name="any_days">好きな日</string>
+    <string name="fewer_days">日数を減らす</string>
+    <string name="more_days">日数を増やす</string>
+    <string name="week_progress">今週 %1$d/%2$d</string>
+    <string name="week_ratio">%1$d/%2$d</string>
+    <string name="week_extra">%1$s · +%2$d</string>
+    <string name="done_for_this_week">今週は完了</string>
+    <string name="week_streak">週連続</string>
+    <string name="streak_weeks_short">%1$d週</string>
+    <string name="every_day_lower">毎日</string>
+    <string name="weekdays_lower">平日</string>
+    <string name="weekends_lower">週末</string>
+    <string name="legend_free">自由</string>
+    <string name="mark_free_lower">自由な日</string>
+    <string name="mark_paused_lower">休止中</string>
+    <string name="mark_before_start_lower">開始前</string>
+    <string name="since_date">%1$sから</string>
+    <string name="log_before_start">開始前の日をタップして記録</string>
+    <string name="pause">休止</string>
+    <string name="pause_desc">旅行や体調不良のとき。連続記録は守られます。</string>
+    <string name="pause_title">「%1$s」を休止</string>
+    <string name="pause_text">リマインダーは届きません。休止中の日は数えません。</string>
+    <string name="pause_3_days">3日間</string>
+    <string name="pause_week">1週間</string>
+    <string name="pause_2_weeks">2週間</string>
+    <string name="pause_until_resume">再開するまで</string>
+    <string name="pause_until_resume_desc">習慣の画面から再開できます</string>
+    <string name="pause_pick_date">日付を選ぶ</string>
+    <string name="pause_pick_date_desc">カレンダーを開きます</string>
+    <string name="back_on">%1$sに再開</string>
+    <string name="habit_paused_until">「%1$s」を%2$sまで休止しました</string>
+    <string name="habit_paused">「%1$s」を休止しました</string>
+    <string name="habit_resumed">「%1$s」を再開しました</string>
+    <string name="paused">休止中</string>
+    <string name="paused_until">%1$sまで休止中</string>
+    <string name="paused_desc">休止中の日は数えません</string>
+    <string name="resume">再開</string>
+    <string name="everything_paused">すべて休止中です</string>
+    <string name="everything_paused_until">ゆっくり休みましょう。習慣は%1$sに戻ります。「習慣」から再開することもできます。</string>
+    <string name="everything_paused_open">ゆっくり休みましょう。準備ができたら「習慣」から再開できます。</string>
+    <string name="timer">タイマー</string>
+    <string name="timer_line">タイマー · %1$s / %2$s</string>
+    <string name="timer_running">計測中</string>
+    <string name="timer_paused">一時停止中</string>
+    <string name="timer_goal_reached">目標達成</string>
+    <string name="timer_stop">停止</string>
+    <string name="timer_stop_for">「%1$s」のタイマーを停止</string>
+    <string name="timer_of">/ %1$s</string>
+    <string name="channel_timer">タイマー</string>
+    <string name="channel_timer_desc">計測中のタイマーを音なしで表示します</string>
+    <string name="add_time">時刻を追加</string>
+    <string name="change_time">%1$sを変更</string>
+    <string name="remove_time">%1$sを削除</string>
+    <string name="reminder_hint_several">時刻をタップして変更できます。完了すると、その後のリマインダーは届きません。</string>
+    <string name="limit_hint">リングは上限に向かって埋まります。上限以下なら完了です。</string>
+    <string name="limit_goal">%1$s以下</string>
+    <string name="limit_nothing">まだなし · %1$s以下</string>
+    <string name="limit_progress">%1$s · %2$s以下</string>
+    <string name="limit_over">%1$s · %2$s以下</string>
+    <string name="limit_left">残り%1$s</string>
+    <string name="limit_over_by">%1$s超過</string>
+    <string name="limit_note_hint">調子はどうですか？</string>
+    <string name="part_morning">朝</string>
+    <string name="part_afternoon">昼</string>
+    <string name="part_evening">夜</string>
+    <string name="part_any_time">いつでも</string>
+    <string name="share_habit">「%1$s」を共有</string>
+    <string name="health_fill">ヘルスコネクトから記録</string>
+    <string name="health_sub">Asusual が読み取るのは、ここで選んだものだけです。</string>
+    <string name="health_reads_only">%1$s · 読み取りのみ</string>
+    <string name="health_manual_wins">手入力した記録が常に優先されます。</string>
+    <string name="health_steps">歩数</string>
+    <string name="health_steps_desc">スマートフォンや時計から</string>
+    <string name="health_sleep">睡眠</string>
+    <string name="health_sleep_desc">昨夜の睡眠時間</string>
+    <string name="health_exercise">運動</string>
+    <string name="health_exercise_desc">あらゆる運動の時間（分）</string>
+    <string name="health_off">オフ</string>
+    <string name="health_off_desc">自分で記録します</string>
+    <string name="health_allow_steps">ヘルスコネクトで歩数を許可</string>
+    <string name="health_allow_sleep">ヘルスコネクトで睡眠を許可</string>
+    <string name="health_allow_exercise">ヘルスコネクトで運動を許可</string>
+    <string name="health_from">ヘルスコネクトから</string>
+    <string name="today_none_title">まだ何もありません</string>
+    <string name="today_none_text">習慣を追加すると、予定の日にここに表示されます。</string>
+    <string name="habits_none_title">まだ習慣がありません</string>
+    <string name="habits_none_text">ほぼ毎日やりたい小さなことから始めましょう。</string>
+    <string name="insights_none_title">まだ表示できるデータがありません</string>
+    <string name="insights_none_text">数日記録すると、ここにパターンが表示されます。</string>
+    <string name="on_this_phone">この端末</string>
+    <string name="on_this_phone_meta">一部の端末で必要</string>
+    <string name="alarm_setup_text">オンにすると、ロック中でもアラームが時間どおりに鳴ります。</string>
+    <string name="alarm_sound_hint">タップすると試聴できます。</string>
+    <string name="alarm_need_notifications_short">リマインダーとボタンを表示します</string>
+    <string name="alarm_need_exact_short">Android が遅れて鳴らさないように</string>
+    <string name="alarm_need_full_screen_short">ロック中でも全画面で表示します</string>
+    <string name="alarm_battery_short">「制限しない」に設定</string>
+    <plurals name="week_must_do">
+        <item quantity="other">あと%1$d回、残り%2$d日</item>
+    </plurals>
+    <plurals name="any_days_unit">
+        <item quantity="other">日／週</item>
+    </plurals>
+    <plurals name="any_days_hint">
+        <item quantity="other">%2$sから%3$sまでの好きな%1$d日。</item>
+    </plurals>
+    <plurals name="until_done">
+        <item quantity="other">%1$d回できるまで</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="other">%1$d 週連続</item>
+    </plurals>
+    <plurals name="best_streak_weeks">
+        <item quantity="other">最長 · %1$d 週連続</item>
+    </plurals>
+    <plurals name="week_count">
+        <item quantity="other">%1$d 週</item>
+    </plurals>
+    <plurals name="best_days">
+        <item quantity="other">最長 %1$d 日</item>
+    </plurals>
+    <plurals name="best_weeks">
+        <item quantity="other">最長 %1$d 週</item>
+    </plurals>
+    <plurals name="heatmap_weeks">
+        <item quantity="other">%1$s：%2$d 週連続、最長 %3$d、過去 %4$d 週間</item>
+    </plurals>
+    <string name="connected_apps">接続中のアプリ</string>
+    <string name="google_drive">Google ドライブ</string>
+    <string name="health_connect">ヘルスコネクト</string>
+    <string name="connected_backups">バックアップ · %1$s</string>
+    <string name="not_connected">未接続</string>
+    <string name="connected_health_unused">接続済み（使っている習慣はまだありません）</string>
+    <string name="health_steps_lower">歩数</string>
+    <string name="health_sleep_lower">睡眠</string>
+    <string name="health_exercise_lower">運動</string>
+    <string name="how_to_use_asusual">Asusual の使い方</string>
+    <string name="how_to_line">スワイプ、長押し、メモなど</string>
+    <string name="how_to">使い方</string>
+    <string name="how_on_today">「今日」の画面で</string>
+    <string name="how_tap_desc">1回のタップで完了。もう一度で取り消し。</string>
+    <string name="how_hold_desc">20ページ中15ページのように一部を記録</string>
+    <string name="how_note_desc">カードを長押しして、どうだったかを書く</string>
+    <string name="path_two">%1$s › %2$s</string>
+    <string name="how_past">過去の記録を直す</string>
+    <string name="how_past_desc">%1$s で日をタップ</string>
+    <string name="how_reminders">リマインダーを増やす</string>
+    <string name="how_reminders_desc">習慣のリマインダーの下の「%1$s」</string>
+    <string name="how_break">ひと休みする</string>
+    <string name="how_break_desc">%1$s。連続記録は途切れません。</string>
+    <string name="how_your_data">あなたのデータ</string>
+    <string name="how_back_up">バックアップする</string>
+    <string name="how_back_up_desc">%1$s（Google ドライブへ）</string>
+    <string name="how_back_up_file_desc">%1$s（ファイルへ）</string>
+    <string name="how_health_desc">数値で測る習慣でオンにする</string>
+    <string name="journal_prompt_title">今日はどうでしたか？</string>
+    <string name="journal_prompt_line">メモなしの記録が%1$d件</string>
+    <string name="journal_prompt_write">書く</string>
+    <string name="journal_write_about">何について書く？</string>
+    <string name="journal_write_about_sub">今日記録して、まだメモがないもの</string>
+    <string name="journal_not_today">今日はしない</string>
+    <string name="duration_h_min">%1$s%2$s%3$d分</string>
+    <string name="duration_min">%1$d分</string>
+    <plurals name="connected_health_reads">
+        <item quantity="other">%2$d件の習慣で%1$sを読み取り</item>
+    </plurals>
+
+    <!-- 2.0.0: limits, CSV import (design 2026-12-24) -->
+    <string name="count_it_as">数え方</string>
+    <string name="count_it_as_text">いつでも変更できます。</string>
+    <string name="limit">上限</string>
+    <string name="count_target_desc">この量以上（例：20ページ）</string>
+    <string name="count_limit_desc">この量以下（例：2杯）</string>
+    <string name="ai_instructions">AI向けの説明をコピー</string>
+    <string name="ai_instructions_short">説明をコピー</string>
+    <string name="ai_instructions_desc">古いデータと一緒にAIチャットに貼り付け</string>
+    <string name="ai_instructions_copied">コピーしました。貼り付けた内容はそのAIの会社に送られます。</string>
+    <string name="csv_counts">%1$sと%2$s</string>
+    <string name="csv_add_title">%1$sを追加しますか？</string>
+    <string name="csv_add_text">%1$sから追加します。記録済みの日とそのメモはそのまま残ります。</string>
+    <string name="csv_added">%1$sを追加しました</string>
+    <string name="csv_nothing_new">このファイルの内容はすべて登録済みです</string>
+    <string name="csv_unreadable_title">ファイルを読み取れませんでした</string>
+    <string name="csv_unreadable_text">date、habit、status の列があるCSVを読み取れます（例：2026-11-15, 読書, done）。statusは done、partial、skip のいずれかです。</string>
+    <string name="action_add">追加</string>
+    <string name="action_ok">OK</string>
+    <plurals name="csv_day_count">
+        <item quantity="other">%1$d日分</item>
+    </plurals>
+    <plurals name="csv_rows_failed">
+        <item quantity="other">%1$d行を読み取れませんでした</item>
+    </plurals>
+
+    <!-- More → Features and Today's card that leads there (design 2026-12-31). -->
+    <string name="alarms">アラーム</string>
+    <string name="not_now">今はしない</string>
+    <string name="turn_off">オフにする</string>
+    <string name="features_footer">オンにするまではオフです。オフにしても表示されなくなるだけで、すでに使っている習慣はそのまま動きます。</string>
+    <string name="feature_groups">時間帯のグループ</string>
+    <string name="feature_groups_line">朝、昼、夜</string>
+    <string name="feature_note_prompt">メモの問いかけ</string>
+    <string name="feature_note_prompt_line">メモのない日に「今日はどうでしたか？」とたずねます</string>
+    <string name="feature_limits">上限</string>
+    <string name="feature_limits_line">コーヒーなど、減らしたいものに</string>
+    <string name="feature_timer_line">分で測る習慣でタイマーを使えます</string>
+    <string name="feature_alarms_line">全画面で鳴るリマインダー</string>
+    <string name="feature_health_line">歩数を自動で記録します</string>
+    <string name="features_off_limits">上限をオフにしますか？</string>
+    <string name="features_off_alarms">アラームをオフにしますか？</string>
+    <string name="features_off_health">ヘルスコネクトをオフにしますか？</string>
+    <string name="features_card_title">もっと使いますか？</string>
+    <string name="features_card_line">タイマー、アラーム、グループなど。役立つものだけオンにできます。</string>
+    <string name="features_card_see">見てみる</string>
+    <string name="reminder_card_hint_time">リマインダーをタップして時刻を変更できます。</string>
+    <plurals name="features_off_limits_text">
+        <item quantity="other">%1$sは上限を使っています。そのまま動きますが、「新しい習慣」に上限は表示されなくなります。</item>
+    </plurals>
+    <plurals name="features_off_alarms_text">
+        <item quantity="other">%1$sはアラームを使っています。そのまま鳴りますが、「新しい習慣」にアラームは表示されなくなります。</item>
+    </plurals>
+    <plurals name="features_off_health_text">
+        <item quantity="other">%1$sはヘルスコネクトを使っています。そのまま動きますが、「新しい習慣」にヘルスコネクトは表示されなくなります。</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="other">%1$s、%2$s、ほか%3$d件</item>
+    </plurals>
+
+    <!-- 2.0.0: Habit options, Journal settings, Make it yours, Icon and colour (design 2026-12-31, 25 and 26) -->
+    <string name="habit_options">習慣のオプション</string>
+    <string name="habit_options_line">週の始まり、グループ、上限、タイマー</string>
+    <string name="extras">追加機能</string>
+    <string name="help">ヘルプ</string>
+    <string name="default_reminder_at">標準のリマインダー %1$s</string>
+    <string name="ring_like_alarm">アラームのように鳴らす</string>
+    <string name="ring_like_alarm_desc">リマインダーを全画面に表示し、止めるまで鳴らせます</string>
+    <string name="journal_settings_line">メモの問いかけ、入力候補</string>
+    <string name="journal_prompts">問いかけ</string>
+    <string name="journal_writing">入力</string>
+    <string name="make_it_yours">自分好みに</string>
+    <string name="make_it_yours_text">すべて任意です。「その他」からも変更できます。</string>
+    <string name="make_limits_line">減らしたいものに</string>
+    <string name="make_timer_line">分や時間で測る習慣に</string>
+    <string name="make_note_line">今日はどうだったか、日記でたずねます</string>
+    <string name="icon_and_color">アイコンと色</string>
+    <string name="icon_and_color_hint">アイコンをタップすると、アイコンと色を変えられます。</string>
+    <string name="all_icons">すべてのアイコン</string>
 </resources>

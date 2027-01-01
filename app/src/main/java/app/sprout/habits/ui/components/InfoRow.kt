@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sprout.habits.ui.theme.AsusualType
+import app.sprout.habits.ui.theme.inkOnContainerTile
 import app.sprout.habits.ui.theme.SmallButtonHeight
 import app.sprout.habits.ui.theme.Space16
 import app.sprout.habits.ui.theme.Space12
@@ -71,7 +72,7 @@ fun InfoRow(
         horizontalArrangement = Arrangement.spacedBy(InfoRowGap),
     ) {
         Box(Modifier.size(ActionTileSize).background(colors.surfaceContainerLowest, HabitTileShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.size(ActionIconSize))
+            Icon(painterResource(icon), contentDescription = null, tint = colors.inkOnContainerTile, modifier = Modifier.size(ActionIconSize))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
             Text(title, style = AsusualType.cardTitle, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -87,7 +88,7 @@ fun InfoRow(
                     .padding(horizontal = InfoRowButtonSidePadding),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(button, style = AsusualType.label, color = ink, maxLines = 1)
+                Text(button, style = AsusualType.label, color = colors.inkOnContainerTile, maxLines = 1)
             }
         }
     }

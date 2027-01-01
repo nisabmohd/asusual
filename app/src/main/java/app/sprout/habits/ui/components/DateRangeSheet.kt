@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -45,7 +44,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import app.sprout.habits.R
 import app.sprout.habits.domain.weekOf
 import java.time.DayOfWeek
@@ -128,7 +126,10 @@ fun DateRangeSheet(
     }
 }
 
-/** Pick one day, for a note's date. Same month grid as [DateRangeSheet]; future days are disabled. */
+/**
+ * Pick one day. Same month grid as [DateRangeSheet]; future days are disabled (a note's date), or
+ * with [after] only the days after it can be picked (the end of a pause).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatePickerSheet(
@@ -136,6 +137,8 @@ fun DatePickerSheet(
     weekStart: DayOfWeek,
     onApply: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
+    title: String? = null,
+    after: LocalDate? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val today = LocalDate.now()
@@ -145,12 +148,12 @@ fun DatePickerSheet(
     AsusualSheet(onDismissRequest = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = SheetSidePadding)) {
             Row(Modifier.padding(start = SheetTitleInset - SheetSidePadding), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.date), style = AsusualType.title, color = colors.onSurface, modifier = Modifier.weight(1f))
-                TextButton(onClick = { picked = today; month = YearMonth.from(today) }) { Text(stringResource(R.string.today), style = AsusualType.label) }
+                Text(title ?: stringResource(R.string.date), style = AsusualType.title, color = colors.onSurface, modifier = Modifier.weight(1f))
+                if (after == null) TextButton(onClick = { picked = today; month = YearMonth.from(today) }) { Text(stringResource(R.string.today), style = AsusualType.label) }
             }
             Text(picked.format(datePattern("EEEE, d MMM yyyy")), style = AsusualType.supporting, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = SheetTitleInset - SheetSidePadding))
-            MonthHeader(month, today) { month = it }
-            MonthGrid(month, weekStart, today, picked, picked) { picked = it }
+            MonthHeader(month, if (after == null) today else after.plusYears(1)) { month = it }
+            MonthGrid(month, weekStart, today, picked, picked, enabled = { if (after == null) it <= today else it > after }) { picked = it }
             AsusualButton(
                 stringResource(R.string.use_value, picked.format(datePattern("d MMM"))),
                 ButtonRole.Primary,
@@ -181,7 +184,7 @@ private fun MonthHeader(month: YearMonth, today: LocalDate, onMonth: (YearMonth)
 }
 
 @Composable
-private fun MonthGrid(month: YearMonth, weekStart: DayOfWeek, today: LocalDate, start: LocalDate?, end: LocalDate?, onPick: (LocalDate) -> Unit) {
+private fun MonthGrid(month: YearMonth, weekStart: DayOfWeek, today: LocalDate, start: LocalDate?, end: LocalDate?, enabled: (LocalDate) -> Boolean = { it <= today }, onPick: (LocalDate) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val band = colors.primaryContainer
     val first = month.atDay(1)
@@ -206,7 +209,7 @@ private fun MonthGrid(month: YearMonth, weekStart: DayOfWeek, today: LocalDate, 
                         val day = week.getOrNull(i)
                         Box(Modifier.weight(1f).aspectRatio(1.15f), contentAlignment = Alignment.Center) {
                             if (day != null) {
-                                val future = day.isAfter(today)
+                                val off = !enabled(day)
                                 val isEdge = day == start || day == end
                                 val inRange = start != null && end != null && day > start && day < end
                                 // The band runs behind the days in the range, including half behind each end.
@@ -221,7 +224,7 @@ private fun MonthGrid(month: YearMonth, weekStart: DayOfWeek, today: LocalDate, 
                                         .size(CalendarDaySize)
                                         .clip(CircleShape)
                                         .background(if (isEdge) colors.primary else Color.Transparent)
-                                        .clickable(enabled = !future, role = Role.Button) { onPick(day) }
+                                        .clickable(enabled = !off, role = Role.Button) { onPick(day) }
                                         .semantics {
                                             contentDescription = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
                                             selected = isEdge || inRange
@@ -233,7 +236,7 @@ private fun MonthGrid(month: YearMonth, weekStart: DayOfWeek, today: LocalDate, 
                                         style = AsusualType.label,
                                         color = when {
                                             isEdge -> colors.onPrimary
-                                            future -> colors.outline
+                                            off -> colors.outline
                                             inRange -> colors.onPrimaryContainer
                                             else -> colors.onSurface
                                         },

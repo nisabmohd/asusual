@@ -16,7 +16,7 @@ The first section, **"Backup & restore"**, holds one row, **Backups** (›), whi
 
 - Status: ✓ on secondaryContainer, "Backed up today, 9:12 AM" (or "No backups yet" with `cloud` on surfaceContainerHigh), "Google Drive · email", tonal **Back up now** (`cloud_upload`); while uploading "Backing up…" with a spinner, disabled. After a failure: `error` on errorContainer, "Last backup failed", the reason ("No connection", "Drive is full", "Google needs you to allow Asusual again", "Couldn't reach Google Drive") and **Try again**.
 - **Automatic backup:** Frequency ("Daily" ›, opens the frequency sheet) and Wi-Fi only · "Don't use mobile data" (switch, on by default).
-- **Restore:** Restore from Drive · "7 backups, newest today" (the count is saved after each backup or listing; "Pick a backup to bring back" until then) and Import from file · "JSON backup".
+- **Restore:** Restore from Drive · "7 backups, newest today" (the count is saved after each backup or listing; "Pick a backup to bring back" until then) and Import from file · "JSON replaces your data, CSV adds to it", then Copy instructions for AI.
 - **Other:** Export to file · "Save a copy anywhere, no account needed" (opens the File format sheet: JSON / CSV) and Google account · "Switch account or disconnect" (the account sheet).
 
 **Not connected:** status "Back up to Google Drive" / "Saved to your own Drive every night. Only Asusual can see these files." with a filled **Connect Google Drive**; Connect runs a first backup straight away. Then **Backup to a file**: Export to file, Import from file.
@@ -27,9 +27,9 @@ The first section, **"Backup & restore"**, holds one row, **Backups** (›), whi
 
 **Backup frequency sheet:** the app's `ChoiceSheet` (as Language and Week starts on): Daily · Every night while charging (default), Weekly · Sunday night, Monthly · On the 1st, Off · Only when you tap Back up now. Tapping saves and closes.
 
-**Restore from Drive sheet:** `ChoiceSheet` with "Your current habits and notes will be replaced by the backup you pick.", up to 10 backups newest first (title "Today, 9:12 AM" / "Yesterday, 2:04 AM" / "27 Oct, 2:01 AM"; supporting "Pixel 8 · 7 habits · 48 KB"), the newest preselected, and a full-width 48dp **Restore** button (as the filter sheet's Show button; the spec's 56dp was bigger than every other sheet button). Restore downloads the backup, then "Replace current data?" / "This can't be undone. Export a file first if you want to keep it." (Cancel / Replace), then the snackbar "Restored backup from 27 Oct". A spinner shows while the list loads; "No Asusual backup in this Google Drive yet" when there's none.
+**Restore from Drive sheet:** `ChoiceSheet` with "Your current habits and notes will be replaced by the backup you pick.", up to 10 backups newest first (title "Today, 9:12 AM" / "Yesterday, 2:04 AM" / "27 Oct, 2:01 AM"; supporting "Pixel 8 · 7 habits · 48 KB"), the newest preselected, and a full-width 48dp **Restore** button (as the filter sheet's Show button; the spec's 56dp was bigger than every other sheet button). Restore downloads the backup, then "Replace current data?" / "You can undo this right after." (Cancel / Replace), then the snackbar "Restored backup from 27 Oct" with Undo, which puts the data from before back. A spinner shows while the list loads; "No Asusual backup in this Google Drive yet" when there's none.
 
-**Not followed from the spec:** WorkManager (JobScheduler is used, see Scheduling); "Import from file · JSON or CSV backup" (Import only reads JSON, so the line says "JSON backup"); the account menu (a sheet).
+**Not followed from the spec:** WorkManager (JobScheduler is used, see Scheduling); the account menu (a sheet).
 
 ## Data
 

@@ -10,6 +10,8 @@ import app.sprout.habits.data.ReminderType
 import app.sprout.habits.data.HabitRepository
 import app.sprout.habits.domain.firstDay
 import app.sprout.habits.domain.nextReminderTime
+import app.sprout.habits.domain.parsePauses
+import app.sprout.habits.domain.reminderTimes
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,7 +33,8 @@ class ReminderScheduler(
     /** What decides a habit's alarm; a change to any of these reschedules it. */
     private data class Key(
         val id: Long,
-        val minutes: Int?,
+        val times: List<Int>,
+        val pauses: String,
         val daysMask: Int,
         val archived: Boolean,
         val firstDay: Long,
@@ -67,7 +70,7 @@ class ReminderScheduler(
 
     fun schedule(habit: Habit) = apply(habit.key())
 
-    private fun Habit.key() = Key(id, reminderMinutes, daysMask, archived, firstDay(), askForNote, reminderType)
+    private fun Habit.key() = Key(id, reminderTimes(), pauses, if (timesPerWeek != null) Habit.EVERY_DAY else daysMask, archived, firstDay(), askForNote, reminderType)
 
     /** The evening check for skipped habits that ask for a note; one alarm for all of them. */
     fun scheduleNoteNudge(enabled: Boolean) {
@@ -76,7 +79,7 @@ class ReminderScheduler(
             alarms.cancel(intent)
             return
         }
-        val at = nextReminderTime(System.currentTimeMillis(), ZoneId.systemDefault(), NOTE_NUDGE_MINUTES, 0b111_1111, 0L) ?: return
+        val at = nextReminderTime(System.currentTimeMillis(), ZoneId.systemDefault(), listOf(NOTE_NUDGE_MINUTES), 0b111_1111, 0L) ?: return
         val plainExact = canScheduleExact() && !AlarmSetup.delaysExactAlarms(context)
         val dated = notePendingIntent(dayOf(at), if (plainExact) at else NO_TIME)
         when {
@@ -98,12 +101,11 @@ class ReminderScheduler(
     )
 
     private fun apply(key: Key) {
-        val minutes = key.minutes
-        if (minutes == null || key.archived) {
+        if (key.times.isEmpty() || key.archived) {
             cancel(key.id)
             return
         }
-        val at = nextReminderTime(System.currentTimeMillis(), ZoneId.systemDefault(), minutes, key.daysMask, key.firstDay)
+        val at = nextReminderTime(System.currentTimeMillis(), ZoneId.systemDefault(), key.times, key.daysMask, key.firstDay, parsePauses(key.pauses))
         when {
             at == null -> cancel(key.id)
             // An alarm reminder is an alarm clock: exact, and shown in the status bar. So is a

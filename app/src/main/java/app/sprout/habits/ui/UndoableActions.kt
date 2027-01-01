@@ -1,5 +1,9 @@
 package app.sprout.habits.ui
 
+import app.sprout.habits.domain.paused
+import app.sprout.habits.domain.resumed
+import app.sprout.habits.ui.edit.backLabel
+import java.time.LocalDate
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.sprout.habits.R
 import app.sprout.habits.Strings
@@ -32,6 +36,21 @@ class UndoableActions(
         }
     }
 
+    /** Pauses [habit] from today; [until] is the day it's back, null until it is resumed. */
+    fun pause(habit: Habit, until: LocalDate?, notOn: String? = null) = scope.launch {
+        val now = repository.getHabit(habit.id) ?: return@launch
+        repository.setPauses(now.id, now.paused(LocalDate.now().toEpochDay(), until?.toEpochDay()).pauses)
+        val message = if (until == null) strings(R.string.habit_paused, now.name) else strings(R.string.habit_paused_until, now.name, backLabel(until))
+        pending.offer(message, notOn) { repository.setPauses(now.id, now.pauses) }
+    }
+
+    /** Back today; the days it was paused stay excused. */
+    fun resume(habit: Habit, notOn: String? = null) = scope.launch {
+        val now = repository.getHabit(habit.id) ?: return@launch
+        repository.setPauses(now.id, now.resumed(LocalDate.now().toEpochDay()).pauses)
+        pending.offer(strings(R.string.habit_resumed, now.name), notOn) { repository.setPauses(now.id, now.pauses) }
+    }
+
     fun deleteHabit(habit: Habit, notOn: String? = null) = scope.launch {
         val removed = repository.deleteHabits(listOf(habit))
         pending.offer(strings(R.string.habit_deleted, habit.name), notOn) { repository.restore(removed) }
@@ -40,17 +59,6 @@ class UndoableActions(
     fun deleteNote(note: Note, notOn: String? = null) = scope.launch {
         repository.deleteNote(note.id)
         pending.offer(strings(R.string.note_deleted), notOn) { repository.restoreNote(note) }
-    }
-
-    /** Deletes the sample habits with their days and notes; Undo brings them and the banner back. */
-    fun removeSampleData() = scope.launch {
-        val ids = settings.settings.first().sampleHabitIds
-        val removed = repository.deleteHabits(ids.mapNotNull { repository.getHabit(it) })
-        settings.setSampleHabitIds(emptySet())
-        pending.offer(strings(R.string.sample_data_removed)) {
-            repository.restore(removed)
-            settings.setSampleHabitIds(ids)
-        }
     }
 
     fun clearSuggestionHistory() = scope.launch {

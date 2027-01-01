@@ -30,7 +30,8 @@ fun AsusualTheme(
     val context = LocalContext.current
     val useDynamic = settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val colorScheme = when {
-        useDynamic && dark -> dynamicDarkColorScheme(context)
+        // Cards lighter than the page, like the app's own dark scheme.
+        useDynamic && dark -> dynamicDarkColorScheme(context).let { it.copy(surfaceContainerLowest = it.surfaceContainer) }
         useDynamic -> dynamicLightColorScheme(context)
         else -> remember(settings.accentHue, dark) { seedColorScheme(settings.accentHue, dark) }
     }

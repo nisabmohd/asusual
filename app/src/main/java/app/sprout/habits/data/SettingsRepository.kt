@@ -9,12 +9,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.sprout.habits.ui.theme.BodyFont
 import app.sprout.habits.ui.theme.DEFAULT_ACCENT_HUE
-import app.sprout.habits.ui.theme.OLD_AMBER_HUE
+import app.sprout.habits.ui.theme.currentAccent
 import app.sprout.habits.ui.theme.ThemeMode
 import app.sprout.habits.ui.theme.ThemeSettings
 import java.time.DayOfWeek
@@ -68,10 +68,10 @@ data class Settings(
     val lastUpdateCheckAt: Long? = null,
     /** The release the user answered "Later" to; its dialog doesn't come back on its own. */
     val dismissedUpdate: String? = null,
-    /** Ids of the sample habits a fresh install starts with; empty once removed or never added. */
-    val sampleHabitIds: Set<Long> = emptySet(),
-    /** True once the user logged or changed a habit: the Today banner goes, the sample habits stay. */
-    val sampleBannerHidden: Boolean = false,
+    /** What is turned on in More; nothing on a new install. */
+    val features: Set<Feature> = emptySet(),
+    /** Today's "Want more?" card was answered (Not now, or Make it yours was closed): it stays away. */
+    val featuresCardHidden: Boolean = false,
     /** Starter phrases, past notes and sentence completion in New note (More → Journal). */
     val writingSuggestions: Boolean = true,
     /** Epoch millis of "Clear suggestion history": notes last written before it aren't learned from. */
@@ -80,6 +80,8 @@ data class Settings(
     val alarmSound: String = AlarmSound.ASUSUAL,
     /** Alarms vibrate along with the sound (More → Alarms). */
     val alarmVibrate: Boolean = true,
+    /** The epoch day of the Journal prompt's last "Not today": it stays away until the next day. */
+    val journalPromptHiddenOn: Long? = null,
 )
 
 /**
@@ -138,22 +140,25 @@ class SettingsRepository(context: Context) {
         it[LAST_UPDATE_CHECK] = at
     }
     suspend fun dismissUpdate(version: String) = store.edit { it[DISMISSED_UPDATE] = version }
-    /**
-     * The user logged or changed a habit: hide the sample banner for good. Does nothing before the
-     * sample habits are in, so seeding them doesn't hide it.
-     */
-    suspend fun hideSampleBanner() {
-        if (store.data.first().let { it[SAMPLE_HABITS] == null || it[SAMPLE_BANNER_HIDDEN] == true }) return
-        store.edit { it[SAMPLE_BANNER_HIDDEN] = true }
+    suspend fun hideFeaturesCard() = store.edit { it[FEATURES_CARD_HIDDEN] = true }
+    suspend fun setFeature(feature: Feature, on: Boolean) = store.edit {
+        val keys = it[FEATURES].orEmpty()
+        it[FEATURES] = if (on) keys + feature.key else keys - feature.key
     }
 
-    suspend fun setSampleHabitIds(ids: Set<Long>) = store.edit {
-        it.remove(SAMPLE_BANNER_HIDDEN)
-        if (ids.isEmpty()) it.remove(SAMPLE_HABITS) else it[SAMPLE_HABITS] = ids.mapTo(HashSet()) { id -> id.toString() }
+    /**
+     * The first start with the switches: what the habits already use is on, so an update takes no
+     * controls away from them. [used] is only asked for then.
+     */
+    suspend fun startFeatures(used: suspend () -> Set<Feature>) {
+        if (store.data.first()[FEATURES] != null) return
+        val keys = used().mapTo(HashSet()) { it.key }
+        store.edit { if (it[FEATURES] == null) it[FEATURES] = keys }
     }
+
     /**
      * Also keeps the look of installs from before 1.2: they followed the wallpaper with a green
-     * fallback by default, and the new defaults (rust, dynamic color off) are for new installs.
+     * fallback by default, and the new defaults (dynamic color off) are for new installs.
      */
     suspend fun markFirstOpen(now: Long = System.currentTimeMillis()) = store.edit {
         if (it[FIRST_OPEN_AT] == null) {
@@ -173,6 +178,7 @@ class SettingsRepository(context: Context) {
     suspend fun setSuggestionsClearedAt(at: Long) = store.edit { it[SUGGESTIONS_CLEARED_AT] = at }
     suspend fun setAlarmSound(sound: String) = store.edit { it[ALARM_SOUND] = sound }
     suspend fun setAlarmVibrate(on: Boolean) = store.edit { it[ALARM_VIBRATE] = on }
+    suspend fun hideJournalPrompt(day: Long) = store.edit { it[JOURNAL_PROMPT_HIDDEN] = day }
     suspend fun addCheckIn() = store.edit { it[CHECK_INS] = (it[CHECK_INS] ?: 0) + 1 }
     suspend fun supportPromptShown(dismissed: Boolean, now: Long = System.currentTimeMillis()) = store.edit {
         it[PROMPT_SHOWN_AT] = now
@@ -190,6 +196,7 @@ class SettingsRepository(context: Context) {
         it[DEFAULT_REMINDER] = settings.defaultReminderMinutes
         it[ALARM_SOUND] = settings.alarmSound
         it[ALARM_VIBRATE] = settings.alarmVibrate
+        it[FEATURES] = settings.features.mapTo(HashSet()) { feature -> feature.key }
     }
 
     private fun Preferences.toSettings(): Settings {
@@ -199,8 +206,7 @@ class SettingsRepository(context: Context) {
             theme = ThemeSettings(
                 mode = enumOrDefault(this[THEME], theme.mode),
                 dynamicColor = this[DYNAMIC_COLOR] ?: theme.dynamicColor,
-                // Green (150) is no longer a swatch; Rose took its place (user, 2026-11-02).
-                accentHue = (this[ACCENT_HUE] ?: DEFAULT_ACCENT_HUE).let { if (it == 150f) 345f else if (it == OLD_AMBER_HUE) DEFAULT_ACCENT_HUE else it },
+                accentHue = currentAccent(this[ACCENT_HUE] ?: DEFAULT_ACCENT_HUE),
                 font = enumOrDefault(this[FONT], theme.font),
                 textScale = this[TEXT_SCALE] ?: theme.textScale,
             ),
@@ -223,12 +229,13 @@ class SettingsRepository(context: Context) {
             availableUpdate = this[AVAILABLE_UPDATE],
             lastUpdateCheckAt = this[LAST_UPDATE_CHECK],
             dismissedUpdate = this[DISMISSED_UPDATE],
-            sampleHabitIds = this[SAMPLE_HABITS].orEmpty().mapNotNullTo(HashSet()) { it.toLongOrNull() },
-            sampleBannerHidden = this[SAMPLE_BANNER_HIDDEN] == true,
+            features = Feature.of(this[FEATURES].orEmpty()),
+            featuresCardHidden = this[FEATURES_CARD_HIDDEN] == true,
             writingSuggestions = this[WRITING_SUGGESTIONS] ?: defaults.writingSuggestions,
             suggestionsClearedAt = this[SUGGESTIONS_CLEARED_AT] ?: 0,
             alarmSound = this[ALARM_SOUND] ?: defaults.alarmSound,
             alarmVibrate = this[ALARM_VIBRATE] ?: defaults.alarmVibrate,
+            journalPromptHiddenOn = this[JOURNAL_PROMPT_HIDDEN],
         )
     }
 
@@ -257,11 +264,12 @@ class SettingsRepository(context: Context) {
         val AVAILABLE_UPDATE = stringPreferencesKey("availableUpdateVersion")
         val LAST_UPDATE_CHECK = longPreferencesKey("lastUpdateCheckAt")
         val DISMISSED_UPDATE = stringPreferencesKey("dismissedUpdateVersion")
-        val SAMPLE_HABITS = stringSetPreferencesKey("sampleHabitIds")
-        val SAMPLE_BANNER_HIDDEN = booleanPreferencesKey("sampleBannerHidden")
+        val FEATURES = stringSetPreferencesKey("features")
+        val FEATURES_CARD_HIDDEN = booleanPreferencesKey("featuresCardHidden")
         val WRITING_SUGGESTIONS = booleanPreferencesKey("writingSuggestions")
         val SUGGESTIONS_CLEARED_AT = longPreferencesKey("suggestionsClearedAt")
         val ALARM_SOUND = stringPreferencesKey("alarmSound")
+        val JOURNAL_PROMPT_HIDDEN = longPreferencesKey("journalPromptHiddenOn")
         val ALARM_VIBRATE = booleanPreferencesKey("alarmVibrate")
 
         inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =

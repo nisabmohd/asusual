@@ -21,7 +21,7 @@ val Space2 = 2.dp
 val Space4 = 4.dp
 /** 8 dp: between cards, chips and header buttons; an icon to its text. */
 val Space8 = 8.dp
-/** 12 dp: a tile to its text, a card's header to its content, text to a trailing control. */
+/** 12 dp: a card's header to its content, text to a trailing control. */
 val Space12 = 12.dp
 /** 16 dp: page sides, inside every card, between sections. */
 val Space16 = 16.dp
@@ -47,7 +47,7 @@ val CardGap = Space8
 /** Between sections that have no header. */
 val SectionGap = Space16
 /** A habit tile or row icon to the text next to it. */
-val TileTextGap = Space12
+val TileTextGap = Space16
 /** A card's header to its content (marks, heatmap, the score bar). */
 val CardContentGap = Space12
 /** Text to the switch, value or chevron on its right. */
@@ -82,16 +82,32 @@ val RowMinHeight = 56.dp
 
 // --- Sizes ---------------------------------------------------------------------------------------
 
-/** Today's habit card, the model for every habit card: at least 68 dp, 12 dp at the sides and 8 dp above and below. */
+/** Today's habit card, the model for every habit card: at least 68 dp, 8 dp above and below and 16 dp at the sides (12 dp at the end: the round
+ * button's touch target reaches 4 dp past its 40 dp circle). */
 val HabitCardMinHeight = 68.dp
-val HabitCardPadding = PaddingValues(horizontal = Space12, vertical = Space8)
+val HabitCardPadding = PaddingValues(start = Space16, end = Space12, top = Space8, bottom = Space8)
 /** The round Done / to-do circle on a habit card (40 dp, in a 48 dp touch target). */
 val CheckCircleSize = 40.dp
 /** Get started's bottom buttons (Continue, Skip for now): 56 dp. */
 val LargeButtonHeight = 56.dp
-/** About's logo tile: 80 dp with a 40 dp mark. */
+/** The logo: 80 dp on About, 36 dp on Get started, 24 dp and round in More's About row. */
 val AboutLogoSize = 80.dp
-val AboutLogoIconSize = 40.dp
+val WelcomeLogoSize = 36.dp
+val WelcomeLogoShape = RoundedCornerShape(10.dp)
+val RowLogoSize = 24.dp
+/** The check in a pick-several list (`RoundCheck`). */
+val RoundCheckSize = 26.dp
+/** The accent picker: 44 dp swatches (smaller where six don't fit), the picked one in a 3 dp ring 2 dp away from it. */
+val AccentSwatchSize = 44.dp
+val AccentRingSize = 54.dp
+val AccentRingStroke = 3.dp
+/** Today's "Want more?" card: one 40 dp circle with the icon. */
+val FeatureIconSize = 40.dp
+/** The pen on New habit's tile: a 24 dp circle in a 2 dp ring of the page, 8 dp past the tile's side and 4 dp under it. */
+val EditBadgeSize = 24.dp
+val EditBadgeIconSize = 14.dp
+val EditBadgeOffsetX = Space8
+val EditBadgeOffsetY = Space4
 /** A small pill button inside a row or sheet header (Remove, Undo, Check for updates). */
 val SmallButtonHeight = 40.dp
 /** A full-screen form's top bar (back or close, the title, Save): 64 dp, 8 dp from the status bar. */
@@ -116,9 +132,9 @@ val IconSizeTiny = 16.dp
 val WeekMarkSize = 32.dp
 /** A legend's colour square (Overall, Weekly rhythm). */
 val LegendSwatchSize = Space12
-/** Habit detail's header tile: 56 dp, 16 dp corners, a 28 dp icon. */
+/** Habit detail's header tile: 56 dp, 18 dp corners, a 28 dp icon. */
 val DetailTileSize = 56.dp
-val DetailTileShape = RoundedCornerShape(Space16)
+val DetailTileShape = RoundedCornerShape(18.dp)
 val DetailTileIconSize = 28.dp
 /** A day in a month grid (date range sheet, habit detail calendar). */
 val CalendarDaySize = 40.dp
@@ -127,6 +143,8 @@ val ActiveDotSize = 8.dp
 /** A 1 dp border (unpicked chips); 2 dp for a selected ring. */
 val BorderThin = 1.dp
 val BorderThick = 2.dp
+/** The ring of the picked icon and colour in the Icon and colour sheet. */
+val PickedRingStroke = 2.5.dp
 
 // --- Shapes (docs/SPACING.md → Sizes) ------------------------------------------------------------
 
@@ -143,3 +161,12 @@ val ChipShape = RoundedCornerShape(ChipCorner)
 val ChipHeight = 32.dp
 /** Fully rounded: pills, buttons, round buttons. */
 val PillShape = CircleShape
+/** An empty state's tile (`EmptyState`): 96 dp, 28 dp corners, a 44 dp icon, 52 dp at the sides. */
+val EmptyTileSize = 96.dp
+val EmptyTileShape = RoundedCornerShape(SheetCorner)
+val EmptyIconSize = 44.dp
+val EmptySidePadding = 52.dp
+/** Where the tile starts, as a part of the tab's height: the same on every tab. */
+const val EmptyTileTop = 0.35f
+/** The amount sheet's bar while the timer runs: the slider's track without its handle. */
+val TimerBarHeight = Space16

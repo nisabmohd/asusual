@@ -52,8 +52,11 @@ class Node:
 
 def dump():
     """The current screen as a list of nodes."""
-    shell("uiautomator dump /sdcard/ui.xml")
-    xml = shell("cat /sdcard/ui.xml")
+    # A dump fails while the screen keeps changing (a blinking cursor): never read the last one again.
+    for _ in range(3):
+        xml = shell("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml 2>/dev/null")
+        if "<node" in xml:
+            break
     return [Node(m.group(0)) for m in re.finditer(r"<node [^>]*>", xml)]
 
 
@@ -248,7 +251,9 @@ def pin_widget(kind):
         shell(f"am start -n {PACKAGE}/.PinWidgetActivity --es widget {kind}")
         end = time.time() + 15
         while time.time() < end:
-            add = next((n for n in dump() if n.label.lower() in ("add to home screen", "add automatically")), None)
+            # Android 8's sheet has "Add to Home screen" as its title too: its button is "Add automatically".
+            shown = {n.label.lower(): n for n in dump()}
+            add = shown.get("add automatically") or shown.get("add to home screen")
             if add:
                 shell(f"input tap {add.center[0]} {add.center[1]}")
                 break
@@ -259,7 +264,7 @@ def pin_widget(kind):
         home()
         # Kept only if it's still there once the launcher has finished loading its layout.
         time.sleep(8)
-        if widget_nodes():
+        if show_widget_page():
             return
     raise AssertionError(f"the {kind} widget didn't stay on the home screen")
 

@@ -178,7 +178,7 @@ private fun Section(title: String, meta: String, chips: Boolean = false, afterCh
 
 /**
  * One line of chips that scrolls sideways and runs to the screen edges. The chips are sized like
- * the filter chips (32 dp, 8 dp corners, 14 sp SemiBold) with a 48 dp touch target; the best one
+ * the filter chips (32 dp, 8 dp corners, 14 sp Medium) with a 48 dp touch target; the best one
  * is filled secondaryContainer, the rest outlined.
  */
 @Composable

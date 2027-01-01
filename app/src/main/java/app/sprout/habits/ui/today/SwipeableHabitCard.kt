@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import app.sprout.habits.R
 import app.sprout.habits.domain.DayOutcome
 import app.sprout.habits.ui.theme.habitColors
@@ -61,6 +60,7 @@ fun SwipeableHabitCard(
     onLongPress: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onStopTimer: () -> Unit = {},
 ) {
     val haptics = LocalHapticFeedback.current
     val currentOnDone by rememberUpdatedState(onDone)
@@ -107,13 +107,15 @@ fun SwipeableHabitCard(
     val markDone = stringResource(R.string.action_mark_done)
     val skip = stringResource(R.string.outcome_skip)
     val undo = stringResource(R.string.action_undo)
+    val stopTimer = stringResource(R.string.timer_stop_for, habit.name)
     val logAmount = stringResource(R.string.log_amount)
     val skipped = habit.outcome == DayOutcome.SKIP
     SwipeToDismissBox(
         state = state,
         modifier = modifier.onSizeChanged { width = it.width }.semantics {
             customActions = buildList {
-                if (!done) add(CustomAccessibilityAction(markDone) { onDone(); true })
+                if (habit.timer != null) add(CustomAccessibilityAction(stopTimer) { onStopTimer(); true })
+                if (!done && habit.limitPercent == null) add(CustomAccessibilityAction(markDone) { onDone(); true })
                 if (!skipped) add(CustomAccessibilityAction(skip) { onSkip(); true })
                 if (done || skipped) add(CustomAccessibilityAction(undo) { onUndo(); true })
                 add(CustomAccessibilityAction(logAmount) { onLongPress(); true })
@@ -121,7 +123,7 @@ fun SwipeableHabitCard(
         },
         backgroundContent = { SwipeBackground(habit, state.dismissDirection) },
     ) {
-        HabitCard(habit, onToggle = onToggle, onLongPress = onLongPress, onClick = onClick)
+        HabitCard(habit, onToggle = onToggle, onLongPress = onLongPress, onClick = onClick, onStopTimer = onStopTimer)
     }
 }
 
@@ -151,8 +153,10 @@ private fun SwipeBackground(habit: HabitRowUi, direction: SwipeToDismissBoxValue
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(IconLabelGap),
         ) {
-            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = hc.on, modifier = Modifier.size(IconSizeSmall))
-            Text(stringResource(R.string.outcome_done), style = AsusualType.label, color = hc.on)
+            // A limit isn't done by a swipe: it opens the amount sheet.
+            val log = habit.limitPercent != null
+            Icon(painterResource(if (log) R.drawable.ic_pen else R.drawable.ic_check), contentDescription = null, tint = hc.on, modifier = Modifier.size(IconSizeSmall))
+            Text(stringResource(if (log) R.string.log_amount else R.string.outcome_done), style = AsusualType.label, color = hc.on)
         }
 
         SwipeToDismissBoxValue.EndToStart -> Row(

@@ -1,10 +1,27 @@
 package app.sprout.habits.ui.nav
 
+import app.sprout.habits.ui.more.JournalSettingsScreen
+import app.sprout.habits.ui.more.HabitOptionsScreen
+import app.sprout.habits.ui.today.MakeItYoursSheet
+import app.sprout.habits.data.Feature
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
+import app.sprout.habits.ui.today.FeaturesCard
+import app.sprout.habits.ui.today.showsFeaturesCard
+import app.sprout.habits.ui.more.HowToScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sprout.habits.ui.theme.AutoSizeStep
 import app.sprout.habits.ui.theme.IconSize
 import app.sprout.habits.ui.theme.NavLabelMinSize
 import app.sprout.habits.ui.theme.AsusualType
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.BasicText
@@ -19,6 +36,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Surface
@@ -80,19 +102,18 @@ import app.sprout.habits.ui.more.LicencesScreen
 import app.sprout.habits.ui.more.MoreScreen
 import app.sprout.habits.R
 import kotlinx.coroutines.launch
-import app.sprout.habits.data.SampleData
 import app.sprout.habits.ui.components.CappedFontScale
 import app.sprout.habits.ui.today.TodayScreen
 import app.sprout.habits.ui.today.TodayViewModel
 import java.time.LocalDate
 import kotlin.reflect.KClass
 
-private enum class Tab(val route: Any, val routeClass: KClass<*>, @StringRes val label: Int, @DrawableRes val icon: Int) {
-    TODAY(TodayRoute, TodayRoute::class, R.string.today, R.drawable.ic_nav_today),
-    HABITS(HabitsRoute, HabitsRoute::class, R.string.nav_habits, R.drawable.ic_nav_habits),
-    JOURNAL(JournalRoute, JournalRoute::class, R.string.journal_title, R.drawable.ic_nav_journal),
-    INSIGHTS(InsightsRoute, InsightsRoute::class, R.string.nav_insights, R.drawable.ic_nav_insights),
-    MORE(MoreRoute, MoreRoute::class, R.string.tab_more, R.drawable.ic_nav_more),
+private enum class Tab(val route: Any, val routeClass: KClass<*>, @StringRes val label: Int, @DrawableRes val icon: Int, @DrawableRes val iconOn: Int) {
+    TODAY(TodayRoute, TodayRoute::class, R.string.today, R.drawable.ic_nav_today, R.drawable.ic_nav_today_on),
+    HABITS(HabitsRoute, HabitsRoute::class, R.string.nav_habits, R.drawable.ic_nav_habits, R.drawable.ic_nav_habits_on),
+    JOURNAL(JournalRoute, JournalRoute::class, R.string.journal_title, R.drawable.ic_nav_journal, R.drawable.ic_nav_journal_on),
+    INSIGHTS(InsightsRoute, InsightsRoute::class, R.string.nav_insights, R.drawable.ic_nav_insights, R.drawable.ic_nav_insights_on),
+    MORE(MoreRoute, MoreRoute::class, R.string.tab_more, R.drawable.ic_nav_more, R.drawable.ic_nav_more_on),
 }
 
 @Composable
@@ -122,9 +143,25 @@ fun AsusualNavHost(
                 navController.navigate(WriteNoteRoute(habitId = link.habitId, epochDay = link.day)) { launchSingleTop = true }
             }
             AppLink.NewHabit -> navController.navigate(EditHabitRoute()) { launchSingleTop = true }
-            is AppLink.OpenTab -> Tab.entries.firstOrNull { it.name.equals(link.tab, ignoreCase = true) }?.let { openTab(it) }
+            is AppLink.OpenTab -> Tab.entries.firstOrNull { it.name.equals(link.tab, ignoreCase = true) }?.let {
+                // Pages over the tab go first, or the tab would come back with them on top. A note or
+                // habit being written stays, so nothing typed is lost.
+                while (navController.currentBackStackEntry?.let { entry -> !entry.isTab() && !entry.isForm() } == true && navController.popBackStack()) Unit
+                openTab(it)
+            }
         }
         onLinkHandled()
+    }
+    // These three belong to the activity, not to their page, so they can load while Today is on
+    // screen: a tab opened for the first time then shows its content at once, not a moment later.
+    val activity = LocalActivity.current as ComponentActivity
+    val habitsVm = viewModel(activity) { HabitsViewModel(container.repository, container.settings, container.strings) }
+    val journalVm = viewModel(activity) { JournalViewModel(container.repository, container.settings, container.strings) }
+    val insightsVm = viewModel(activity) { InsightsViewModel(container.repository, container.settings, container.strings) }
+    LaunchedEffect(Unit) {
+        delay(PRELOAD_AFTER_MS)
+        // One value each is enough: it stays until the tab is opened and listens itself.
+        listOf(habitsVm.week, journalVm.state, insightsVm.state).forEach { state -> state.first { it != null } }
     }
     val currentTab = Tab.entries.firstOrNull { tab -> destination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true }
 
@@ -135,25 +172,38 @@ fun AsusualNavHost(
         NavHost(
             navController,
             startDestination = TodayRoute,
-            modifier = Modifier.fillMaxSize(),
-            // Between tabs: a quick crossfade. Into and out of a page opened from a tab: Material's
+            // Sideways, 3-button navigation and the camera cutout are at the sides: no screen goes under them.
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            // Between tabs: the new one fades in quickly over the old one, which stays opaque under
+            // it, so the page never blinks (the other way round on back). Into and out of a page opened from a tab: Material's
             // shared-axis motion, a short slide with a fade, reversed on back.
-            enterTransition = { if (initialState.isTab() && targetState.isTab()) fadeIn(tween(220)) else forwardIn() },
-            exitTransition = { if (initialState.isTab() && targetState.isTab()) fadeOut(tween(160)) else forwardOut() },
-            popEnterTransition = { if (initialState.isTab() && targetState.isTab()) fadeIn(tween(220)) else backIn() },
-            popExitTransition = { if (initialState.isTab() && targetState.isTab()) fadeOut(tween(160)) else backOut() },
+            enterTransition = { if (initialState.isTab() && targetState.isTab()) fadeIn(tween(TAB_MS, easing = LinearOutSlowInEasing)) else forwardIn() },
+            exitTransition = { if (initialState.isTab() && targetState.isTab()) fadeOut(tween(1, delayMillis = TAB_MS)) else forwardOut() },
+            popEnterTransition = { if (initialState.isTab() && targetState.isTab()) EnterTransition.None else backIn() },
+            popExitTransition = { if (initialState.isTab() && targetState.isTab()) fadeOut(tween(TAB_MS)) else backOut() },
         ) {
             composable<TodayRoute> {
                 TabFrame {
-                val vm = viewModel { TodayViewModel(container.repository, container.settings, container.strings, container.notificationUndo) }
+                val vm = viewModel { TodayViewModel(container.repository, container.settings, container.strings, container.notificationUndo, container.habitTimer) }
+                var makingItYours by rememberSaveable { mutableStateOf(false) }
+                fun hideCard() = container.appScope.launch { container.settings.hideFeaturesCard() }
                 TodayScreen(
                     vm,
                     onAddHabit = { navController.navigate(EditHabitRoute()) },
                     onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) },
                     onAddNote = { day -> navController.navigate(WriteNoteRoute(epochDay = day)) },
-                    hasSampleData = settings.sampleHabitIds.isNotEmpty() && !settings.sampleBannerHidden,
-                    onRemoveSampleData = { container.actions.removeSampleData() },
+                    featuresCard = if (!showsFeaturesCard(settings, System.currentTimeMillis())) null else { {
+                        FeaturesCard(onNotNow = { hideCard() }, onLook = { makingItYours = true })
+                    } },
                 )
+                if (makingItYours) {
+                    val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())
+                    MakeItYoursSheet(
+                        settings.features, habits, container.health.available,
+                        onChange = { feature, on -> container.appScope.launch { container.settings.setFeature(feature, on) } },
+                        onDismiss = { makingItYours = false; hideCard() },
+                    )
+                }
                 }
             }
             composable<WriteNoteRoute> { entry ->
@@ -172,7 +222,12 @@ fun AsusualNavHost(
                 val vm = viewModel { EditHabitViewModel(container.repository, container.settings, id, container.actions) }
                 EditHabitScreen(
                     vm,
-                    onClose = { navController.popBackStack() },
+                    health = container.health,
+                    onClose = {
+                        navController.popBackStack()
+                        // A habit just set to fill in from Health Connect gets its amount at once.
+                        container.appScope.launch { container.health.sync() }
+                    },
                     // The habit's detail page has nothing left to show, so it closes too.
                     onDeleted = {
                         if (!navController.popBackStack<HabitDetailRoute>(inclusive = true)) navController.popBackStack()
@@ -181,9 +236,8 @@ fun AsusualNavHost(
             }
             composable<HabitsRoute> {
                 TabFrame {
-                val vm = viewModel { HabitsViewModel(container.repository, container.settings, container.strings) }
                 HabitsScreen(
-                    vm,
+                    habitsVm,
                     onAddHabit = { navController.navigate(EditHabitRoute()) },
                     onManage = { navController.navigate(ManageHabitsRoute) },
                     onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) },
@@ -192,7 +246,8 @@ fun AsusualNavHost(
             }
             composable<HabitDetailRoute> { entry ->
                 val id = entry.toRoute<HabitDetailRoute>().habitId
-                val vm = viewModel { HabitDetailViewModel(container.repository, container.settings, container.strings, id) }
+                // Keyed: a link to another habit while one is open reuses this entry.
+                val vm = viewModel(key = "habit-$id") { HabitDetailViewModel(container.repository, container.settings, container.strings, id) }
                 HabitDetailScreen(
                     vm,
                     onBack = { navController.popBackStack() },
@@ -211,20 +266,22 @@ fun AsusualNavHost(
                 )
             }
             composable<JournalRoute> {
+                // "See all" on a habit opens every note, whatever the Journal tab is filtered by.
+                val fromHabit = rememberSaveable { navController.previousBackStackEntry?.destination?.hasRoute<HabitDetailRoute>() == true }
+                val vm = if (fromHabit) viewModel { JournalViewModel(container.repository, container.settings, container.strings) } else journalVm
                 TabFrame {
-                val vm = viewModel { JournalViewModel(container.repository, container.settings, container.strings) }
                 JournalScreen(
                     vm,
                     weekStart = settings.weekStart,
                     onAddNote = { navController.navigate(WriteNoteRoute()) },
                     onOpenNote = { id -> navController.navigate(WriteNoteRoute(noteId = id)) },
+                    onWriteAbout = { id -> navController.navigate(WriteNoteRoute(habitId = id)) },
                 )
                 }
             }
             composable<InsightsRoute> {
                 TabFrame {
-                val vm = viewModel { InsightsViewModel(container.repository, container.settings, container.strings) }
-                InsightsScreen(vm, settings.weekStart, onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) })
+                InsightsScreen(insightsVm, settings.weekStart, onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) })
                 }
             }
             composable<MoreRoute> {
@@ -234,20 +291,43 @@ fun AsusualNavHost(
                     container.settings,
                     container.drive,
                     onOpenBackup = { navController.navigate(BackupRoute) },
+                    onOpenHabitOptions = { navController.navigate(HabitOptionsRoute) },
                     onOpenAlarms = { navController.navigate(RemindersAlarmsRoute) },
+                    onOpenJournal = { navController.navigate(JournalSettingsRoute) },
                     onOpenAbout = { navController.navigate(AboutRoute) },
+                    onOpenHowTo = { navController.navigate(HowToRoute) },
                 )
                 }
             }
             composable<BackupRoute> {
                 BackupRestoreScreen(settings, container.settings, container.backup, container.drive, onBack = { navController.popBackStack() })
             }
+            composable<HabitOptionsRoute> {
+                val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())
+                HabitOptionsScreen(
+                    settings,
+                    habits,
+                    health = container.health.available,
+                    onWeekStart = { day -> container.appScope.launch { container.settings.setWeekStart(day) } },
+                    onChange = { feature, on -> container.appScope.launch { container.settings.setFeature(feature, on) } },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable<JournalSettingsRoute> { JournalSettingsScreen(settings, container.settings, onBack = { navController.popBackStack() }) }
             composable<RemindersAlarmsRoute> {
-                RemindersAlarmsScreen(settings, container.settings, onBack = { navController.popBackStack() })
+                val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())
+                RemindersAlarmsScreen(settings, container.settings, habits, onBack = { navController.popBackStack() })
             }
             composable<AboutRoute> {
-                AboutScreen(container.updates, container.playUpdates, onBack = { navController.popBackStack() }, onOpenLicences = { navController.navigate(LicencesRoute) })
+                val habits by remember { container.repository.observeHabits() }.collectAsStateWithLifecycle(emptyList())
+                AboutScreen(
+                    container.updates, container.playUpdates, container.drive, container.health, settings.driveAccount, habits,
+                    onOpenBackup = { navController.navigate(BackupRoute) },
+                    onBack = { navController.popBackStack() },
+                    onOpenLicences = { navController.navigate(LicencesRoute) },
+                )
             }
+            composable<HowToRoute> { HowToScreen(container.drive.enabled, container.health.available && Feature.HEALTH in settings.features, onBack = { navController.popBackStack() }) }
             composable<LicencesRoute> { LicencesScreen(onBack = { navController.popBackStack() }) }
         }
         AnimatedVisibility(
@@ -259,7 +339,20 @@ fun AsusualNavHost(
             // Keeps showing the last tab while the bar slides out.
             var lastTab by remember { mutableStateOf(Tab.TODAY) }
             if (currentTab != null) lastTab = currentTab
-            AsusualNavigationBar(lastTab) { tab -> openTab(tab) }
+            // The bar answers the tap in the next frame, before the tab's screen is composed: waiting
+            // for the screen made the icon change late (user, 2026-12-24).
+            var tapped by remember { mutableStateOf<Tab?>(null) }
+            val scope = rememberCoroutineScope()
+            LaunchedEffect(currentTab, tapped) { if (tapped == currentTab) tapped = null }
+            AsusualNavigationBar(tapped ?: lastTab) { tab ->
+                tapped = tab
+                scope.launch {
+                    // Two frames: the first one draws the bar.
+                    repeat(2) { withFrameNanos {} }
+                    // Only the last of several quick taps.
+                    if (tapped == tab || tapped == null) openTab(tab)
+                }
+            }
         }
     }
     }
@@ -281,14 +374,23 @@ private fun TabFrame(content: @Composable () -> Unit) {
 /** Material 3 navigation bar height, not counting the system navigation inset. */
 private val NAV_BAR_HEIGHT = 80.dp
 
+private fun NavBackStackEntry.isForm() = destination.hasRoute(WriteNoteRoute::class) || destination.hasRoute(EditHabitRoute::class)
+
 private fun NavBackStackEntry.isTab() = Tab.entries.any { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
 
 private const val MOTION_MS = 300
+private const val TAB_MS = 120
 
-private fun forwardIn() = slideInHorizontally(tween(MOTION_MS)) { it / 8 } + fadeIn(tween(MOTION_MS))
-private fun forwardOut() = slideOutHorizontally(tween(MOTION_MS)) { -it / 8 } + fadeOut(tween(MOTION_MS / 2))
-private fun backIn() = slideInHorizontally(tween(MOTION_MS)) { -it / 8 } + fadeIn(tween(MOTION_MS))
-private fun backOut() = slideOutHorizontally(tween(MOTION_MS)) { it / 8 } + fadeOut(tween(MOTION_MS / 2))
+/** Lets Today draw and settle before the other tabs load. */
+private const val PRELOAD_AFTER_MS = 500L
+
+/** Material's emphasized decelerate: most of the way at once, then a soft landing. */
+private val Emphasized = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+
+private fun forwardIn() = slideInHorizontally(tween(MOTION_MS, easing = Emphasized)) { it / 8 } + fadeIn(tween(MOTION_MS / 2))
+private fun forwardOut() = slideOutHorizontally(tween(MOTION_MS, easing = Emphasized)) { -it / 8 } + fadeOut(tween(MOTION_MS / 2))
+private fun backIn() = slideInHorizontally(tween(MOTION_MS, easing = Emphasized)) { -it / 8 } + fadeIn(tween(MOTION_MS / 2))
+private fun backOut() = slideOutHorizontally(tween(MOTION_MS, easing = Emphasized)) { it / 8 } + fadeOut(tween(MOTION_MS / 2))
 
 @Composable
 private fun AsusualNavigationBar(current: Tab, onSelect: (Tab) -> Unit) {
@@ -304,7 +406,12 @@ private fun AsusualNavigationBar(current: Tab, onSelect: (Tab) -> Unit) {
             NavigationBarItem(
                 selected = selected,
                 onClick = { onSelect(tab) },
-                icon = { Icon(painterResource(tab.icon), contentDescription = null, Modifier.size(IconSize)) },
+                icon = {
+                    // Both are loaded from the start, so the filled one is there in the tap's own frame.
+                    val on = painterResource(tab.iconOn)
+                    val off = painterResource(tab.icon)
+                    Icon(if (selected) on else off, contentDescription = null, Modifier.size(IconSize))
+                },
                 label = {
                     // Long translations ("Gewohnheiten", "Statistiques") shrink to fit instead of being cut off.
                     val style = if (selected) AsusualType.captionStrong else AsusualType.caption

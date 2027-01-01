@@ -1,5 +1,7 @@
 package app.sprout.habits.ui.more
 
+import app.sprout.habits.ui.theme.TileTextGap
+import app.sprout.habits.ui.components.PendingUndoHost
 import app.sprout.habits.ui.theme.BorderThick
 import app.sprout.habits.ui.theme.IconSizeChip
 import app.sprout.habits.ui.theme.IconSizeSmall
@@ -75,6 +77,7 @@ fun BackupRestoreScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val message: (String) -> Unit = { msg -> scope.launch { snackbar.showSnackbar(msg) } }
+    PendingUndoHost(snackbar)
     val files = rememberFileBackup(backup, repository, message)
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -114,9 +117,7 @@ private fun FileBackupContent(settings: Settings, repository: SettingsRepository
     }
 
     SectionLabel(stringResource(R.string.restore))
-    SettingsCard {
-        SettingsRow(stringResource(R.string.import_from_file), stringResource(R.string.import_desc), onClick = files.import) { Chevron() }
-    }
+    SettingsGroup(*importRows(files))
 
     SectionLabel(stringResource(R.string.export_section))
     SettingsCard {
@@ -144,7 +145,7 @@ internal fun StatusCard(icon: Int, tile: Color, ink: Color, title: String, subti
     SettingsCard {
         // Card header → its content is 12 dp, as in every card (docs/SPACING.md).
         Column(Modifier.padding(Space16), verticalArrangement = Arrangement.spacedBy(Space12)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space12)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TileTextGap)) {
                 HabitTile(icon, tile, ink)
                 Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(TitleLineGap)) {
                     Text(title, style = AsusualType.cardTitle, color = MaterialTheme.colorScheme.onSurface)

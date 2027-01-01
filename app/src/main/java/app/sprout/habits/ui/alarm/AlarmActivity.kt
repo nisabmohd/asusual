@@ -1,5 +1,9 @@
 package app.sprout.habits.ui.alarm
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import app.sprout.habits.ui.theme.ButtonLabelMinSize
+import app.sprout.habits.ui.theme.AutoSizeStep
 import app.sprout.habits.ui.theme.IconSize
 import app.sprout.habits.ui.theme.IconSizeChip
 import app.sprout.habits.ui.theme.Space12
@@ -23,7 +27,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -93,7 +96,6 @@ import app.sprout.habits.ui.theme.habitColors
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -415,7 +417,7 @@ private fun AlarmScreen(
         }
         Text(habit.name, style = AsusualType.title, color = hc.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = Space20))
         if (measured) {
-            Text(stringResource(R.string.alarm_goal, habit.measure(habit.target)), style = AsusualType.supporting, color = hc.ink.copy(alpha = 0.75f), modifier = Modifier.padding(top = Space4))
+            Text(stringResource(if (habit.atMost) R.string.limit_goal else R.string.alarm_goal, habit.measure(habit.target)), style = AsusualType.supporting, color = hc.ink.copy(alpha = 0.75f), modifier = Modifier.padding(top = Space4))
         }
         Text(time, style = AsusualType.alarmTime, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = Space4))
         if (next != null) {
@@ -468,7 +470,15 @@ private fun SlideToDone(track: Color, thumb: Color, label: String, labelColor: C
         val max = (width - with(density) { (thumbSize + SlideInset * 2).toPx() }).coerceAtLeast(0f)
         var offset by remember { mutableFloatStateOf(0f) }
         var done by remember { mutableStateOf(false) }
-        Text(label, style = AsusualType.cardTitle, color = labelColor, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(start = thumbSize))
+        // Shrinks to one line at a large text size, like the buttons under it.
+        val style = AsusualType.cardTitle
+        BasicText(
+            label,
+            style = style.copy(color = labelColor, textAlign = TextAlign.Center),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = ButtonLabelMinSize, maxFontSize = style.fontSize, stepSize = AutoSizeStep),
+            modifier = Modifier.fillMaxWidth().padding(start = thumbSize + SlideInset * 2, end = SlideInset * 2),
+        )
         Box(
             Modifier
                 .padding(start = SlideInset)
